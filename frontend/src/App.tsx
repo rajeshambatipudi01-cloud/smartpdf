@@ -272,10 +272,12 @@ function Dashboard({
           <div>
             <span className="muted">Workspace / </span>
             {activeView === "settings"
-              ? "Settings"
-              : activeView === "privacy"
-                ? "Privacy tools"
-                : "Dashboard"}
+  ? "Settings"
+  : activeView === "privacy"
+    ? "Privacy tools"
+    : activeView === "converter"
+      ? "Converter workspace"
+      : "Dashboard"}
           </div>
 
           <div className="top-actions">
