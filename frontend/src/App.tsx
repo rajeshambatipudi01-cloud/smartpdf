@@ -109,13 +109,25 @@ function Dashboard({
     return saved === "midnight" || saved === "emerald" || saved === "corporate" || saved === "modern" ? saved : "corporate";
   });
 
-  useEffect(() => {
-    document.documentElement.dataset.statementTheme = theme;
-    window.localStorage.setItem("statementai-theme", theme);
-  }, [theme]);
-  const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter"
-  >("dashboard");
+  const changeTheme = (nextTheme: ThemeName) => {
+  setTheme(nextTheme);
+
+  document.documentElement.setAttribute(
+    "data-statement-theme",
+    nextTheme
+  );
+
+  window.localStorage.setItem("statementai-theme", nextTheme);
+};
+
+useEffect(() => {
+  document.documentElement.setAttribute(
+    "data-statement-theme",
+    theme
+  );
+
+  window.localStorage.setItem("statementai-theme", theme);
+}, [theme]);
 
   const [privacyFile, setPrivacyFile] = useState<File | null>(null);
   const [privacyScanning] = useState(false);
