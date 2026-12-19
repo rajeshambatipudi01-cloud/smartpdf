@@ -1,3 +1,4 @@
+
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument, degrees } from "pdf-lib";
@@ -16,7 +17,10 @@ import type {
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
-function success(files: ConvertedFile[], message: string): ConversionResult {
+function success(
+  files: ConvertedFile[],
+  message: string
+): ConversionResult {
   return {
     success: true,
     files,
@@ -30,6 +34,15 @@ function failure(message: string): ConversionResult {
     files: [],
     message
   };
+}
+function createPdfBlob(bytes: Uint8Array): Blob {
+  const safeBytes = new Uint8Array(bytes.byteLength);
+  safeBytes.set(bytes);
+
+  return new Blob(
+    [safeBytes.buffer as ArrayBuffer],
+    { type: "application/pdf" }
+  );
 }
 
 async function readPdf(file: File): Promise<PDFDocument> {
@@ -123,7 +136,6 @@ async function pdfToImages(
 
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
-
       const viewport = page.getViewport({ scale: 1.5 });
 
       const canvas = document.createElement("canvas");
@@ -224,15 +236,10 @@ async function imagesToPdf(
 
     const bytes = await output.save();
 
-    const blob = new Blob(
-      [bytes],
-      { type: "application/pdf" }
-    );
-
     return success(
       [
         createConvertedFile(
-          blob,
+          createPdfBlob(bytes),
           "images-converted.pdf",
           "application/pdf"
         )
@@ -272,7 +279,7 @@ async function mergePdf(
     return success(
       [
         createConvertedFile(
-          new Blob([bytes], { type: "application/pdf" }),
+          createPdfBlob(bytes),
           "merged-document.pdf",
           "application/pdf"
         )
@@ -322,7 +329,7 @@ async function splitPdf(
 
       converted.push(
         createConvertedFile(
-          new Blob([bytes], { type: "application/pdf" }),
+          createPdfBlob(bytes),
           `${removeExtension(file.name)}-page-${pageNumber}.pdf`,
           "application/pdf"
         )
@@ -345,7 +352,7 @@ async function rotatePdf(
   if (!file) return failure("Select a PDF file.");
 
   try {
-    const document = await readPdf(file);
+    const pdfDocument = await readPdf(file);
 
     const rotation = request.options?.rotation ?? 90;
 
@@ -353,7 +360,7 @@ async function rotatePdf(
       return failure("Rotation must be 90, 180 or 270 degrees.");
     }
 
-    document.getPages().forEach(page => {
+    pdfDocument.getPages().forEach(page => {
       page.setRotation(
         degrees(
           (page.getRotation().angle + rotation) % 360
@@ -361,12 +368,12 @@ async function rotatePdf(
       );
     });
 
-    const bytes = await document.save();
+    const bytes = await pdfDocument.save();
 
     return success(
       [
         createConvertedFile(
-          new Blob([bytes], { type: "application/pdf" }),
+          createPdfBlob(bytes),
           `${removeExtension(file.name)}-rotated.pdf`,
           "application/pdf"
         )
