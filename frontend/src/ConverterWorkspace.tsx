@@ -35,6 +35,8 @@ type Props = {
 
 const icons = {
   "pdf-to-txt": FileText,
+  "pdf-to-docx": FileText,
+  "pdf-to-xlsx": Files,
   "pdf-to-images": ImageIcon,
   "images-to-pdf": ImageIcon,
   "merge-pdf": Files,
@@ -44,6 +46,8 @@ const icons = {
 
 const acceptedTypes: Record<ConversionId, string[]> = {
   "pdf-to-txt": ["pdf"],
+  "pdf-to-docx": ["pdf"],
+  "pdf-to-xlsx": ["pdf"],
   "pdf-to-images": ["pdf"],
   "images-to-pdf": ["jpg", "jpeg", "png"],
   "merge-pdf": ["pdf"],

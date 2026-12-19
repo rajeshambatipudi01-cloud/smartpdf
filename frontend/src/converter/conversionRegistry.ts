@@ -15,6 +15,26 @@ export const conversionOptions: ConversionOption[] = [
     icon: "file-text"
   },
   {
+    id: "pdf-to-docx",
+    name: "PDF to Word",
+    description: "Extract PDF text into an editable Word document.",
+    category: "pdf-to-document",
+    inputTypes: ["pdf"],
+    outputType: "docx",
+    available: true,
+    icon: "file-text"
+  },
+  {
+    id: "pdf-to-xlsx",
+    name: "PDF to Excel",
+    description: "Extract PDF text into an Excel worksheet.",
+    category: "pdf-to-document",
+    inputTypes: ["pdf"],
+    outputType: "xlsx",
+    available: true,
+    icon: "file-spreadsheet"
+  },
+  {
     id: "pdf-to-images",
     name: "PDF to Images",
     description: "Convert each PDF page into PNG or JPG.",

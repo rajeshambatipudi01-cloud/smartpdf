@@ -7,6 +7,8 @@ export type ConversionCategory =
 
 export type ConversionId =
   | "pdf-to-txt"
+  | "pdf-to-docx"
+  | "pdf-to-xlsx"
   | "pdf-to-images"
   | "images-to-pdf"
   | "merge-pdf"

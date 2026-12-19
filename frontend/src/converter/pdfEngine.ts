@@ -2,6 +2,14 @@
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument, degrees } from "pdf-lib";
+import * as XLSX from "xlsx";
+import {
+  Document,
+  Paragraph,
+  TextRun,
+  Packer,
+  HeadingLevel
+} from "docx";
 
 import {
   createConvertedFile,
@@ -21,24 +29,16 @@ function success(
   files: ConvertedFile[],
   message: string
 ): ConversionResult {
-  return {
-    success: true,
-    files,
-    message
-  };
+  return { success: true, files, message };
 }
 
 function failure(message: string): ConversionResult {
-  return {
-    success: false,
-    files: [],
-    message
-  };
+  return { success: false, files: [], message };
 }
+
 function createPdfBlob(bytes: Uint8Array): Blob {
   const safeBytes = new Uint8Array(bytes.byteLength);
   safeBytes.set(bytes);
-
   return new Blob(
     [safeBytes.buffer as ArrayBuffer],
     { type: "application/pdf" }
@@ -50,21 +50,14 @@ async function readPdf(file: File): Promise<PDFDocument> {
   return PDFDocument.load(bytes);
 }
 
-async function pdfToText(
-  request: ConversionRequest,
+async function extractPdfPages(
+  file: File,
   onProgress?: (progress: ConversionProgress) => void
-): Promise<ConversionResult> {
-  const file = request.files[0];
-
-  if (!file) return failure("Select a PDF file.");
-
-  let task: ReturnType<typeof pdfjsLib.getDocument> | null = null;
+): Promise<string[]> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const task = pdfjsLib.getDocument({ data: bytes });
 
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-
-    task = pdfjsLib.getDocument({ data: bytes });
-
     const pdf = await task.promise;
     const pages: string[] = [];
 
@@ -72,13 +65,12 @@ async function pdfToText(
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
 
-      const lines = content.items
+      const text = content.items
         .filter(item => "str" in item)
-        .map(item => "str" in item ? item.str : "");
+        .map(item => "str" in item ? item.str : "")
+        .join(" ");
 
-      pages.push(
-        `--- Page ${pageNumber} ---\n${lines.join(" ")}`
-      );
+      pages.push(text);
 
       onProgress?.({
         current: pageNumber,
@@ -87,10 +79,28 @@ async function pdfToText(
       });
     }
 
-    const blob = new Blob(
-      [pages.join("\n\n")],
-      { type: "text/plain;charset=utf-8" }
-    );
+    return pages;
+  } finally {
+    await task.destroy().catch(() => undefined);
+  }
+}
+
+async function pdfToText(
+  request: ConversionRequest,
+  onProgress?: (progress: ConversionProgress) => void
+): Promise<ConversionResult> {
+  const file = request.files[0];
+  if (!file) return failure("Select a PDF file.");
+
+  try {
+    const pages = await extractPdfPages(file, onProgress);
+    const text = pages
+      .map((page, index) => `--- Page ${index + 1} ---\n${page}`)
+      .join("\n\n");
+
+    const blob = new Blob([text], {
+      type: "text/plain;charset=utf-8"
+    });
 
     return success(
       [
@@ -106,10 +116,131 @@ async function pdfToText(
     return failure(
       error instanceof Error ? error.message : "Text extraction failed."
     );
-  } finally {
-    if (task) {
-      await task.destroy().catch(() => undefined);
-    }
+  }
+}
+
+async function pdfToDocx(
+  request: ConversionRequest,
+  onProgress?: (progress: ConversionProgress) => void
+): Promise<ConversionResult> {
+  const file = request.files[0];
+  if (!file) return failure("Select a PDF file.");
+
+  try {
+    const pages = await extractPdfPages(file, onProgress);
+
+    const children: Paragraph[] = [];
+
+    pages.forEach((pageText, index) => {
+      children.push(
+        new Paragraph({
+          text: `Page ${index + 1}`,
+          heading: HeadingLevel.HEADING_2,
+          spacing: { after: 200 }
+        })
+      );
+
+      const paragraphs = pageText
+        .split(/\n+/)
+        .map(text => text.trim())
+        .filter(Boolean);
+
+      if (paragraphs.length === 0) {
+        children.push(new Paragraph({ text: "" }));
+      } else {
+        paragraphs.forEach(text => {
+          children.push(
+            new Paragraph({
+              children: [new TextRun({ text })],
+              spacing: { after: 120 }
+            })
+          );
+        });
+      }
+
+      if (index < pages.length - 1) {
+        children.push(
+          new Paragraph({
+            children: [new TextRun({ text: "" })],
+            pageBreakBefore: true
+          })
+        );
+      }
+    });
+
+    const document = new Document({
+      sections: [{ children }]
+    });
+
+    const blob = await Packer.toBlob(document);
+
+    return success(
+      [
+        createConvertedFile(
+          blob,
+          `${removeExtension(file.name)}.docx`,
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+      ],
+      "PDF text exported to Word successfully."
+    );
+  } catch (error) {
+    return failure(
+      error instanceof Error ? error.message : "Word conversion failed."
+    );
+  }
+}
+
+async function pdfToXlsx(
+  request: ConversionRequest,
+  onProgress?: (progress: ConversionProgress) => void
+): Promise<ConversionResult> {
+  const file = request.files[0];
+  if (!file) return failure("Select a PDF file.");
+
+  try {
+    const pages = await extractPdfPages(file, onProgress);
+
+    const rows: (string | number)[][] = [
+      ["Page", "Extracted text"]
+    ];
+
+    pages.forEach((pageText, index) => {
+      rows.push([index + 1, pageText]);
+    });
+
+    const worksheet = XLSX.utils.aoa_to_sheet(rows);
+    worksheet["!cols"] = [
+      { wch: 12 },
+      { wch: 100 }
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "PDF Text");
+
+    const bytes = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array"
+    });
+
+    const blob = new Blob([bytes], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+
+    return success(
+      [
+        createConvertedFile(
+          blob,
+          `${removeExtension(file.name)}.xlsx`,
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+      ],
+      "PDF text exported to Excel successfully."
+    );
+  } catch (error) {
+    return failure(
+      error instanceof Error ? error.message : "Excel conversion failed."
+    );
   }
 }
 
@@ -118,14 +249,12 @@ async function pdfToImages(
   onProgress?: (progress: ConversionProgress) => void
 ): Promise<ConversionResult> {
   const file = request.files[0];
-
   if (!file) return failure("Select a PDF file.");
 
   let task: ReturnType<typeof pdfjsLib.getDocument> | null = null;
 
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
-
     task = pdfjsLib.getDocument({ data: bytes });
 
     const pdf = await task.promise;
@@ -143,10 +272,7 @@ async function pdfToImages(
       canvas.height = Math.ceil(viewport.height);
 
       const context = canvas.getContext("2d");
-
-      if (!context) {
-        throw new Error("Could not create image canvas.");
-      }
+      if (!context) throw new Error("Could not create image canvas.");
 
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
@@ -191,9 +317,7 @@ async function pdfToImages(
       error instanceof Error ? error.message : "Image conversion failed."
     );
   } finally {
-    if (task) {
-      await task.destroy().catch(() => undefined);
-    }
+    if (task) await task.destroy().catch(() => undefined);
   }
 }
 
@@ -217,11 +341,7 @@ async function imagesToPdf(
         continue;
       }
 
-      const page = output.addPage([
-        image.width,
-        image.height
-      ]);
-
+      const page = output.addPage([image.width, image.height]);
       page.drawImage(image, {
         x: 0,
         y: 0,
@@ -265,12 +385,10 @@ async function mergePdf(
 
     for (const file of request.files) {
       const source = await readPdf(file);
-
       const pages = await output.copyPages(
         source,
         source.getPageIndices()
       );
-
       pages.forEach(page => output.addPage(page));
     }
 
@@ -297,7 +415,6 @@ async function splitPdf(
   request: ConversionRequest
 ): Promise<ConversionResult> {
   const file = request.files[0];
-
   if (!file) return failure("Select a PDF file.");
 
   try {
@@ -320,9 +437,7 @@ async function splitPdf(
       }
 
       const output = await PDFDocument.create();
-
       const [page] = await output.copyPages(source, [pageNumber - 1]);
-
       output.addPage(page);
 
       const bytes = await output.save();
@@ -348,12 +463,10 @@ async function rotatePdf(
   request: ConversionRequest
 ): Promise<ConversionResult> {
   const file = request.files[0];
-
   if (!file) return failure("Select a PDF file.");
 
   try {
     const pdfDocument = await readPdf(file);
-
     const rotation = request.options?.rotation ?? 90;
 
     if (![90, 180, 270].includes(rotation)) {
@@ -362,9 +475,7 @@ async function rotatePdf(
 
     pdfDocument.getPages().forEach(page => {
       page.setRotation(
-        degrees(
-          (page.getRotation().angle + rotation) % 360
-        )
+        degrees((page.getRotation().angle + rotation) % 360)
       );
     });
 
@@ -394,6 +505,12 @@ export async function runPdfConversion(
   switch (request.operation) {
     case "pdf-to-txt":
       return pdfToText(request, onProgress);
+
+    case "pdf-to-docx":
+      return pdfToDocx(request, onProgress);
+
+    case "pdf-to-xlsx":
+      return pdfToXlsx(request, onProgress);
 
     case "pdf-to-images":
       return pdfToImages(request, onProgress);
