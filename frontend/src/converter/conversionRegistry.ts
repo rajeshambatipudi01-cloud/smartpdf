@@ -1,3 +1,4 @@
+
 import type {
   ConversionOption,
   ConversionId
@@ -31,6 +32,26 @@ export const conversionOptions: ConversionOption[] = [
     category: "pdf-to-document",
     inputTypes: ["pdf"],
     outputType: "xlsx",
+    available: true,
+    icon: "file-spreadsheet"
+  },
+  {
+    id: "docx-to-pdf",
+    name: "Word to PDF",
+    description: "Convert Word documents into PDF files.",
+    category: "document-to-pdf",
+    inputTypes: ["docx"],
+    outputType: "pdf",
+    available: true,
+    icon: "file-text"
+  },
+  {
+    id: "xlsx-to-pdf",
+    name: "Excel to PDF",
+    description: "Convert Excel worksheets into PDF files.",
+    category: "document-to-pdf",
+    inputTypes: ["xlsx"],
+    outputType: "pdf",
     available: true,
     icon: "file-spreadsheet"
   },
