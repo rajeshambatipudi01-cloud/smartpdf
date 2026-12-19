@@ -1,0 +1,17 @@
+StatementAI Selective Redaction Update - TypeScript fixes
+
+This package contains the corrected App.tsx and the matching App.css from the previous selective-redaction update.
+
+Install:
+1. Back up frontend/src/App.tsx and frontend/src/App.css.
+2. Replace both files with the App.tsx and App.css in this package.
+3. From PowerShell, run:
+   cd C:\Users\smart\bank-statement-editor\frontend
+   npm run build
+4. If the build succeeds, run npm run dev and test using a synthetic PDF.
+
+Fixes:
+- Replaced the unavailable PageViewport.convertToViewportRectangle call with two convertToViewportPoint calls.
+- Removed the unused map index parameter.
+
+Review all redaction rectangles before export. The scan is heuristic and may miss sensitive content or select a wider text item than intended. The flattened export should be inspected before sharing; this is not a certified redaction or metadata-sanitization tool.
