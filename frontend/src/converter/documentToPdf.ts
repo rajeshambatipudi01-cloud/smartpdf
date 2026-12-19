@@ -92,6 +92,7 @@ export async function docxToPdf(
     container.innerHTML = result.value;
 
     const style = document.createElement("style");
+
     style.textContent = `
       h1, h2, h3, h4 {
         color: #111827;
@@ -182,6 +183,7 @@ export async function xlsxToPdf(
     }
 
     container = createDocumentContainer();
+    const documentContainer = container;
 
     workbook.SheetNames.forEach((sheetName, index) => {
       const worksheet = workbook.Sheets[sheetName];
@@ -194,40 +196,60 @@ export async function xlsxToPdf(
       section.style.pageBreakInside = "auto";
 
       const heading = document.createElement("h2");
+
       heading.textContent = sheetName;
       heading.style.fontSize = "16px";
       heading.style.marginBottom = "10px";
 
       const tableWrapper = document.createElement("div");
+
+      tableWrapper.style.width = "100%";
+      tableWrapper.style.overflow = "visible";
+
       tableWrapper.innerHTML = XLSX.utils.sheet_to_html(worksheet);
 
       const table = tableWrapper.querySelector("table");
 
       if (table) {
         table.style.width = "100%";
+        table.style.minWidth = "100%";
         table.style.borderCollapse = "collapse";
         table.style.fontSize = "9px";
         table.style.tableLayout = "auto";
 
+        table.querySelectorAll("tr").forEach(row => {
+          const firstCell = row.firstElementChild as HTMLElement | null;
+
+          if (firstCell) {
+            firstCell.style.width = "55px";
+            firstCell.style.minWidth = "55px";
+            firstCell.style.whiteSpace = "nowrap";
+            firstCell.style.wordBreak = "normal";
+          }
+        });
+
         table.querySelectorAll("td, th").forEach(cell => {
           const element = cell as HTMLElement;
+
           element.style.border = "1px solid #9ca3af";
           element.style.padding = "4px";
-          element.style.overflowWrap = "anywhere";
           element.style.verticalAlign = "top";
+          element.style.overflowWrap = "break-word";
         });
       }
 
       section.appendChild(heading);
       section.appendChild(tableWrapper);
-      container?.appendChild(section);
+      documentContainer.appendChild(section);
 
       if (index < workbook.SheetNames.length - 1) {
         const separator = document.createElement("div");
+
         separator.style.height = "1px";
         separator.style.margin = "12px 0";
         separator.style.borderTop = "1px solid #d1d5db";
-        container?.appendChild(separator);
+
+        documentContainer.appendChild(separator);
       }
     });
 
