@@ -16,6 +16,11 @@ import {
   removeExtension
 } from "./fileUtils";
 
+import {
+  docxToPdf,
+  xlsxToPdf
+} from "./documentToPdf";
+
 import type {
   ConversionRequest,
   ConversionResult,
@@ -39,6 +44,7 @@ function failure(message: string): ConversionResult {
 function createPdfBlob(bytes: Uint8Array): Blob {
   const safeBytes = new Uint8Array(bytes.byteLength);
   safeBytes.set(bytes);
+
   return new Blob(
     [safeBytes.buffer as ArrayBuffer],
     { type: "application/pdf" }
@@ -61,7 +67,11 @@ async function extractPdfPages(
     const pdf = await task.promise;
     const pages: string[] = [];
 
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    for (
+      let pageNumber = 1;
+      pageNumber <= pdf.numPages;
+      pageNumber++
+    ) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
 
@@ -85,15 +95,19 @@ async function extractPdfPages(
   }
 }
 
+// 1. PDF TO TXT
+
 async function pdfToText(
   request: ConversionRequest,
   onProgress?: (progress: ConversionProgress) => void
 ): Promise<ConversionResult> {
   const file = request.files[0];
+
   if (!file) return failure("Select a PDF file.");
 
   try {
     const pages = await extractPdfPages(file, onProgress);
+
     const text = pages
       .map((page, index) => `--- Page ${index + 1} ---\n${page}`)
       .join("\n\n");
@@ -119,11 +133,14 @@ async function pdfToText(
   }
 }
 
+// 2. PDF TO DOCX
+
 async function pdfToDocx(
   request: ConversionRequest,
   onProgress?: (progress: ConversionProgress) => void
 ): Promise<ConversionResult> {
   const file = request.files[0];
+
   if (!file) return failure("Select a PDF file.");
 
   try {
@@ -191,11 +208,14 @@ async function pdfToDocx(
   }
 }
 
+// 3. PDF TO XLSX
+
 async function pdfToXlsx(
   request: ConversionRequest,
   onProgress?: (progress: ConversionProgress) => void
 ): Promise<ConversionResult> {
   const file = request.files[0];
+
   if (!file) return failure("Select a PDF file.");
 
   try {
@@ -210,13 +230,19 @@ async function pdfToXlsx(
     });
 
     const worksheet = XLSX.utils.aoa_to_sheet(rows);
+
     worksheet["!cols"] = [
       { wch: 12 },
       { wch: 100 }
     ];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "PDF Text");
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      "PDF Text"
+    );
 
     const bytes = XLSX.write(workbook, {
       bookType: "xlsx",
@@ -244,17 +270,21 @@ async function pdfToXlsx(
   }
 }
 
+// 4. PDF TO IMAGES
+
 async function pdfToImages(
   request: ConversionRequest,
   onProgress?: (progress: ConversionProgress) => void
 ): Promise<ConversionResult> {
   const file = request.files[0];
+
   if (!file) return failure("Select a PDF file.");
 
   let task: ReturnType<typeof pdfjsLib.getDocument> | null = null;
 
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
+
     task = pdfjsLib.getDocument({ data: bytes });
 
     const pdf = await task.promise;
@@ -263,16 +293,24 @@ async function pdfToImages(
     const format = request.options?.imageFormat ?? "png";
     const mimeType = format === "jpeg" ? "image/jpeg" : "image/png";
 
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    for (
+      let pageNumber = 1;
+      pageNumber <= pdf.numPages;
+      pageNumber++
+    ) {
       const page = await pdf.getPage(pageNumber);
       const viewport = page.getViewport({ scale: 1.5 });
 
       const canvas = document.createElement("canvas");
+
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
 
       const context = canvas.getContext("2d");
-      if (!context) throw new Error("Could not create image canvas.");
+
+      if (!context) {
+        throw new Error("Could not create image canvas.");
+      }
 
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
@@ -311,15 +349,22 @@ async function pdfToImages(
       });
     }
 
-    return success(converted, "PDF pages converted to images.");
+    return success(
+      converted,
+      "PDF pages converted to images."
+    );
   } catch (error) {
     return failure(
       error instanceof Error ? error.message : "Image conversion failed."
     );
   } finally {
-    if (task) await task.destroy().catch(() => undefined);
+    if (task) {
+      await task.destroy().catch(() => undefined);
+    }
   }
 }
+
+// 5. IMAGES TO PDF
 
 async function imagesToPdf(
   request: ConversionRequest
@@ -329,6 +374,7 @@ async function imagesToPdf(
 
     for (const file of request.files) {
       const bytes = new Uint8Array(await file.arrayBuffer());
+
       const extension = file.name.split(".").pop()?.toLowerCase();
 
       let image;
@@ -341,7 +387,11 @@ async function imagesToPdf(
         continue;
       }
 
-      const page = output.addPage([image.width, image.height]);
+      const page = output.addPage([
+        image.width,
+        image.height
+      ]);
+
       page.drawImage(image, {
         x: 0,
         y: 0,
@@ -351,7 +401,9 @@ async function imagesToPdf(
     }
 
     if (output.getPageCount() === 0) {
-      return failure("No supported JPG or PNG images were selected.");
+      return failure(
+        "No supported JPG or PNG images were selected."
+      );
     }
 
     const bytes = await output.save();
@@ -368,10 +420,14 @@ async function imagesToPdf(
     );
   } catch (error) {
     return failure(
-      error instanceof Error ? error.message : "Image-to-PDF conversion failed."
+      error instanceof Error
+        ? error.message
+        : "Image-to-PDF conversion failed."
     );
   }
 }
+
+// 6. MERGE PDF
 
 async function mergePdf(
   request: ConversionRequest
@@ -385,10 +441,12 @@ async function mergePdf(
 
     for (const file of request.files) {
       const source = await readPdf(file);
+
       const pages = await output.copyPages(
         source,
         source.getPageIndices()
       );
+
       pages.forEach(page => output.addPage(page));
     }
 
@@ -411,10 +469,13 @@ async function mergePdf(
   }
 }
 
+// 7. SPLIT PDF
+
 async function splitPdf(
   request: ConversionRequest
 ): Promise<ConversionResult> {
   const file = request.files[0];
+
   if (!file) return failure("Select a PDF file.");
 
   try {
@@ -423,7 +484,10 @@ async function splitPdf(
 
     const selectedPages = request.options?.pageNumbers?.length
       ? request.options.pageNumbers
-      : Array.from({ length: pageCount }, (_, index) => index + 1);
+      : Array.from(
+          { length: pageCount },
+          (_, index) => index + 1
+        );
 
     const converted: ConvertedFile[] = [];
 
@@ -437,7 +501,12 @@ async function splitPdf(
       }
 
       const output = await PDFDocument.create();
-      const [page] = await output.copyPages(source, [pageNumber - 1]);
+
+      const [page] = await output.copyPages(
+        source,
+        [pageNumber - 1]
+      );
+
       output.addPage(page);
 
       const bytes = await output.save();
@@ -451,7 +520,10 @@ async function splitPdf(
       );
     }
 
-    return success(converted, "PDF pages split successfully.");
+    return success(
+      converted,
+      "PDF pages split successfully."
+    );
   } catch (error) {
     return failure(
       error instanceof Error ? error.message : "PDF split failed."
@@ -459,10 +531,13 @@ async function splitPdf(
   }
 }
 
+// 8. ROTATE PDF
+
 async function rotatePdf(
   request: ConversionRequest
 ): Promise<ConversionResult> {
   const file = request.files[0];
+
   if (!file) return failure("Select a PDF file.");
 
   try {
@@ -470,7 +545,9 @@ async function rotatePdf(
     const rotation = request.options?.rotation ?? 90;
 
     if (![90, 180, 270].includes(rotation)) {
-      return failure("Rotation must be 90, 180 or 270 degrees.");
+      return failure(
+        "Rotation must be 90, 180 or 270 degrees."
+      );
     }
 
     pdfDocument.getPages().forEach(page => {
@@ -498,6 +575,8 @@ async function rotatePdf(
   }
 }
 
+// MAIN CONVERSION DISPATCHER
+
 export async function runPdfConversion(
   request: ConversionRequest,
   onProgress?: (progress: ConversionProgress) => void
@@ -515,6 +594,12 @@ export async function runPdfConversion(
     case "pdf-to-images":
       return pdfToImages(request, onProgress);
 
+    case "docx-to-pdf":
+      return docxToPdf(request);
+
+    case "xlsx-to-pdf":
+      return xlsxToPdf(request);
+
     case "images-to-pdf":
       return imagesToPdf(request);
 
@@ -528,6 +613,8 @@ export async function runPdfConversion(
       return rotatePdf(request);
 
     default:
-      return failure("This conversion is not implemented yet.");
+      return failure(
+        "This conversion is not implemented yet."
+      );
   }
 }
