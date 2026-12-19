@@ -1,3 +1,4 @@
+import ConverterWorkspace from "./ConverterWorkspace";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard,
@@ -294,8 +295,10 @@ function Dashboard({
           </div>
         </header>
 
-        {activeView === "privacy" ? (
-          <section className="recent-section" style={{ maxWidth: 1000 }}>
+       {activeView === "converter" ? (
+  <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
+) : activeView === "privacy" ? (
+          <section className="recent-section" style={{ maxWidth: 900 }}>
             <div className="section-heading">
               <div>
                 <h1>Privacy tools</h1>
