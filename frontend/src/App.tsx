@@ -821,9 +821,6 @@ const [busy, setBusy] = useState(false);
 const [exportMessage, setExportMessage] = useState("");
 
 const pageAnnotations = annotations.filter(item => item.page === page);
-type SidebarTab = "design" | "elements" | "uploads" | "text" | "pages";
-
-const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("pages");
 
 // Persist annotation changes locally.
 useEffect(() => {
