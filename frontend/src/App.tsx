@@ -1,4 +1,15 @@
-
+import {
+  clearSavedSession,
+  loadSavedSession,
+  listRecentDocuments,
+  loadRecentDocument,
+  removeRecentDocument,
+  renameRecentDocument,
+  getStorageUsage,
+  saveSession,
+  updateSavedAnnotations,
+} 
+from "./sessionStorage";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard, FileText, FolderOpen, ShieldCheck,
@@ -13,17 +24,6 @@ import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument } from "pdf-lib";
 import "./App.css";
-import {
-  clearSavedSession,
-  loadSavedSession,
-  listRecentDocuments,
-  loadRecentDocument,
-  removeRecentDocument,
-  renameRecentDocument,
-  getStorageUsage,
-  saveSession,
-  updateSavedAnnotations,
-} from "./sessionStorage";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -112,6 +112,15 @@ function Dashboard({
     return new Date(timestamp).toLocaleString();
   }
 
+  function onNewWorkspace(_event: React.MouseEvent<HTMLButtonElement>): void {
+    setActiveView("dashboard");
+    setSearchTerm("");
+    setPrivacyFile(null);
+    setPrivacyResults([]);
+    setPrivacyError("");
+    inputRef.current?.click();
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -138,6 +147,13 @@ function Dashboard({
 
       <main className="dashboard-main">
         <header className="topbar">
+          <button
+  className="secondary-button"
+  onClick={onNewWorkspace}
+>
+  <Plus size={16} />
+  New Workspace
+</button>
           <div><span className="muted">Workspace /</span> {activeView === "settings" ? "Settings" : activeView === "privacy" ? "Privacy tools" : "Dashboard"}</div>
           <div className="top-actions">
             <button className="icon-button"><Bell size={19} /></button>

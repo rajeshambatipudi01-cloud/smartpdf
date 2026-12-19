@@ -521,3 +521,25 @@ export async function getStorageUsage(): Promise<{
     quota: estimate.quota ?? 0,
   };
 }
+
+export async function startNewWorkspace(): Promise<void> {
+  const database = await openDatabase();
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      transaction.objectStore(STORE_NAME).delete(CURRENT_SESSION_ID);
+
+      transaction.oncomplete = () => resolve();
+
+      transaction.onerror = () =>
+        reject(transaction.error ?? new Error("Could not start a new workspace."));
+
+      transaction.onabort = () =>
+        reject(transaction.error ?? new Error("Starting a new workspace was aborted."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
