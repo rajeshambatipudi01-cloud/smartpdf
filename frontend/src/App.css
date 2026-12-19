@@ -783,3 +783,44 @@ html[data-statement-theme="midnight"] .pdf-page, html[data-statement-theme="mode
 .theme-corporate .theme-swatch { background:linear-gradient(135deg,#172b4d 50%,#3b82f6 50%); }
 .theme-modern .theme-swatch { background:linear-gradient(135deg,#101114 50%,#c084fc 50%); }
 @media(max-width:560px){ .theme-picker{grid-template-columns:1fr;} }
+
+/* STATEMENTAI - INDIVIDUAL CONVERTER COLORS */
+
+.converter-page .converter-card[class*="tone-"] {
+  background: color-mix(in srgb, var(--sa-card, #ffffff) 90%, var(--module-color) 10%);
+  border-color: color-mix(in srgb, var(--module-color) 28%, transparent);
+  transition: all 0.25s ease;
+}
+
+.converter-page .converter-card[class*="tone-"] .converter-card-icon {
+  color: var(--module-color);
+  background: color-mix(in srgb, var(--module-color) 15%, transparent);
+}
+
+.converter-page .converter-card[class*="tone-"]:hover {
+  border-color: var(--module-color);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--module-color) 18%, transparent);
+}
+
+.converter-page .converter-card[class*="tone-"].active {
+  background: color-mix(in srgb, var(--sa-card, #ffffff) 80%, var(--module-color) 20%);
+  border: 2px solid var(--module-color);
+}
+
+.converter-page .converter-card[class*="tone-"] .converter-card-arrow {
+  color: var(--module-color);
+}
+
+/* Individual module colors */
+
+.converter-page .tone-pdf-to-txt { --module-color: #8b5cf6; }
+.converter-page .tone-pdf-to-docx { --module-color: #2563eb; }
+.converter-page .tone-pdf-to-xlsx { --module-color: #059669; }
+.converter-page .tone-pdf-to-images { --module-color: #db2777; }
+.converter-page .tone-docx-to-pdf { --module-color: #0d9488; }
+.converter-page .tone-xlsx-to-pdf { --module-color: #16a34a; }
+.converter-page .tone-images-to-pdf { --module-color: #ea580c; }
+.converter-page .tone-merge-pdf { --module-color: #0891b2; }
+.converter-page .tone-split-pdf { --module-color: #d97706; }
+.converter-page .tone-rotate-pdf { --module-color: #6366f1; }

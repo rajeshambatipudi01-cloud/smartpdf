@@ -230,9 +230,9 @@ export default function ConverterWorkspace({ onBack }: Props) {
             return (
               <button
                 key={option.id}
-                className={`converter-card ${
-                  operation === option.id ? "active" : ""
-                }`}
+                className={`converter-card tone-${option.id} ${
+  operation === option.id ? "active" : ""
+}`}
                 onClick={() => selectOperation(option.id)}
               >
                 <span className="converter-card-icon">
