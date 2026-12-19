@@ -1,9 +1,4 @@
 
-import {
-  docxToPdf,
-  xlsxToPdf
-} from "./documentToPdf";
-
 import type { ConvertedFile } from "./types";
 
 export function getFileExtension(fileName: string): string {

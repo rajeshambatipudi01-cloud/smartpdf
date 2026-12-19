@@ -44,9 +44,6 @@ async function renderHtmlToPdf(
         unit: "mm",
         format: "a4",
         orientation: "portrait"
-      },
-      pagebreak: {
-        mode: ["css", "legacy"]
       }
     })
     .from(element);
