@@ -819,6 +819,9 @@ x: number; y: number; w: number; h: number;
 const [loadingError, setLoadingError] = useState("");
 const [busy, setBusy] = useState(false);
 const [exportMessage, setExportMessage] = useState("");
+type SidebarTab = "design" | "elements" | "uploads" | "text" | "pages";
+
+const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("pages");
 
 const pageAnnotations = annotations.filter(item => item.page === page);
 
@@ -1667,49 +1670,150 @@ async function rotateCurrentPage() {
       </div>
 
       <div className="editor-content">
-        <aside className="page-thumbnails-panel" aria-label="PDF page navigation">
-          <div className="thumbnail-panel-heading"><strong>Pages</strong><span>{pageCount}</span></div>
-          <div className="thumbnail-list">
-            {Array.from({ length: pageCount }, (_, index) => {
-              const pageNumber = index + 1;
-              return (
-                <div
-                  key={pageNumber}
-                  className={`page-thumbnail-wrap ${page === pageNumber ? "active" : ""} ${draggedPageNumber === pageNumber ? "dragging" : ""}`}
-                  draggable={!busy}
-                  onDragStart={event => {
-                    setDraggedPageNumber(pageNumber);
-                    event.dataTransfer.effectAllowed = "move";
-                    event.dataTransfer.setData("text/plain", String(pageNumber));
-                  }}
-                  onDragOver={event => {
-                    event.preventDefault();
-                    event.dataTransfer.dropEffect = "move";
-                  }}
-                  onDrop={event => {
-                    event.preventDefault();
-                    const from = Number(event.dataTransfer.getData("text/plain")) || draggedPageNumber;
-                    if (from) void reorderPage(from, pageNumber);
-                  }}
-                  onDragEnd={() => setDraggedPageNumber(null)}
+        <aside className="page-thumbnails-panel canva-sidebar" aria-label="Editor navigation">
+  <div className="canva-sidebar-tabs">
+    {([
+      ["design", "Design"],
+      ["elements", "Elements"],
+      ["uploads", "Uploads"],
+      ["text", "Text"],
+      ["pages", "Pages"],
+    ] as const).map(([id, label]) => (
+      <button
+        key={id}
+        type="button"
+        className={`canva-sidebar-tab ${activeSidebarTab === id ? "active" : ""}`}
+        onClick={() => setActiveSidebarTab(id)}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+
+  <div className="canva-sidebar-content">
+    {activeSidebarTab === "design" && (
+      <div className="canva-panel-section">
+        <h3>Design</h3>
+        <p>Document design tools will be available here.</p>
+      </div>
+    )}
+
+    {activeSidebarTab === "elements" && (
+      <div className="canva-panel-section">
+        <h3>Elements</h3>
+        <p>Add shapes and visual elements to your document.</p>
+        <button className="secondary-button" onClick={() => setTool("rectangle")}>
+          Add rectangle
+        </button>
+      </div>
+    )}
+
+    {activeSidebarTab === "uploads" && (
+      <div className="canva-panel-section">
+        <h3>Uploads</h3>
+        <p>Upload support for images and other assets will be added next.</p>
+      </div>
+    )}
+
+    {activeSidebarTab === "text" && (
+      <div className="canva-panel-section">
+        <h3>Text</h3>
+        <p>Select the text tool to add a text annotation.</p>
+        <button className="primary-button" onClick={() => setTool("text")}>
+          Add text
+        </button>
+      </div>
+    )}
+
+    {activeSidebarTab === "pages" && (
+      <>
+        <div className="thumbnail-panel-heading">
+          <strong>Pages</strong>
+          <span>{pageCount}</span>
+        </div>
+
+        <div className="thumbnail-list">
+          {Array.from({ length: pageCount }, (_, index) => {
+            const pageNumber = index + 1;
+
+            return (
+              <div
+                key={pageNumber}
+                className={`page-thumbnail-wrap ${page === pageNumber ? "active" : ""} ${draggedPageNumber === pageNumber ? "dragging" : ""}`}
+                draggable={!busy}
+                onDragStart={event => {
+                  setDraggedPageNumber(pageNumber);
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", String(pageNumber));
+                }}
+                onDragOver={event => {
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                }}
+                onDrop={event => {
+                  event.preventDefault();
+                  const from = Number(event.dataTransfer.getData("text/plain")) || draggedPageNumber;
+                  if (from) void reorderPage(from, pageNumber);
+                }}
+                onDragEnd={() => setDraggedPageNumber(null)}
+              >
+                <button
+                  type="button"
+                  className={`page-thumbnail ${page === pageNumber ? "active" : ""}`}
+                  onClick={() => setPage(pageNumber)}
+                  aria-label={`Go to page ${pageNumber}`}
+                  aria-current={page === pageNumber ? "page" : undefined}
                 >
-                  <button type="button" className={`page-thumbnail ${page === pageNumber ? "active" : ""}`} onClick={() => setPage(pageNumber)} aria-label={`Go to page ${pageNumber}`} aria-current={page === pageNumber ? "page" : undefined}>
-                    <span className="thumbnail-preview">
-                      {thumbnailUrls[pageNumber] ? <img src={thumbnailUrls[pageNumber]} alt={`Page ${pageNumber} preview`} /> : <span className="thumbnail-loading">{pageNumber}</span>}
-                    </span>
-                    <span className="thumbnail-page-number">Page {pageNumber}</span>
+                  <span className="thumbnail-preview">
+                    {thumbnailUrls[pageNumber] ? (
+                      <img src={thumbnailUrls[pageNumber]} alt={`Page ${pageNumber} preview`} />
+                    ) : (
+                      <span className="thumbnail-loading">{pageNumber}</span>
+                    )}
+                  </span>
+                  <span className="thumbnail-page-number">Page {pageNumber}</span>
+                </button>
+
+                <div className="page-thumbnail-actions">
+                  <button type="button" className="icon-button"
+                    onClick={() => void movePage(-1, pageNumber)}
+                    disabled={busy || pageNumber === 1}
+                    title="Move page up">
+                    <ArrowUp size={14} />
                   </button>
-                  <div className="page-thumbnail-actions">
-                    <button type="button" className="icon-button" onClick={() => void movePage(-1, pageNumber)} disabled={busy || pageNumber === 1} title="Move page up" aria-label={`Move page ${pageNumber} up`}><ArrowUp size={14} /></button>
-                    <button type="button" className="icon-button" onClick={() => void movePage(1, pageNumber)} disabled={busy || pageNumber === pageCount} title="Move page down" aria-label={`Move page ${pageNumber} down`}><ArrowDown size={14} /></button>
-                    <button type="button" className="icon-button" onClick={() => { setPage(pageNumber); void rotateCurrentPageFor(pageNumber); }} disabled={busy} title="Rotate page clockwise" aria-label={`Rotate page ${pageNumber}`}><RotateCw size={14} /></button>
-                    <button type="button" className="icon-button danger" onClick={() => { setPage(pageNumber); void deletePageNumber(pageNumber); }} disabled={busy || pageCount <= 1} title="Delete page" aria-label={`Delete page ${pageNumber}`}><Trash2 size={14} /></button>
-                  </div>
+                  <button type="button" className="icon-button"
+                    onClick={() => void movePage(1, pageNumber)}
+                    disabled={busy || pageNumber === pageCount}
+                    title="Move page down">
+                    <ArrowDown size={14} />
+                  </button>
+                  <button type="button" className="icon-button"
+                    onClick={() => {
+                      setPage(pageNumber);
+                      void rotateCurrentPageFor(pageNumber);
+                    }}
+                    disabled={busy}
+                    title="Rotate page">
+                    <RotateCw size={14} />
+                  </button>
+                  <button type="button" className="icon-button danger"
+                    onClick={() => {
+                      setPage(pageNumber);
+                      void deletePageNumber(pageNumber);
+                    }}
+                    disabled={busy || pageCount <= 1}
+                    title="Delete page">
+                    <Trash2 size={14} />
+                  </button>
                 </div>
-              );
-            })}
-          </div>
-        </aside>
+              </div>
+            );
+          })}
+        </div>
+      </>
+    )}
+  </div>
+</aside>
         <main className="document-area">
           <div className="document-controls">
             <div className="page-controls">
