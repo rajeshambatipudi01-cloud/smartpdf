@@ -99,7 +99,7 @@ function Dashboard({
 
   const [searchTerm, setSearchTerm] = useState("");
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy"
+    "dashboard" | "settings" | "privacy" | "converter"
   >("dashboard");
 
   const [privacyFile, setPrivacyFile] = useState<File | null>(null);
@@ -191,7 +191,7 @@ function Dashboard({
   }
 
   return (
-    <div className="app-shell">
+    <><div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">
@@ -206,9 +206,7 @@ function Dashboard({
         <div className="side-label">WORKSPACE</div>
 
         <button
-          className={`nav-item ${
-            activeView === "dashboard" ? "active" : ""
-          }`}
+          className={`nav-item ${activeView === "dashboard" ? "active" : ""}`}
           onClick={() => setActiveView("dashboard")}
         >
           <LayoutDashboard size={18} />
@@ -226,9 +224,7 @@ function Dashboard({
         <div className="side-label">TOOLS</div>
 
         <button
-          className={`nav-item ${
-            activeView === "privacy" ? "active" : ""
-          }`}
+          className={`nav-item ${activeView === "privacy" ? "active" : ""}`}
           onClick={() => setActiveView("privacy")}
         >
           <ShieldCheck size={18} />
@@ -240,34 +236,37 @@ function Dashboard({
           Document analysis
         </button>
 
-        <div className="sidebar-bottom">
-          <button
-            className={`nav-item ${
-              activeView === "settings" ? "active" : ""
-            }`}
-            onClick={() => setActiveView("settings")}
-          >
-            <Settings size={18} />
-            Settings
-          </button>
+        <button
+          className={`nav-item ${activeView === "converter" ? "active" : ""}`}
+          onClick={() => setActiveView("converter")}
+        >
+          <FileText size={18} />
+          Converter workspace
+        </button>
+      <div className="sidebar-bottom">
+        <button
+          className={`nav-item ${activeView === "settings" ? "active" : ""}`}
+          onClick={() => setActiveView("settings")}
+        >
+          <Settings size={18} />
+          Settings
+        </button>
 
-          <button className="nav-item">
-            <HelpCircle size={18} />
-            Help center
-          </button>
+        <button className="nav-item">
+          <HelpCircle size={18} />
+          Help center
+        </button>
 
-          <div className="privacy-card">
-            <ShieldCheck size={20} />
-            <strong>Local workspace</strong>
-            <span>
-              Your PDFs are stored in this browser on this device. They are
-              not uploaded to a server.
-            </span>
-          </div>
+        <div className="privacy-card">
+          <ShieldCheck size={20} />
+          <strong>Local workspace</strong>
+          <span>
+            Your PDFs are stored in this browser on this device. They are
+            not uploaded to a server.
+          </span>
         </div>
-      </aside>
-
-      <main className="dashboard-main">
+      </div>
+    </aside><main className="dashboard-main">
         <header className="topbar">
           <div>
             <span className="muted">Workspace / </span>
@@ -350,8 +349,7 @@ function Dashboard({
                 ref={privacyInputRef}
                 type="file"
                 accept="application/pdf,.pdf"
-                hidden
-              />
+                hidden />
 
               <button
                 className="primary-button"
@@ -427,9 +425,7 @@ function Dashboard({
 
               <button
                 className="secondary-button"
-                onClick={() =>
-                  getStorageUsage().then(setStorageUsage).catch(console.error)
-                }
+                onClick={() => getStorageUsage().then(setStorageUsage).catch(console.error)}
               >
                 Refresh usage
               </button>
@@ -565,8 +561,7 @@ function Dashboard({
                       left: 12,
                       top: 12,
                       opacity: 0.55,
-                    }}
-                  />
+                    }} />
 
                   <input
                     aria-label="Search recent documents"
@@ -580,8 +575,7 @@ function Dashboard({
                       border: "1px solid var(--border, #e5e7eb)",
                       borderRadius: 10,
                       background: "var(--card, #fff)",
-                    }}
-                  />
+                    }} />
                 </div>
               )}
 
@@ -665,7 +659,7 @@ function Dashboard({
                             if (proposed?.trim()) {
                               onRenameRecent(doc.id, proposed.trim());
                             }
-                          }}
+                          } }
                         >
                           <Pencil size={15} />
                           Rename
@@ -674,14 +668,12 @@ function Dashboard({
                         <button
                           className="secondary-button"
                           onClick={() => {
-                            if (
-                              window.confirm(
-                                `Remove "${doc.fileName}" from Recent Documents?`
-                              )
-                            ) {
+                            if (window.confirm(
+                              `Remove "${doc.fileName}" from Recent Documents?`
+                            )) {
                               onRemoveRecent(doc.id);
                             }
-                          }}
+                          } }
                         >
                           Remove
                         </button>
@@ -694,7 +686,6 @@ function Dashboard({
           </>
         )}
       </main>
-
       <input
         ref={inputRef}
         type="file"
@@ -703,9 +694,10 @@ function Dashboard({
         onChange={(event) => {
           handleFile(event.target.files?.[0]);
           event.currentTarget.value = "";
-        }}
+        } }
       />
     </div>
+    </>
   );
 }
 // ==================================================
