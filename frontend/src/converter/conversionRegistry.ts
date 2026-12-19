@@ -1,0 +1,77 @@
+import type {
+  ConversionOption,
+  ConversionId
+} from "./types";
+
+export const conversionOptions: ConversionOption[] = [
+  {
+    id: "pdf-to-txt",
+    name: "PDF to Text",
+    description: "Extract selectable text from PDF files.",
+    category: "pdf-to-document",
+    inputTypes: ["pdf"],
+    outputType: "txt",
+    available: true,
+    icon: "file-text"
+  },
+  {
+    id: "pdf-to-images",
+    name: "PDF to Images",
+    description: "Convert each PDF page into PNG or JPG.",
+    category: "image-conversion",
+    inputTypes: ["pdf"],
+    outputType: "png",
+    available: true,
+    icon: "image"
+  },
+  {
+    id: "images-to-pdf",
+    name: "Images to PDF",
+    description: "Combine JPG and PNG files into one PDF.",
+    category: "image-conversion",
+    inputTypes: ["jpg", "jpeg", "png"],
+    outputType: "pdf",
+    available: true,
+    icon: "images"
+  },
+  {
+    id: "merge-pdf",
+    name: "Merge PDF",
+    description: "Combine multiple PDF documents.",
+    category: "pdf-management",
+    inputTypes: ["pdf"],
+    outputType: "pdf",
+    available: true,
+    icon: "files"
+  },
+  {
+    id: "split-pdf",
+    name: "Split PDF",
+    description: "Extract selected pages into separate PDFs.",
+    category: "pdf-management",
+    inputTypes: ["pdf"],
+    outputType: "pdf",
+    available: true,
+    icon: "scissors"
+  },
+  {
+    id: "rotate-pdf",
+    name: "Rotate PDF",
+    description: "Rotate all pages by 90, 180 or 270 degrees.",
+    category: "pdf-management",
+    inputTypes: ["pdf"],
+    outputType: "pdf",
+    available: true,
+    icon: "rotate-cw"
+  }
+];
+
+export function getConversionOption(
+  id: ConversionId
+): ConversionOption | undefined {
+  return conversionOptions.find(option => option.id === id);
+}
+
+export function getAvailableConversions(): ConversionOption[] {
+  return conversionOptions.filter(option => option.available);
+}
