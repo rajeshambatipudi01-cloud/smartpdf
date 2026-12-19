@@ -5,6 +5,10 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  color-scheme: light;
+  background: #f5f7ff;
+  color: #172033;
 }
 
 * {
@@ -21,4 +25,5 @@ body,
 
 body {
   min-height: 100vh;
+  background: #f5f7ff;
 }
