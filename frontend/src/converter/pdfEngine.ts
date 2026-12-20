@@ -585,7 +585,40 @@ async function watermarkPdf(
   }
 }
 
-// 9. ROTATE PDF
+// 9. ADD PAGE NUMBERS
+
+async function addPageNumbers(request: ConversionRequest): Promise<ConversionResult> {
+  const file = request.files[0];
+  if (!file) return failure("Select a PDF file.");
+  try {
+    const pdf = await readPdf(file);
+    const font = await pdf.embedFont("Helvetica");
+    const start = Math.max(1, Math.floor(request.options?.pageNumberStart ?? 1));
+    const fontSize = Math.min(48, Math.max(8, request.options?.pageNumberFontSize ?? 12));
+    const prefix = request.options?.pageNumberPrefix ?? "";
+    const suffix = request.options?.pageNumberSuffix ?? "";
+    const vertical = request.options?.pageNumberVertical ?? "bottom";
+    const align = request.options?.pageNumberAlign ?? "center";
+    const hex = (request.options?.pageNumberColor ?? "#333333").replace("#", "");
+    const safeHex = /^[0-9a-fA-F]{6}$/.test(hex) ? hex : "333333";
+    const color = rgb(parseInt(safeHex.slice(0, 2), 16) / 255, parseInt(safeHex.slice(2, 4), 16) / 255, parseInt(safeHex.slice(4, 6), 16) / 255);
+    pdf.getPages().forEach((page, index) => {
+      const label = `${prefix}${start + index}${suffix}`;
+      const { width, height } = page.getSize();
+      const textWidth = font.widthOfTextAtSize(label, fontSize);
+      const margin = 28;
+      const x = align === "left" ? margin : align === "right" ? Math.max(margin, width - margin - textWidth) : Math.max(margin, (width - textWidth) / 2);
+      const y = vertical === "top" ? height - margin - fontSize : margin;
+      page.drawText(label, { x, y, size: fontSize, font, color });
+    });
+    const bytes = await pdf.save();
+    return success([createConvertedFile(createPdfBlob(bytes), `${removeExtension(file.name)}-numbered.pdf`, "application/pdf")], "Page numbers added successfully.");
+  } catch (error) {
+    return failure(error instanceof Error ? error.message : "Could not add page numbers.");
+  }
+}
+
+// 10. ROTATE PDF
 
 async function rotatePdf(
   request: ConversionRequest
@@ -665,6 +698,9 @@ export async function runPdfConversion(
 
     case "watermark-pdf":
       return watermarkPdf(request);
+
+    case "page-numbers":
+      return addPageNumbers(request);
 
     case "rotate-pdf":
       return rotatePdf(request);
