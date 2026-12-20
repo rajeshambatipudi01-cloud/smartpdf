@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, CheckCircle2, Download, FileText,
-  Files, Image as ImageIcon, LoaderCircle, RotateCw,
+  Files, LoaderCircle, RotateCw,
   Scissors, Stamp, UploadCloud, X, Search, Grid3X3, List,
   Trash2, CheckSquare, Square, RefreshCw
 } from "lucide-react";
@@ -35,7 +35,6 @@ const icons = {
   "pdf-to-txt": FileText,
   "pdf-to-docx": FileText,
   "pdf-to-xlsx": Files,
-  "pdf-to-images": ImageIcon,
   "docx-to-pdf": FileText,
   "xlsx-to-pdf": Files,
   "images-to-pdf": ImageIcon,
@@ -49,7 +48,6 @@ const acceptedTypes: Record<ConversionId, string[]> = {
   "pdf-to-txt": ["pdf"],
   "pdf-to-docx": ["pdf"],
   "pdf-to-xlsx": ["pdf"],
-  "pdf-to-images": ["pdf"],
   "docx-to-pdf": ["docx"],
   "xlsx-to-pdf": ["xlsx"],
   "images-to-pdf": ["jpg", "jpeg", "png"],
@@ -66,7 +64,6 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
   const inputRef = useRef<HTMLInputElement>(null);
   const [operation, setOperation] = useState<ConversionId>(initialOperation);
   const [items, setItems] = useState<ManagedFile[]>([]);
-  const [imageFormat, setImageFormat] = useState<"png" | "jpeg">("png");
   const [rotation, setRotation] = useState(90);
   const [watermarkText, setWatermarkText] = useState("CONFIDENTIAL");
   const [watermarkFontSize, setWatermarkFontSize] = useState(42);
@@ -292,7 +289,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
       {
         operation,
         files: [item.file],
-        options: { imageFormat, rotation, pageNumbers: selectedPages, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition }
+        options: { rotation, pageNumbers: selectedPages, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition }
       },
       update => {
         setProgress(update);
@@ -349,7 +346,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
           {
             operation,
             files,
-            options: { imageFormat, rotation, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition }
+            options: { rotation, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition }
           },
           update => {
             setProgress(update);
@@ -627,16 +624,6 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
                 ))}
               </div>
             </section>
-          )}
-
-          {operation === "pdf-to-images" && (
-            <div className="converter-option">
-              <label htmlFor="image-format">Image format</label>
-              <select id="image-format" value={imageFormat} onChange={event => setImageFormat(event.target.value as "png" | "jpeg")}>
-                <option value="png">PNG</option>
-                <option value="jpeg">JPG</option>
-              </select>
-            </div>
           )}
 
           {operation === "rotate-pdf" && (
