@@ -921,6 +921,41 @@ async function exportAllDocumentText() {
   }
 }
 
+async function exportDocumentTextJson() {
+  if (!pdf) return;
+  setExportMessage("");
+  try {
+    const pages: { page: number; width: number; height: number; blocks: RecognizedPdfTextBlock[] }[] = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const pageProxy = await pdf.getPage(pageNumber);
+      const viewport = pageProxy.getViewport({ scale: 1 });
+      const blocks = await recognizePdfTextBlocks(pageProxy);
+      pages.push({
+        page: pageNumber,
+        width: viewport.width,
+        height: viewport.height,
+        blocks: [...blocks].sort((a, b) => b.y - a.y || a.x - b.x)
+      });
+    }
+    const payload = {
+      sourceFile: workingFile.name,
+      pageCount: pdf.numPages,
+      coordinateNote: "Text block x/y/width/height values are approximate PDF page-space measurements; y is based on PDF text transforms.",
+      pages
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = `${workingFile.name.replace(/\\.pdf$/i, "")}-text-layout.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportMessage(`Exported text and approximate layout metadata for ${pdf.numPages} pages as JSON.`);
+  } catch (error) {
+    console.error("Could not export PDF text layout:", error);
+    setExportMessage("JSON text-layout export failed. Try again or use the TXT export.");
+  }
+}
+
 function exportDetectedTableCsv(tableIndex: number) {
   const table = detectedTextTables[tableIndex];
   if (!table) return;
@@ -2095,6 +2130,7 @@ async function rotateCurrentPage() {
         <p className="inspector-note">{recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).length} of {recognizedTextBlocks.length} text blocks</p>
         <button type="button" className="secondary-button" onClick={exportDetectedPageText} disabled={!recognizedTextBlocks.length}>Download page text (.txt)</button>
         <button type="button" className="secondary-button" onClick={() => void exportAllDocumentText()} disabled={!pdf || extractingAllText}>{extractingAllText ? "Extracting all pages…" : "Download all document text (.txt)"}</button>
+        <button type="button" className="secondary-button" onClick={() => void exportDocumentTextJson()} disabled={!pdf}>Export text layout as JSON</button>
         <button type="button" className="secondary-button" onClick={() => void exportAllDocumentTablesCsv()} disabled={!pdf || extractingAllTables}>{extractingAllTables ? "Detecting tables across pages…" : "Export all detected tables (.csv)"}</button>
         <div className="recognized-text-list">
           {recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).map(block => (
