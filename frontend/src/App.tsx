@@ -144,6 +144,7 @@ function Dashboard({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [toolSearchTerm, setToolSearchTerm] = useState("");
   type ThemeName = "ocean" | "aurora" | "sunset" | "rose" | "slate" | "lavender" | "forest" | "midnight" | "sand" | "graphite";
   const [theme, setTheme] = useState<ThemeName>(() => {
     const saved = window.localStorage.getItem("statementai-theme");
@@ -328,6 +329,20 @@ useEffect(() => {
               <span className="tool-library-eyebrow">TOOL LIBRARY</span>
               <h1>{activeView === "image-library" ? "Image tools" : activeView === "pdf-library" ? "PDF & conversion tools" : activeView === "audio-library" ? "Audio tools" : "Document tools"}</h1>
               <p>Select a tool, add your files and start working.</p>
+              <div className="tool-library-controls">
+                <label className="tool-library-search">
+                  <Search size={16} />
+                  <input
+                    type="search"
+                    aria-label="Search tools in this category"
+                    placeholder="Find a tool..."
+                    value={toolSearchTerm}
+                    onChange={(event) => setToolSearchTerm(event.target.value)}
+                  />
+                  {toolSearchTerm && <button type="button" aria-label="Clear tool search" onClick={() => setToolSearchTerm("")}>×</button>}
+                </label>
+                <span className="tool-library-count">Browse tools in this category</span>
+              </div>
             </div>
             <div className="tool-library-grid">
               {(activeView === "image-library" ? [
@@ -355,7 +370,7 @@ useEffect(() => {
                 ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
               ] : [
                 ["Document Analysis", "Inspect PDF metadata, text and page statistics.", "document-analysis", "🔍", "blue"],
-              ]).map(([name, description, target, icon, color]) => (
+              ]).filter(([name, description]) => `${name} ${description}`.toLowerCase().includes(toolSearchTerm.trim().toLowerCase())).map(([name, description, target, icon, color]) => (
                 <button type="button" className="tool-library-card" key={target} onClick={() => setActiveView(target as typeof activeView)}>
                   <span className={`tool-library-card-icon ${color}`}>{icon}</span>
                   <span className="tool-library-card-arrow">→</span>
@@ -363,6 +378,13 @@ useEffect(() => {
                   <small>{description}</small>
                 </button>
               ))}
+              {toolSearchTerm && !(["image-library", "pdf-library", "audio-library", "document-library"].includes(activeView)) ? null : null}
+              {toolSearchTerm && !(
+                (activeView === "image-library" && ["Image Converter", "Image Compressor"].some((name) => name.toLowerCase().includes(toolSearchTerm.toLowerCase()))) ||
+                (activeView === "pdf-library" && ["PDF to Text", "PDF to Word", "PDF to Excel", "Word to PDF", "Excel to PDF", "PDF to Images", "Images to PDF", "Merge PDF", "Split PDF", "Rotate PDF", "PDF Watermark", "Page Organizer", "Page Numbers", "Metadata Editor", "Protect PDF", "Unlock PDF", "PDF OCR"].some((name) => name.toLowerCase().includes(toolSearchTerm.toLowerCase()))) ||
+                (activeView === "audio-library" && "MP3 Cutter".toLowerCase().includes(toolSearchTerm.toLowerCase())) ||
+                (activeView === "document-library" && "Document Analysis".toLowerCase().includes(toolSearchTerm.toLowerCase()))
+              ) && <div className="tool-library-empty">No tools match “{toolSearchTerm}”. Try another search.</div>}
             </div>
           </section>
         ) : activeView === "pdf-to-word" ? (
