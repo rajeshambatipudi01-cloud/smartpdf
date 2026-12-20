@@ -261,6 +261,12 @@ useEffect(() => {
     `${name} ${description}`.toLowerCase().includes(toolSearchTerm.trim().toLowerCase())
   );
 
+  function openToolLibrary(view: "image-library" | "pdf-library" | "audio-library" | "document-library") {
+    setToolCategoryFilter("All");
+    setToolSearchTerm("");
+    setActiveView(view);
+  }
+
   function handleFile(file?: File) {
     if (!file) return;
 
@@ -312,10 +318,10 @@ useEffect(() => {
 
         <div className="side-label">TOOL LIBRARY</div>
 
-        <button className={`nav-item nav-category ${activeView === "image-library" ? "active" : ""}`} onClick={() => setActiveView("image-library")}><ImageUp size={18} /> Image tools</button>
-        <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => setActiveView("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
-        <button className={`nav-item nav-category ${activeView === "audio-library" ? "active" : ""}`} onClick={() => setActiveView("audio-library")}><Scissors size={18} /> Audio tools</button>
-        <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => setActiveView("document-library")}><Files size={18} /> Document tools</button>
+        <button className={`nav-item nav-category ${activeView === "image-library" ? "active" : ""}`} onClick={() => openToolLibrary("image-library")}><ImageUp size={18} /> Image tools</button>
+        <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
+        <button className={`nav-item nav-category ${activeView === "audio-library" ? "active" : ""}`} onClick={() => openToolLibrary("audio-library")}><Scissors size={18} /> Audio tools</button>
+        <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
 
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
@@ -382,7 +388,7 @@ useEffect(() => {
                   />
                   {toolSearchTerm && <button type="button" aria-label="Clear tool search" onClick={() => setToolSearchTerm("")}>×</button>}
                 </label>
-                <span className="tool-library-count">Browse tools in this category</span>
+                <span className="tool-library-count">Showing {visibleToolItems.length} of {toolLibraryItems.length} tools</span>
               </div>
             </div>
             <div className="tool-library-filter-row" aria-label="Filter tools by category">
