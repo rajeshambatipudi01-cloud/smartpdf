@@ -168,7 +168,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "image-library" | "pdf-library" | "audio-library" | "document-library"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "image-library" | "pdf-library" | "audio-library" | "document-library"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -364,7 +364,7 @@ useEffect(() => {
               ] : activeView === "audio-library" ? [
                 ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
               ] : [
-                ["Converter workspace", "Open the document conversion workspace.", "converter", "📁", "blue"],
+                ["Document Analysis", "Inspect PDF metadata, text and page statistics.", "document-analysis", "🔍", "blue"],
               ]).map(([name, description, target, icon, color]) => (
                 <button type="button" className="tool-library-card" key={target} onClick={() => setActiveView(target as typeof activeView)}>
                   <span className={`tool-library-card-icon ${color}`}>{icon}</span>
@@ -451,7 +451,7 @@ useEffect(() => {
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
             <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-        ) : activeView === "compressor" ? (
+        ) : activeView === "document-analysis" ? (\n          <React.Suspense fallback={<div className="loading-screen">Loading Document Analysis...</div>}>\n            <DocumentAnalysis onBack={() => setActiveView("document-library")} />\n          </React.Suspense>\n        ) : activeView === "compressor" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image compressor...</div>}>
             <ImageCompressor onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
