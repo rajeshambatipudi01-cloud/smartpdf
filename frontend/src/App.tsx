@@ -614,7 +614,7 @@ useEffect(() => {
                   onClick={() => setActiveView("privacy")}
                 >
                   <div className="quick-icon green"><ShieldCheck size={21} /></div>
-                  <strong>Privacy Tools</strong>
+                  <strong>Image Converter</strong>
                   <span>Convert JPG, PNG, HEIC and WEBP images.</span>
                   <ArrowUpRight size={18} />
                 </button>
