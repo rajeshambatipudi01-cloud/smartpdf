@@ -836,6 +836,8 @@ const [tool, setTool] = useState<Tool>("select");
 const [pdfSearchTerm, setPdfSearchTerm] = useState("");
 const [pdfSearchResults, setPdfSearchResults] = useState<{ page: number; snippet: string }[]>([]);
 const [recognizedTextBlocks, setRecognizedTextBlocks] = useState<RecognizedPdfTextBlock[]>([]);
+const [selectedTextBlockId, setSelectedTextBlockId] = useState<string | null>(null);
+const [selectedTextRect, setSelectedTextRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 const [recognitionLoading, setRecognitionLoading] = useState(false);
 const [recognitionError, setRecognitionError] = useState("");
 const [searchingPdf, setSearchingPdf] = useState(false);
@@ -991,6 +993,34 @@ useEffect(() => {
   void inspectPage();
   return () => { cancelled = true; };
 }, [pdf, page]);
+
+// Map the selected PDF text block into the rendered canvas viewport for a visible selection outline.
+useEffect(() => {
+  let cancelled = false;
+  async function updateSelectedTextRect() {
+    const block = recognizedTextBlocks.find(item => item.id === selectedTextBlockId);
+    if (!pdf || !block) { setSelectedTextRect(null); return; }
+    try {
+      const pdfPage = await pdf.getPage(page);
+      const base = pdfPage.getViewport({ scale: 1 });
+      const availableWidth = canvasScrollRef.current?.clientWidth ? canvasScrollRef.current.clientWidth - 16 : 0;
+      const isMobile = window.matchMedia("(max-width: 600px)").matches;
+      const effectiveZoom = isMobile && availableWidth > 0 ? Math.min(zoom, availableWidth / base.width) : zoom;
+      const viewport = pdfPage.getViewport({ scale: effectiveZoom });
+      const rect = viewport.convertToViewportRectangle([block.x, block.y, block.x + block.width, block.y + block.height]);
+      if (!cancelled) setSelectedTextRect({
+        x: Math.min(rect[0], rect[2]),
+        y: Math.min(rect[1], rect[3]),
+        w: Math.abs(rect[2] - rect[0]),
+        h: Math.abs(rect[3] - rect[1])
+      });
+    } catch {
+      if (!cancelled) setSelectedTextRect(null);
+    }
+  }
+  void updateSelectedTextRect();
+  return () => { cancelled = true; };
+}, [pdf, page, zoom, recognizedTextBlocks, selectedTextBlockId]);
 
 // Search selectable text across every page in the loaded PDF.
 async function searchPdf() {
@@ -1935,7 +1965,9 @@ async function rotateCurrentPage() {
               type="button"
               key={block.id}
               className="recognized-text-item"
-              onClick={() => setExportMessage(`Text block: ${block.text} · ${block.fontFamily} · approx. ${block.fontSize.toFixed(1)} pt · ${block.width.toFixed(1)} × ${block.height.toFixed(1)} pt. Original text editing is not enabled for this block yet.`)}
+              onClick={() => { setSelectedTextBlockId(block.id); setExportMessage("Selected text block for inspection. Original PDF text editing is not enabled yet."); }}
+              aria-pressed={selectedTextBlockId === block.id}
+              className={`recognized-text-item ${selectedTextBlockId === block.id ? "selected" : ""}`}
               title={block.text}
             >
               <strong>{block.text}</strong>
@@ -2129,6 +2161,7 @@ async function rotateCurrentPage() {
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
                 >
+                  {selectedTextRect && <rect x={selectedTextRect.x} y={selectedTextRect.y} width={selectedTextRect.w} height={selectedTextRect.h} fill="#6366f1" fillOpacity="0.16" stroke="#6366f1" strokeWidth="2" strokeDasharray="5 3" pointerEvents="none" />}
                   {pageAnnotations.map(item => (
                     <g key={item.id}>
                       {item.type === "highlight" && (
