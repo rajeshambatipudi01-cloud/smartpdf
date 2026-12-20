@@ -96,6 +96,16 @@ export const conversionOptions: ConversionOption[] = [
     icon: "stamp"
   },
   {
+    id: "page-numbers",
+    name: "PDF Page Numbers",
+    description: "Add customizable page numbers to PDF pages.",
+    category: "pdf-management",
+    inputTypes: ["pdf"],
+    outputType: "pdf",
+    available: true,
+    icon: "list-ordered"
+  },
+  {
     id: "rotate-pdf",
     name: "Rotate PDF",
     description: "Rotate all pages by 90, 180 or 270 degrees.",
