@@ -837,6 +837,7 @@ const [pdfSearchTerm, setPdfSearchTerm] = useState("");
 const [pdfSearchResults, setPdfSearchResults] = useState<{ page: number; snippet: string }[]>([]);
 const [recognizedTextBlocks, setRecognizedTextBlocks] = useState<RecognizedPdfTextBlock[]>([]);
 const [selectedTextBlockId, setSelectedTextBlockId] = useState<string | null>(null);
+const [selectedTextBlockIds, setSelectedTextBlockIds] = useState<string[]>([]);
 const [textBlockFilter, setTextBlockFilter] = useState("");
 const [selectedTextRect, setSelectedTextRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 const [recognitionLoading, setRecognitionLoading] = useState(false);
@@ -2168,6 +2169,43 @@ async function rotateCurrentPage() {
           <input type="search" value={textBlockFilter} onChange={event => setTextBlockFilter(event.target.value)} placeholder="Search this page's text…" />
         </label>
         <p className="inspector-note">{recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).length} of {recognizedTextBlocks.length} text blocks</p>
+        {(() => {
+          const filteredBlocks = recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase()));
+          const selectedBlocks = filteredBlocks.filter(block => selectedTextBlockIds.includes(block.id));
+          const downloadSelectedCsv = () => {
+            if (!selectedBlocks.length) return;
+            const cell = (value: string | number) => '"' + String(value).replace(/"/g, '""') + '"';
+            const rows = [
+              ["Page", "Text", "Font family", "Font size pt", "X pt", "Y pt", "Width pt", "Height pt"],
+              ...selectedBlocks.map(block => [page, block.text, block.fontFamily, block.fontSize, block.x, block.y, block.width, block.height])
+            ];
+            const csv = rows.map(row => row.map(cell).join(",")).join("\n");
+            const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+            const link = window.document.createElement("a");
+            link.href = url;
+            link.download = "page-" + page + "-selected-text-blocks.csv";
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setExportMessage("Exported " + selectedBlocks.length + " selected text blocks. Review extracted geometry and reading order.");
+          };
+          return (
+            <section className="recognized-text-inspector" aria-label="Bulk text block actions">
+              <div className="inspector-heading"><h4>Bulk selection</h4><strong>{selectedBlocks.length} selected</strong></div>
+              <div className="recognized-text-bulk-actions">
+                <button type="button" className="secondary-button" onClick={() => setSelectedTextBlockIds(filteredBlocks.map(block => block.id))} disabled={!filteredBlocks.length}>Select filtered</button>
+                <button type="button" className="secondary-button" onClick={() => setSelectedTextBlockIds([])} disabled={!selectedTextBlockIds.length}>Clear selection</button>
+                <button type="button" className="secondary-button" onClick={() => {
+                  void navigator.clipboard.writeText(selectedBlocks.map(block => block.text).join("\n")).then(
+                    () => setExportMessage("Copied " + selectedBlocks.length + " selected text blocks."),
+                    () => setExportMessage("Clipboard access was blocked by the browser.")
+                  );
+                }} disabled={!selectedBlocks.length}>Copy selected text</button>
+                <button type="button" className="secondary-button" onClick={downloadSelectedCsv} disabled={!selectedBlocks.length}>Export selection CSV</button>
+              </div>
+            </section>
+          );
+        })()}
+
         <button type="button" className="secondary-button" onClick={exportDetectedPageText} disabled={!recognizedTextBlocks.length}>Download page text (.txt)</button>
         <button type="button" className="secondary-button" onClick={() => void exportAllDocumentText()} disabled={!pdf || extractingAllText}>{extractingAllText ? "Extracting all pages…" : "Download all document text (.txt)"}</button>
         <button type="button" className="secondary-button" onClick={() => void exportDocumentTextJson()} disabled={!pdf}>Export text layout as JSON</button>
@@ -2175,6 +2213,11 @@ async function rotateCurrentPage() {
         <button type="button" className="secondary-button" onClick={() => void exportAllDocumentTablesCsv()} disabled={!pdf || extractingAllTables}>{extractingAllTables ? "Detecting tables across pages…" : "Export all detected tables (.csv)"}</button>
         <div className="recognized-text-list">
           {recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).map(block => (
+            <div className="recognized-text-bulk-item" key={block.id}>
+            <label className="recognized-text-checkbox">
+              <input type="checkbox" checked={selectedTextBlockIds.includes(block.id)} onChange={event => setSelectedTextBlockIds(current => event.target.checked ? [...current, block.id] : current.filter(id => id !== block.id))} aria-label={"Select text block: " + block.text.slice(0, 80)} />
+              <span>Select</span>
+            </label>
             <button
               type="button"
               key={block.id}
@@ -2187,6 +2230,7 @@ async function rotateCurrentPage() {
               <span>{block.fontFamily} · {block.fontSize.toFixed(1)} pt</span>
               <span>{block.width.toFixed(1)} × {block.height.toFixed(1)} pt</span>
             </button>
+            </div>
           ))}
         </div>
         {detectedTextTables.length > 0 && (
