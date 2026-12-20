@@ -4787,3 +4787,47 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
 .pdf-search-results button span { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:11px; line-height:1.4; }
 .pdf-search-more { align-self:center; white-space:nowrap; color:#64748b; font-size:11px; }
 @media (max-width:760px) { .pdf-search-controls { order:3; width:100%; } .pdf-search-controls input { flex:1; width:auto; } .pdf-search-results { max-height:100px; } }
+
+
+/* Contrast correction for standalone PDF editor surfaces and inherited theme styles. */
+.workspace > .workspace-topbar,
+.workspace > .editor-toolbar,
+.workspace .document-area > .document-controls,
+.workspace > .editor-content > .page-thumbnails-panel,
+.workspace > .editor-content > .properties-panel {
+  background-color: #111b2e !important;
+  color: #e8eef9 !important;
+  border-color: #344761 !important;
+  opacity: 1 !important;
+}
+.workspace .workspace-topbar :is(strong, span, button),
+.workspace .document-title,
+.workspace .document-title span,
+.workspace .properties-panel :is(h3, strong, label),
+.workspace .properties-panel .file-info span,
+.workspace .document-controls :is(span, strong),
+.workspace .canva-sidebar-tab {
+  color: #dce7f7 !important;
+  opacity: 1 !important;
+}
+.workspace .properties-panel .tool-help,
+.workspace .properties-panel .annotation-count,
+.workspace .canva-panel-section p,
+.workspace .thumbnail-panel-heading span {
+  color: #a9bad2 !important;
+  opacity: 1 !important;
+}
+.workspace .page-thumbnails-panel .page-thumbnail-wrap {
+  background-color: #152238 !important;
+  border-color: #3a506f !important;
+}
+.workspace .page-thumbnails-panel .page-thumbnail-wrap.active {
+  background-color: #203858 !important;
+  border-color: #7ca7f8 !important;
+}
+.workspace .privacy-warning {
+  color: #f4d79b !important;
+  background-color: #382b19 !important;
+}
+.workspace .pdf-search-controls input { color: #0f172a !important; opacity: 1 !important; }
+.workspace .pdf-search-controls input::placeholder { color: #64748b !important; opacity: 1 !important; }
