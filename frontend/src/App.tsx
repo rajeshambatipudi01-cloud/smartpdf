@@ -564,6 +564,21 @@ useEffect(() => {
               </button>
             </section>
 
+            <section className="dashboard-overview-stats" aria-label="Workspace overview">
+              <article className="dashboard-stat-card">
+                <span className="dashboard-stat-icon docs"><FileText size={18} /></span>
+                <div><small>Saved documents</small><strong>{recentDocuments.length}</strong><span>Stored in this browser</span></div>
+              </article>
+              <article className="dashboard-stat-card">
+                <span className="dashboard-stat-icon storage"><HardDrive size={18} /></span>
+                <div><small>Browser storage used</small><strong>{storageUsage ? formatBytes(storageUsage.usage) : "Checking…"}</strong><span>{storageUsage ? `of ${formatBytes(storageUsage.quota)} available quota` : "Reading local storage"}</span></div>
+              </article>
+              <article className="dashboard-stat-card">
+                <span className="dashboard-stat-icon activity"><Clock3 size={18} /></span>
+                <div><small>Latest document activity</small><strong>{recentDocuments.length ? formatDate(Math.max(...recentDocuments.map((doc) => doc.lastOpenedAt || doc.updatedAt))).split(",")[0] : "No activity yet"}</strong><span>{recentDocuments.length ? "Most recently opened" : "Upload a PDF to get started"}</span></div>
+              </article>
+            </section>
+
             <section
               className="upload-panel dashboard-upload"
               role="button"
