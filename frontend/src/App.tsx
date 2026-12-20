@@ -297,8 +297,7 @@ useEffect(() => {
   return (
     <><div className="app-shell">
       {mobileNavOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
-      <aside className={`sidebar ${mobileNavOpen ? "mobile-open" : ""}`}>
-        onClick={(event) => { if ((event.target as HTMLElement).closest("button")) setMobileNavOpen(false); }}>
+      <aside className={`sidebar ${mobileNavOpen ? "mobile-open" : ""}`} onClick={(event) => { if ((event.target as HTMLElement).closest("button")) setMobileNavOpen(false); }}>
         <div className="brand">
           <div className="brand-icon">
             <FileText size={22} />
