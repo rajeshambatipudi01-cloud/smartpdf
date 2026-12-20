@@ -451,7 +451,11 @@ useEffect(() => {
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
             <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-        ) : activeView === "document-analysis" ? (\n          <React.Suspense fallback={<div className="loading-screen">Loading Document Analysis...</div>}>\n            <DocumentAnalysis onBack={() => setActiveView("document-library")} />\n          </React.Suspense>\n        ) : activeView === "compressor" ? (
+        ) : activeView === "document-analysis" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Document Analysis...</div>}>
+            <DocumentAnalysis onBack={() => setActiveView("document-library")} />
+          </React.Suspense>
+        ) : activeView === "compressor" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image compressor...</div>}>
             <ImageCompressor onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
