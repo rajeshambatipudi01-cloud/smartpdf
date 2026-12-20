@@ -147,7 +147,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -265,6 +265,14 @@ useEffect(() => {
           Image Compressor
         </button>
 
+        <button
+          className={`nav-item ${activeView === "pdf-images" ? "active" : ""}`}
+          onClick={() => setActiveView("pdf-images")}
+        >
+          <FileImage size={18} />
+          PDF to Images
+        </button>
+
         <button className="nav-item">
           <ScanText size={18} />
           Document analysis
@@ -312,7 +320,9 @@ useEffect(() => {
       ? "Converter workspace"
       : activeView === "compressor"
         ? "Image Compressor"
-        : "Dashboard"}
+        : activeView === "pdf-images"
+          ? "PDF to Images"
+          : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -332,7 +342,11 @@ useEffect(() => {
           </div>
         </header>
 
-       {activeView === "converter" ? (
+       {activeView === "pdf-images" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF to Images...</div>}>
+            <ConverterWorkspace initialOperation="pdf-to-images" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
             <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
