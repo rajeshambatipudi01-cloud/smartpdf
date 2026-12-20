@@ -831,6 +831,9 @@ const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("pages");
 
 const pageAnnotations = annotations.filter(item => item.page === page);
 
+const selectedAnnotation = annotations.find(
+  item => item.id === selectedId
+);
 // Persist annotation changes locally.
 useEffect(() => {
 const timer = window.setTimeout(() => {
@@ -2000,6 +2003,126 @@ async function rotateCurrentPage() {
         <aside className="properties-panel">
           <h3>Document</h3>
           <div className="file-info"><FileText size={22} /><strong>{workingFile.name}</strong><span>{pageCount} pages</span></div>
+         {selectedAnnotation?.type === "text" && (
+  <>
+    <div className="panel-divider" />
+    <h3>Text Properties</h3>
+
+    <label>Text content</label>
+    <textarea
+      value={selectedAnnotation.text ?? ""}
+      onChange={event =>
+        saveAnnotations(
+          annotations.map(item =>
+            item.id === selectedId
+              ? { ...item, text: event.target.value }
+              : item
+          )
+        )
+      }
+    />
+
+    <label>Font family</label>
+    <select
+      value={selectedAnnotation.fontFamily ?? "Arial"}
+      onChange={event =>
+        saveAnnotations(
+          annotations.map(item =>
+            item.id === selectedId
+              ? { ...item, fontFamily: event.target.value }
+              : item
+          )
+        )
+      }
+    >
+      <option value="Arial">Arial</option>
+      <option value="Georgia">Georgia</option>
+      <option value="Verdana">Verdana</option>
+      <option value="Times New Roman">Times New Roman</option>
+    </select>
+
+    <label>Font size</label>
+    <input
+      type="number"
+      min="8"
+      max="72"
+      value={selectedAnnotation.fontSize ?? 13}
+      onChange={event =>
+        saveAnnotations(
+          annotations.map(item =>
+            item.id === selectedId
+              ? { ...item, fontSize: Number(event.target.value) }
+              : item
+          )
+        )
+      }
+    />
+
+    <label>Text color</label>
+    <input
+      type="color"
+      value={selectedAnnotation.color ?? "#292929"}
+      onChange={event =>
+        saveAnnotations(
+          annotations.map(item =>
+            item.id === selectedId
+              ? { ...item, color: event.target.value }
+              : item
+          )
+        )
+      }
+    />
+
+    <button
+      onClick={() =>
+        saveAnnotations(
+          annotations.map(item =>
+            item.id === selectedId
+              ? { ...item, bold: !item.bold }
+              : item
+          )
+        )
+      }
+    >
+      Bold {selectedAnnotation.bold ? "ON" : "OFF"}
+    </button>
+
+    <button
+      onClick={() =>
+        saveAnnotations(
+          annotations.map(item =>
+            item.id === selectedId
+              ? { ...item, italic: !item.italic }
+              : item
+          )
+        )
+      }
+    >
+      Italic {selectedAnnotation.italic ? "ON" : "OFF"}
+    </button>
+
+    <label>Alignment</label>
+    <select
+      value={selectedAnnotation.textAlign ?? "left"}
+      onChange={event =>
+        saveAnnotations(
+          annotations.map(item =>
+            item.id === selectedId
+              ? {
+                  ...item,
+                  textAlign: event.target.value as "left" | "center" | "right"
+                }
+              : item
+          )
+        )
+      }
+    >
+      <option value="left">Left</option>
+      <option value="center">Center</option>
+      <option value="right">Right</option>
+    </select>
+  </>
+)} 
           <div className="panel-divider" />
           <h3>Current tool</h3>
           <div className="current-tool">{toolOptions.find(item => item.id === tool)?.icon}<span>{toolOptions.find(item => item.id === tool)?.label}</span></div>
