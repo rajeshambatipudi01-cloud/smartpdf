@@ -1228,6 +1228,22 @@ useEffect(() => {
   return () => { cancelled = true; };
 }, [pdf, page, zoom, recognizedTextBlocks, selectedTextBlockId]);
 
+function exportPdfSearchResultsCsv() {
+  if (!pdfSearchResults.length) return;
+  const escapeCsv = (value: string) => '"' + value.replace(/"/g, '""') + '"';
+  const rows = [
+    ["Search term", "Match number", "Page", "Context"],
+    ...pdfSearchResults.map((result, index) => [pdfSearchTerm.trim(), String(index + 1), String(result.page), result.snippet])
+  ];
+  const csv = rows.map(row => row.map(escapeCsv).join(",")).join("\\r\\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = window.document.createElement("a");
+  link.href = url;
+  link.download = "pdf-search-results.csv";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setExportMessage("Exported " + pdfSearchResults.length + " search matches across " + new Set(pdfSearchResults.map(result => result.page)).size + " pages.");
+}
 // Search selectable text across every page in the loaded PDF.
 async function searchPdf() {
   const query = pdfSearchTerm.trim().toLowerCase();
@@ -2414,6 +2430,7 @@ async function rotateCurrentPage() {
               {pdfSearchResults.length > 0 && <div className="pdf-search-result-actions">
                 <button type="button" className="icon-button" title="Previous match" onClick={() => { const next = (activeSearchResultIndex - 1 + pdfSearchResults.length) % pdfSearchResults.length; setActiveSearchResultIndex(next); setPage(pdfSearchResults[next].page); }}><ChevronLeft size={15} /></button>
                 <span>Match {activeSearchResultIndex + 1} / {pdfSearchResults.length}</span>
+                <button type="button" className="icon-button" title="Export search results CSV" onClick={exportPdfSearchResultsCsv}><Download size={14} /></button>
                 <button type="button" className="icon-button" title="Next match" onClick={() => { const next = (activeSearchResultIndex + 1) % pdfSearchResults.length; setActiveSearchResultIndex(next); setPage(pdfSearchResults[next].page); }}><ChevronRight size={15} /></button>
                 <button type="button" className="icon-button" title="Clear search results" onClick={() => { setPdfSearchResults([]); setActiveSearchResultIndex(0); }}><X size={14} /></button>
               </div>}
