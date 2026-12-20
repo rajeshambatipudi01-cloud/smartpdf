@@ -62,9 +62,13 @@ const acceptedTypes: Record<ConversionId, string[]> = {
 const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-txt" }: Props) {
+export default function ConverterWorkspace({ onBack, initialOperation }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [operation, setOperation] = useState<ConversionId>(initialOperation);
+  const [operation, setOperation] = useState<ConversionId>(initialOperation ?? "pdf-to-txt");
+  const isDedicatedTool = initialOperation !== undefined;
+  const workspaceOptions = conversionOptions.filter(option =>
+    !["merge-pdf", "split-pdf", "watermark-pdf", "page-numbers"].includes(option.id)
+  );
   const [items, setItems] = useState<ManagedFile[]>([]);
   const [rotation, setRotation] = useState(90);
   const [watermarkText, setWatermarkText] = useState("CONFIDENTIAL");
@@ -476,8 +480,8 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
         <div className="converter-heading">
           <div className="converter-logo"><FileText size={23} /></div>
           <div>
-            <h1>StatementAI Converter</h1>
-            <p>Convert and manage documents in your browser.</p>
+            <h1>{isDedicatedTool ? selectedOption?.name : "StatementAI Converter"}</h1>
+            <p>{isDedicatedTool ? selectedOption?.description : "Convert and manage documents in your browser."}</p>
           </div>
         </div>
         <button className="converter-reset" onClick={resetWorkspace} disabled={busy}>
@@ -486,14 +490,14 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
       </header>
 
       <main className="converter-main">
-        <section className="converter-intro">
+        {!isDedicatedTool && <section className="converter-intro">
           <span className="converter-eyebrow">DOCUMENT CONVERSION</span>
           <h2>What would you like to convert?</h2>
-          <p>Select a tool, add your files and start converting.</p>
-        </section>
+          <p>Select a conversion, add your files and start converting.</p>
+        </section>}
 
-        <section className="converter-grid">
-          {conversionOptions.map(option => {
+        {!isDedicatedTool && <section className="converter-grid">
+          {workspaceOptions.map(option => {
             const Icon = icons[option.id];
             return (
               <button
@@ -509,7 +513,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
               </button>
             );
           })}
-        </section>
+        </section>}
 
         <section className="converter-work-area">
           <div className="converter-work-heading">
