@@ -1958,19 +1958,43 @@ async function rotateCurrentPage() {
 </text>
                       )}
 
-                      {selectedId === item.id && (
-                        <rect
-                          x={item.x - 3}
-                          y={item.y - 3}
-                          width={item.w + 6}
-                          height={item.h + 6}
-                          fill="none"
-                          stroke="#2563eb"
-                          strokeWidth="1.5"
-                          strokeDasharray="4 3"
-                          pointerEvents="none"
-                        />
-                      )}
+                      
+{selectedId === item.id && (
+  <g>
+    <rect
+      x={item.x - 3}
+      y={item.y - 3}
+      width={item.w + 6}
+      height={item.h + 6}
+      fill="none"
+      stroke="#2563eb"
+      strokeWidth="1.5"
+      strokeDasharray="4 3"
+      pointerEvents="none"
+    />
+
+    {([
+      ["nw", item.x, item.y],
+      ["ne", item.x + item.w, item.y],
+      ["sw", item.x, item.y + item.h],
+      ["se", item.x + item.w, item.y + item.h],
+    ] as const).map(([handle, x, y]) => (
+      <rect
+        key={handle}
+        x={x - 5}
+        y={y - 5}
+        width={10}
+        height={10}
+        fill="#ffffff"
+        stroke="#2563eb"
+        strokeWidth={1.5}
+        style={{ cursor: `${handle}-resize` }}
+        pointerEvents="none"
+      />
+    ))}
+  </g>
+)}
+
                     </g>
                   ))}
 
