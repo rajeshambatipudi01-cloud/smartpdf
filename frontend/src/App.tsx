@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   FileText,
   Files,
+  Scissors,
   FolderOpen,
   ShieldCheck,
   Settings,
@@ -149,7 +150,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -280,6 +281,11 @@ useEffect(() => {
           Merge PDFs
         </button>
 
+        <button className={`nav-item ${activeView === "pdf-split" ? "active" : ""}`} onClick={() => setActiveView("pdf-split")}>
+          <Scissors size={18} />
+          Split PDF
+        </button>
+
         <button className="nav-item">
           <ScanText size={18} />
           Document analysis
@@ -331,7 +337,9 @@ useEffect(() => {
           ? "PDF to Images"
           : activeView === "pdf-merge"
             ? "Merge PDFs"
-            : "Dashboard"}
+            : activeView === "pdf-split"
+              ? "Split PDF"
+              : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -358,6 +366,10 @@ useEffect(() => {
         ) : activeView === "pdf-merge" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Merge...</div>}>
             <ConverterWorkspace initialOperation="merge-pdf" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-split" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Splitter...</div>}>
+            <ConverterWorkspace initialOperation="split-pdf" onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
