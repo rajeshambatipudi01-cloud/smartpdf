@@ -36,6 +36,7 @@ import {
   ArrowDown,
   RotateCw,
   Trash2,
+  Crop,
 } from "lucide-react";
 
 import * as pdfjsLib from "pdfjs-dist";
@@ -823,6 +824,7 @@ const dragRef = useRef<{
 } | null>(null);
 const [workingFile, setWorkingFile] = useState<File>(file);
 const mergeInputRef = useRef<HTMLInputElement>(null);
+const imageInputRef = useRef<HTMLInputElement>(null);
 const [pdf, setPdf] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
 const [page, setPage] = useState(1);
 const [pageCount, setPageCount] = useState(0);
@@ -1491,6 +1493,58 @@ async function rotateCurrentPage() {
     } catch (error) { setExportMessage(error instanceof Error ? error.message : "Could not merge PDFs."); } finally { setBusy(false); if (mergeInputRef.current) mergeInputRef.current.value = ""; }
   }
 
+  async function cropCurrentPage() {
+    if (busy || !pageCount) return;
+    const raw = window.prompt("Enter crop margin percentage for all four sides (0–40). Example: 5");
+    if (raw === null) return;
+    const margin = Number(raw);
+    if (!Number.isFinite(margin) || margin < 0 || margin > 40) {
+      setExportMessage("Enter a crop margin between 0 and 40 percent.");
+      return;
+    }
+    if (margin === 0) return;
+    try {
+      setBusy(true);
+      const doc = await PDFDocument.load(await workingFile.arrayBuffer());
+      const target = doc.getPage(page - 1);
+      const size = target.getSize();
+      const x = size.width * margin / 100;
+      const y = size.height * margin / 100;
+      target.setCropBox(x, y, size.width - x * 2, size.height - y * 2);
+      await applyPdfPageChange(doc, `Page ${page} cropped by ${margin}% on each side.`);
+    } catch (error) {
+      setExportMessage(error instanceof Error ? error.message : "Could not crop this page.");
+    } finally { setBusy(false); }
+  }
+
+  async function insertImage(file?: File) {
+    if (!file || busy || !pageCount) return;
+    if (!["image/png", "image/jpeg"].includes(file.type)) {
+      setExportMessage("Choose a PNG or JPG image.");
+      return;
+    }
+    try {
+      setBusy(true);
+      const doc = await PDFDocument.load(await workingFile.arrayBuffer());
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const image = file.type === "image/png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+      const target = doc.getPage(page - 1);
+      const size = target.getSize();
+      const maxWidth = size.width * 0.35;
+      const maxHeight = size.height * 0.35;
+      const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1);
+      const width = image.width * scale;
+      const height = image.height * scale;
+      target.drawImage(image, { x: (size.width - width) / 2, y: (size.height - height) / 2, width, height });
+      await applyPdfPageChange(doc, `Inserted ${file.name} on page ${page}.`);
+    } catch (error) {
+      setExportMessage(error instanceof Error ? error.message : "Could not insert this image.");
+    } finally {
+      setBusy(false);
+      if (imageInputRef.current) imageInputRef.current.value = "";
+    }
+  }
+
   async function downloadCurrentPage() {
     if (busy || !pageCount) return;
     try { setBusy(true); const source = await PDFDocument.load(await workingFile.arrayBuffer());
@@ -1751,6 +1805,7 @@ async function rotateCurrentPage() {
         </div>
 
         <input ref={mergeInputRef} type="file" accept="application/pdf,.pdf" multiple hidden onChange={event => void mergeSelectedFiles(event.target.files)} />
+        <input ref={imageInputRef} type="file" accept="image/png,image/jpeg" hidden onChange={event => void insertImage(event.target.files?.[0])} />
         <div className="workspace-actions">
           <button className="secondary-button" onClick={() => mergeInputRef.current?.click()} disabled={busy}>Merge PDF</button>
           <button className="secondary-button" onClick={() => void addWatermark()} disabled={busy || !pdf}>Watermark</button>
@@ -1958,8 +2013,8 @@ async function rotateCurrentPage() {
               <button className="icon-button" onClick={() => void rotateCurrentPage()} disabled={busy || !pdf} title="Rotate current page"><RotateCw size={16} /></button>
               <button className="icon-button danger" onClick={() => void deleteCurrentPage()} disabled={busy || pageCount <= 1} title="Delete current page"><Trash2 size={16} /></button>
               <button className="icon-button" onClick={() => void addBlankPage()} disabled={busy || !pdf} title="Add blank page">＋</button>
-              <button className="icon-button" onClick={() => void duplicateCurrentPage()} disabled={busy || !pdf} title="Duplicate current page">▣</button>
-              <button className="icon-button" onClick={() => void downloadCurrentPage()} disabled={busy || !pdf} title="Download current page separately">⇩</button>
+              <button className="icon-button" onClick={() => void cropCurrentPage()} disabled={busy || !pdf} title="Crop current page"><Crop size={16} /></button>
+              <button className="icon-button" onClick={() => imageInputRef.current?.click()} disabled={busy || !pdf} title="Insert image"><ImageUp size={16} /></button>
             </div>
 
             <div className="zoom-controls">
