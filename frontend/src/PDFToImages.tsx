@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowLeft, Download, FileImage, LoaderCircle, UploadCloud, X, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Download, FileImage, LoaderCircle, UploadCloud, CheckCircle2 } from "lucide-react";
 import JSZip from "jszip";
 import { runPdfConversion } from "./converter/pdfEngine";
 import type { ConvertedFile, ConversionProgress } from "./converter/types";
