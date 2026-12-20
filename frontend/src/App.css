@@ -3766,3 +3766,225 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
     transition: none;
   }
 }
+
+
+/* Document Analysis: restore the intended dark workspace layout and upload dropzone. */
+.app-shell .dashboard-main .document-analysis-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 28px auto 48px;
+  color: #e8eef9;
+}
+.app-shell .dashboard-main .document-analysis-page .converter-back {
+  margin-bottom: 22px;
+  background: #17243a !important;
+  border: 1px solid #344761 !important;
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main .document-analysis-page .converter-back:hover {
+  background: #203653 !important;
+  border-color: #628cf0 !important;
+}
+.app-shell .dashboard-main .document-analysis-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+.app-shell .dashboard-main .document-analysis-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #36527a;
+  border-radius: 15px;
+  background: #1b3150;
+  color: #9fc4ff;
+}
+.app-shell .dashboard-main .document-analysis-header h1 {
+  margin: 0 0 6px;
+  color: #f4f7fc !important;
+  font-size: clamp(23px, 2.2vw, 30px);
+  letter-spacing: -.6px;
+}
+.app-shell .dashboard-main .document-analysis-header p {
+  margin: 0;
+  color: #9aabc3 !important;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.app-shell .dashboard-main .document-analysis-panel {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid #293851 !important;
+  border-radius: 17px;
+  background: #111b2d !important;
+  color: #e8eef9 !important;
+  box-shadow: 0 14px 35px rgba(0,0,0,.16);
+}
+.app-shell .dashboard-main .document-analysis-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  min-height: 170px;
+  padding: 24px;
+  border: 1px dashed #52709a !important;
+  border-radius: 14px;
+  background: #15243a !important;
+  color: #a9c9ff !important;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.app-shell .dashboard-main .document-analysis-upload:hover:not(:disabled) {
+  border-color: #7ca7f8 !important;
+  background: #1a2d49 !important;
+  transform: translateY(-1px);
+}
+.app-shell .dashboard-main .document-analysis-upload:disabled {
+  cursor: progress;
+  opacity: .75;
+}
+.app-shell .dashboard-main .document-analysis-upload strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #edf4ff !important;
+  font-size: 14px;
+}
+.app-shell .dashboard-main .document-analysis-upload span {
+  color: #93a7c2 !important;
+  font-size: 11px;
+}
+.app-shell .dashboard-main .document-analysis-error {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #7f3947;
+  border-radius: 10px;
+  background: #3a1d2a;
+  color: #ffc2cb !important;
+}
+.app-shell .dashboard-main .document-analysis-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.app-shell .dashboard-main .document-analysis-stats article,
+.app-shell .dashboard-main .document-analysis-metadata,
+.app-shell .dashboard-main .document-analysis-pages article {
+  border: 1px solid #293851 !important;
+  border-radius: 12px;
+  background: #152238 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .document-analysis-stats article {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px;
+}
+.app-shell .dashboard-main .document-analysis-stats article span,
+.app-shell .dashboard-main .document-analysis-metadata dt {
+  color: #91a2bb !important;
+  font-size: 11px;
+}
+.app-shell .dashboard-main .document-analysis-stats article strong {
+  color: #f2f6ff !important;
+  font-size: 22px;
+}
+.app-shell .dashboard-main .document-analysis-metadata,
+.app-shell .dashboard-main .document-analysis-search,
+.app-shell .dashboard-main .document-analysis-pages {
+  padding: 17px;
+}
+.app-shell .dashboard-main .document-analysis-page h2,
+.app-shell .dashboard-main .document-analysis-metadata h2,
+.app-shell .dashboard-main .document-analysis-search h2,
+.app-shell .dashboard-main .document-analysis-pages h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 13px;
+  color: #edf3fc !important;
+  font-size: 14px;
+}
+.app-shell .dashboard-main .document-analysis-metadata dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.app-shell .dashboard-main .document-analysis-metadata dl > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.app-shell .dashboard-main .document-analysis-metadata dd {
+  margin: 0;
+  color: #e3ebf8 !important;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.app-shell .dashboard-main .document-analysis-search input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #344761 !important;
+  border-radius: 9px;
+  background: #0d1728 !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main .document-analysis-search input::placeholder {
+  color: #8293ad;
+}
+.app-shell .dashboard-main .document-analysis-page p,
+.app-shell .dashboard-main .document-analysis-match p,
+.app-shell .dashboard-main .document-analysis-pages article p {
+  color: #aab8cc !important;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.app-shell .dashboard-main .document-analysis-match {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #344761;
+  border-radius: 10px;
+  background: #152238;
+}
+.app-shell .dashboard-main .document-analysis-match strong,
+.app-shell .dashboard-main .document-analysis-pages article strong {
+  color: #eaf1fb !important;
+  font-size: 12px;
+}
+.app-shell .dashboard-main .document-analysis-pages {
+  display: grid;
+  gap: 10px;
+}
+.app-shell .dashboard-main .document-analysis-pages article {
+  padding: 13px;
+}
+.app-shell .dashboard-main .document-analysis-pages article > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-shell .dashboard-main .document-analysis-pages article > div span {
+  color: #91a2bb;
+  font-size: 10px;
+}
+.app-shell .dashboard-main .document-analysis-pages article p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .app-shell .dashboard-main .document-analysis-page { margin-top: 18px; }
+  .app-shell .dashboard-main .document-analysis-panel { padding: 14px; }
+  .app-shell .dashboard-main .document-analysis-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .dashboard-main .document-analysis-metadata dl { grid-template-columns: 1fr; }
+}
