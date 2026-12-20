@@ -37,6 +37,7 @@ import {
   RotateCw,
   Trash2,
   Crop,
+  Menu,
 } from "lucide-react";
 
 import * as pdfjsLib from "pdfjs-dist";
@@ -174,6 +175,8 @@ useEffect(() => {
   window.localStorage.setItem("statementai-theme", theme);
 }, [theme]);
 
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   const [activeView, setActiveView] = useState<
     "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library"
   >("dashboard");
@@ -293,7 +296,8 @@ useEffect(() => {
 
   return (
     <><div className="app-shell">
-      <aside className="sidebar">
+      {mobileNavOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
+      <aside className={`sidebar ${mobileNavOpen ? "mobile-open" : ""}`}>
         <div className="brand">
           <div className="brand-icon">
             <FileText size={22} />
@@ -340,6 +344,7 @@ useEffect(() => {
       </aside>
       <main className="dashboard-main">
         <header className="topbar">
+          <button type="button" className="mobile-menu-button" aria-label="Open navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(value => !value)}><Menu size={20} /></button>
           <div className="topbar-search">
             <Search size={17} aria-hidden="true" />
             <input
