@@ -870,6 +870,30 @@ const selectedAnnotation = annotations.find(
 );
 const selectedTextBlock = recognizedTextBlocks.find(item => item.id === selectedTextBlockId) ?? null;
 const detectedTextTables = detectPdfTextTables(recognizedTextBlocks);
+function exportDetectedTableCsv(tableIndex: number) {
+  const table = detectedTextTables[tableIndex];
+  if (!table) return;
+  const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
+  const columnCount = table.columnAnchors.length;
+  const rows = table.rows.map(row => {
+    const cells = Array.from({ length: columnCount }, () => "");
+    for (const block of row.blocks) {
+      const column = table.columnAnchors.reduce((best, x, index) =>
+        Math.abs(x - block.x) < Math.abs(table.columnAnchors[best] - block.x) ? index : best, 0);
+      cells[column] = cells[column] ? `${cells[column]} ${block.text}` : block.text;
+    }
+    return cells.map(escapeCsv).join(",");
+  });
+  const csv = [Array.from({ length: columnCount }, (_, index) => escapeCsv(`Column ${index + 1}`)).join(","), ...rows].join("\\r\\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = window.document.createElement("a");
+  link.href = url;
+  link.download = `pdf-page-${page}-table-${tableIndex + 1}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+  setExportMessage("Detected table exported as CSV. Review column assignments before using the data.");
+}
+
 // Persist annotation changes locally.
 useEffect(() => {
 const timer = window.setTimeout(() => {
@@ -1991,6 +2015,7 @@ async function rotateCurrentPage() {
             {detectedTextTables.map((table, index) => (
               <div className="recognized-table-candidate" key={`table-${index}`}>
                 <strong>Layout {index + 1}</strong>
+                <button type="button" className="secondary-button" onClick={() => exportDetectedTableCsv(index)}>Export CSV</button>
                 <span>{table.rows.length} aligned rows · {table.columnAnchors.length} approximate columns</span>
                 <div className="recognized-table-preview">
                   {table.rows.slice(0, 6).map(row => (
