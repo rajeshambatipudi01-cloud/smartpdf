@@ -295,7 +295,6 @@ useEffect(() => {
             <span className="muted">Workspace / </span>
             {activeView === "settings" ? "Settings"
               : activeView === "privacy" ? "Image Converter"
-              : activeView === "converter" ? "Converter workspace"
               : activeView === "compressor" ? "Image Compressor"
               : activeView === "pdf-images" ? "PDF to Images"
               : activeView === "pdf-merge" ? "Merge PDFs"
