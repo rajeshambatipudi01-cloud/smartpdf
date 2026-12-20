@@ -1810,7 +1810,8 @@ async function rotateCurrentPage() {
     if (!label?.trim() || busy || !pageCount) return;
     try { setBusy(true); const doc = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
       const font = await doc.embedFont("Helvetica-Bold");
-      doc.getPages().forEach(item => { const size = item.getSize(); item.drawText(label.trim(), { x: size.width * 0.18, y: size.height * 0.48, size: Math.min(42, size.width / 12), font, opacity: 0.18, rotate: (await loadPdfLib()).degrees(-32) }); });
+      const watermarkRotation = (await loadPdfLib()).degrees(-32);
+      doc.getPages().forEach(item => { const size = item.getSize(); item.drawText(label.trim(), { x: size.width * 0.18, y: size.height * 0.48, size: Math.min(42, size.width / 12), font, opacity: 0.18, rotate: watermarkRotation }); });
       await applyPdfPageChange(doc, "Watermark added to the working PDF.");
     } catch (error) { setExportMessage(error instanceof Error ? error.message : "Could not add watermark."); } finally { setBusy(false); }
   }
