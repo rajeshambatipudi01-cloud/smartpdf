@@ -169,6 +169,9 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
 
     return () => {
       cancelled = true;
+      Object.values(urls).forEach(url => {
+        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      });
     };
   }, [items]);
 
