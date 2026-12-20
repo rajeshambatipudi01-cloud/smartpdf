@@ -3612,3 +3612,31 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
   border-color: #3b506e;
   color: #a8b8ce;
 }
+
+
+/* Contrast correction for tool-library cards: keep text readable over dark surfaces. */
+.dashboard-main .tool-library-page .tool-library-heading h1 {
+  color: #f4f7fc !important;
+}
+.dashboard-main .tool-library-page .tool-library-heading p {
+  color: #aab8cc !important;
+}
+.dashboard-main .tool-library-page .tool-library-card {
+  background: #17243a !important;
+  border-color: #344761 !important;
+  color: #edf3fc !important;
+}
+.dashboard-main .tool-library-page .tool-library-card strong {
+  color: #f4f7fc !important;
+  font-weight: 700;
+}
+.dashboard-main .tool-library-page .tool-library-card small {
+  color: #b3c0d2 !important;
+}
+.dashboard-main .tool-library-page .tool-library-card:hover {
+  background: #1d304b !important;
+  border-color: #6b91f8 !important;
+}
+.dashboard-main .tool-library-page .tool-library-card-arrow {
+  color: #9dbdff !important;
+}
