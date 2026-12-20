@@ -82,6 +82,9 @@ const PDFMetadataEditor = React.lazy(
 const AudioCutter = React.lazy(
   () => import("./AudioCutter")
 );
+const PDFProtect = React.lazy(
+  () => import("./PDFProtect")
+);
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -164,7 +167,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -275,7 +278,7 @@ useEffect(() => {
           </div>
         </details>
 
-        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata","pdf-to-word","pdf-to-excel","pdf-to-text","word-to-pdf","excel-to-pdf","images-to-pdf","pdf-rotate"].includes(activeView)}>
+        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata","pdf-to-word","pdf-to-excel","pdf-to-text","word-to-pdf","excel-to-pdf","images-to-pdf","pdf-rotate","pdf-protect"].includes(activeView)}>
           <summary><FileText size={18} /><span>PDF & conversion tools</span></summary>
           <div className="nav-folder-items">
             <button className={`nav-item ${activeView === "pdf-to-word" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-word")}><FileText size={18} /> PDF to Word</button>
@@ -292,6 +295,7 @@ useEffect(() => {
             <button className={`nav-item ${activeView === "pdf-organizer" ? "active" : ""}`} onClick={() => setActiveView("pdf-organizer")}><Files size={18} /> Page Organizer</button>
             <button className={`nav-item ${activeView === "pdf-page-numbers" ? "active" : ""}`} onClick={() => setActiveView("pdf-page-numbers")}><ListOrdered size={18} /> Page Numbers</button>
             <button className={`nav-item ${activeView === "pdf-metadata" ? "active" : ""}`} onClick={() => setActiveView("pdf-metadata")}><FilePenLine size={18} /> Metadata Editor</button>
+            <button className={`nav-item ${activeView === "pdf-protect" ? "active" : ""}`} onClick={() => setActiveView("pdf-protect")}><ShieldCheck size={18} /> Protect PDF</button>
           </div>
         </details>
 
@@ -344,6 +348,7 @@ useEffect(() => {
               : activeView === "excel-to-pdf" ? "Excel to PDF"
               : activeView === "images-to-pdf" ? "Images to PDF"
               : activeView === "pdf-rotate" ? "Rotate PDF"
+              : activeView === "pdf-protect" ? "Protect PDF"
               : activeView === "audio-cutter" ? "MP3 Cutter"
               : "Dashboard"}
           </div>
@@ -420,6 +425,10 @@ useEffect(() => {
         ) : activeView === "pdf-metadata" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Metadata Editor...</div>}>
             <PDFMetadataEditor onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-protect" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Protection...</div>}>
+            <PDFProtect onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "audio-cutter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading MP3 Cutter...</div>}>
