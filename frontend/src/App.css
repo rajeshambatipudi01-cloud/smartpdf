@@ -3303,3 +3303,41 @@ html[data-statement-theme] .dashboard-main .empty-state strong {
     min-height: 135px;
   }
 }
+
+
+/* Dashboard update: compact live workspace metrics */
+.dashboard-overview-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 17px 0 0;
+}
+.dashboard-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid #293851;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #152238, #111b2d);
+}
+.dashboard-stat-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.dashboard-stat-icon.docs { color:#9fc4ff; background:#203858; }
+.dashboard-stat-icon.storage { color:#8ce8c7; background:#1d403c; }
+.dashboard-stat-icon.activity { color:#ffd08a; background:#493722; }
+.dashboard-stat-card > div { display:flex; flex-direction:column; min-width:0; gap:3px; }
+.dashboard-stat-card small { color:#91a2bb; font-size:10px; }
+.dashboard-stat-card strong { color:#f0f5fc; font-size:19px; letter-spacing:-.4px; overflow-wrap:anywhere; }
+.dashboard-stat-card span:not(.dashboard-stat-icon) { color:#71839e; font-size:9px; }
+@media (max-width: 800px) {
+  .dashboard-overview-stats { grid-template-columns: 1fr; }
+  .dashboard-stat-card { padding:12px 14px; }
+}
