@@ -1,22 +1,13 @@
-
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Download,
-  FileText,
-  Files,
-  Image as ImageIcon,
-  LoaderCircle,
-  RotateCw,
-  Scissors,
-  UploadCloud,
-  X
+  ArrowLeft, ArrowRight, CheckCircle2, Download, FileText,
+  Files, Image as ImageIcon, LoaderCircle, RotateCw,
+  Scissors, UploadCloud, X, Search, Grid3X3, List,
+  Trash2, CheckSquare, Square, RefreshCw
 } from "lucide-react";
+import JSZip from "jszip";
 
 import { conversionOptions } from "./converter/conversionRegistry";
-import { runPdfConversion } from "./converter/pdfEngine";
 import {
   downloadConvertedFile,
   formatFileSize,
@@ -29,8 +20,15 @@ import type {
   ConvertedFile
 } from "./converter/types";
 
-type Props = {
-  onBack: () => void;
+type Props = { onBack: () => void };
+type FileStatus = "pending" | "processing" | "success" | "failed";
+
+type ManagedFile = {
+  id: string;
+  file: File;
+  status: FileStatus;
+  error?: string;
+  progress?: number;
 };
 
 const icons = {
@@ -59,11 +57,13 @@ const acceptedTypes: Record<ConversionId, string[]> = {
   "rotate-pdf": ["pdf"]
 };
 
+const makeId = () =>
+  `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 export default function ConverterWorkspace({ onBack }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
-
   const [operation, setOperation] = useState<ConversionId>("pdf-to-txt");
-  const [files, setFiles] = useState<File[]>([]);
+  const [items, setItems] = useState<ManagedFile[]>([]);
   const [imageFormat, setImageFormat] = useState<"png" | "jpeg">("png");
   const [rotation, setRotation] = useState(90);
   const [pageNumbers, setPageNumbers] = useState("");
@@ -72,147 +72,374 @@ export default function ConverterWorkspace({ onBack }: Props) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [results, setResults] = useState<ConvertedFile[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"name" | "size" | "date">("name");
+  const [view, setView] = useState<"grid" | "list">("list");
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
 
-  const selectedOption = conversionOptions.find(
-    item => item.id === operation
-  );
-
+  const files = items.map(item => item.file);
+  const selectedOption = conversionOptions.find(item => item.id === operation);
   const isMultiple = operation === "merge-pdf" || operation === "images-to-pdf";
+
+  const visibleItems = useMemo(() => {
+    return items
+      .filter(item => item.file.name.toLowerCase().includes(search.toLowerCase()))
+      .sort((a, b) => {
+        if (sortBy === "size") return b.file.size - a.file.size;
+        if (sortBy === "date") return b.file.lastModified - a.file.lastModified;
+        return a.file.name.localeCompare(b.file.name);
+      });
+  }, [items, search, sortBy]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const urls: Record<string, string> = {};
+
+    async function createPreviews() {
+      for (const item of items) {
+        if (cancelled) break;
+
+        if (item.file.type.startsWith("image/")) {
+          urls[item.id] = URL.createObjectURL(item.file);
+          continue;
+        }
+
+        if (item.file.name.toLowerCase().endsWith(".pdf")) {
+          try {
+            const pdfjs = await import("pdfjs-dist");
+            const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
+            pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+
+            const data = new Uint8Array(await item.file.arrayBuffer());
+            const task = pdfjs.getDocument({ data });
+            const pdf = await task.promise;
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({ scale: 0.35 });
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            const context = canvas.getContext("2d");
+
+            if (context) {
+              await page.render({ canvas, canvasContext: context, viewport }).promise;
+              urls[item.id] = canvas.toDataURL("image/jpeg", 0.75);
+            }
+
+            canvas.width = 1;
+            canvas.height = 1;
+            await task.destroy().catch(() => undefined);
+          } catch {
+            // Keep the document icon when a PDF cannot be previewed.
+          }
+        }
+      }
+
+      if (!cancelled) setPreviewUrls(urls);
+      else Object.values(urls).forEach(url => {
+        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      });
+    }
+
+    createPreviews();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [items]);
+
+  function clearResults() {
+    setResults([]);
+    setMessage("");
+  }
 
   function selectOperation(id: ConversionId) {
     setOperation(id);
-    setFiles([]);
-    setResults([]);
+    setItems([]);
+    setSelected([]);
     setError("");
     setMessage("");
+    setResults([]);
     setProgress(null);
     setPageNumbers("");
   }
 
-  function handleFiles(selected: FileList | null) {
-    if (!selected) return;
+  function handleFiles(selectedFiles: FileList | File[] | null) {
+    if (!selectedFiles) return;
 
-    const incoming = Array.from(selected);
-    const combined = isMultiple ? [...files, ...incoming] : incoming.slice(0, 1);
-    const validation = validateFiles(
-      combined,
-      acceptedTypes[operation],
-      100
+    const incoming = Array.from(selectedFiles);
+    const existing = isMultiple ? items.map(item => item.file) : [];
+
+    const unique = incoming.filter(file =>
+      !existing.some(old =>
+        old.name === file.name &&
+        old.size === file.size &&
+        old.lastModified === file.lastModified
+      )
     );
+
+    const combined = isMultiple
+      ? [...existing, ...unique]
+      : unique.slice(0, 1);
+
+    const validation = validateFiles(combined, acceptedTypes[operation], 100);
 
     if (validation) {
       setError(validation);
       return;
     }
 
-    setFiles(combined);
+    setItems(combined.map(file => ({
+      id: makeId(),
+      file,
+      status: "pending"
+    })));
+    setSelected([]);
+    clearResults();
+    setError("");
+  }
+
+  function removeFile(id: string) {
+    setItems(old => old.filter(item => item.id !== id));
+    setSelected(old => old.filter(value => value !== id));
+    clearResults();
+  }
+
+  function removeSelected() {
+    setItems(old => old.filter(item => !selected.includes(item.id)));
+    setSelected([]);
+    clearResults();
+  }
+
+  function toggleAll() {
+    setSelected(
+      selected.length === visibleItems.length
+        ? []
+        : visibleItems.map(item => item.id)
+    );
+  }
+
+  function resetWorkspace() {
+    setItems([]);
+    setSelected([]);
     setResults([]);
     setError("");
     setMessage("");
+    setSearch("");
+    setPageNumbers("");
+    setProgress(null);
   }
 
-  function removeFile(index: number) {
-    setFiles(old => old.filter((_, i) => i !== index));
-    setResults([]);
-  }
-
-  async function handleConvert() {
-    setError("");
-    setMessage("");
-    setResults([]);
-
+  async function convertSingle(item: ManagedFile) {
     const validation = validateFiles(
-      files,
+      [item.file],
       acceptedTypes[operation],
       100
     );
 
-    if (validation) {
-      setError(validation);
-      return;
-    }
+    if (validation) throw new Error(validation);
 
     let selectedPages: number[] | undefined;
 
     if (operation === "split-pdf" && pageNumbers.trim()) {
-      const parsed = pageNumbers
-        .split(",")
-        .map(value => Number(value.trim()));
+      selectedPages = pageNumbers.split(",").map(value => Number(value.trim()));
 
-      if (
-        parsed.some(value => !Number.isInteger(value) || value < 1)
-      ) {
-        setError("Enter valid page numbers, separated by commas. Example: 1,2,4");
-        return;
+      if (selectedPages.some(value => !Number.isInteger(value) || value < 1)) {
+        throw new Error("Enter valid page numbers, separated by commas.");
       }
-
-      selectedPages = parsed;
     }
 
-    try {
-      setBusy(true);
-      setProgress(null);
+    const { runPdfConversion } = await import("./converter/pdfEngine");
 
-      const result = await runPdfConversion(
-        {
-          operation,
-          files,
-          options: {
-            imageFormat,
-            rotation,
-            pageNumbers: selectedPages
-          }
-        },
-        update => setProgress(update)
-      );
+    const result = await runPdfConversion(
+      {
+        operation,
+        files: [item.file],
+        options: { imageFormat, rotation, pageNumbers: selectedPages }
+      },
+      update => {
+        setProgress(update);
+        setItems(old => old.map(current =>
+          current.id === item.id
+            ? {
+                ...current,
+                status: "processing",
+                progress: update.total
+                  ? Math.round(update.current / update.total * 100)
+                  : 0
+              }
+            : current
+        ));
+      }
+    );
 
-      if (!result.success) {
-        setError(result.message);
+    if (!result.success) throw new Error(result.message);
+    return result.files;
+  }
+
+  async function handleConvert(retryIds?: string[]) {
+    setError("");
+    setMessage("");
+    setResults([]);
+
+    const targets = items.filter(item =>
+      retryIds ? retryIds.includes(item.id) : true
+    );
+
+    if (!targets.length) {
+      setError("Add files before converting.");
+      return;
+    }
+
+    if (isMultiple && !retryIds) {
+      const validation = validateFiles(files, acceptedTypes[operation], 100);
+      if (validation) {
+        setError(validation);
         return;
       }
+    }
 
-      setResults(result.files);
-      setMessage(result.message);
+    setBusy(true);
+    const completed: ConvertedFile[] = [];
+    let failures = 0;
+
+    try {
+      if (isMultiple && !retryIds) {
+        setItems(old => old.map(item => ({ ...item, status: "processing", progress: 0 })));
+        const { runPdfConversion } = await import("./converter/pdfEngine");
+
+        const result = await runPdfConversion(
+          {
+            operation,
+            files,
+            options: { imageFormat, rotation }
+          },
+          update => {
+            setProgress(update);
+            setItems(old => old.map(item => ({
+              ...item,
+              status: "processing",
+              progress: update.total
+                ? Math.round(update.current / update.total * 100)
+                : 0
+            })));
+          }
+        );
+
+        if (!result.success) throw new Error(result.message);
+        completed.push(...result.files);
+        setItems(old => old.map(item => ({
+          ...item, status: "success", progress: 100
+        })));
+      } else {
+        for (const item of targets) {
+          setItems(old => old.map(current =>
+            current.id === item.id
+              ? { ...current, status: "processing", progress: 0, error: undefined }
+              : current
+          ));
+
+          try {
+            const output = await convertSingle(item);
+            completed.push(...output);
+            setItems(old => old.map(current =>
+              current.id === item.id
+                ? { ...current, status: "success", progress: 100 }
+                : current
+            ));
+          } catch (err) {
+            failures++;
+            setItems(old => old.map(current =>
+              current.id === item.id
+                ? {
+                    ...current,
+                    status: "failed",
+                    error: err instanceof Error ? err.message : "Conversion failed."
+                  }
+                : current
+            ));
+          }
+        }
+      }
+
+      setResults(old => [...old, ...completed]);
+
+      if (failures) {
+        setMessage(`${completed.length} output(s) created. ${failures} file(s) failed. Retry is available.`);
+      } else {
+        setMessage(`Conversion completed. ${completed.length} output file(s) created.`);
+      }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Conversion failed."
-      );
+      setError(err instanceof Error ? err.message : "Conversion failed.");
+      setItems(old => old.map(item =>
+        item.status === "processing"
+          ? { ...item, status: "failed", error: "Conversion failed." }
+          : item
+      ));
     } finally {
       setBusy(false);
       setProgress(null);
     }
   }
 
-  function resetWorkspace() {
-    setFiles([]);
-    setResults([]);
-    setError("");
-    setMessage("");
-    setPageNumbers("");
-    setProgress(null);
+  async function downloadAllZip() {
+    if (!results.length) return;
+
+    const zip = new JSZip();
+    results.forEach((file, index) => {
+      zip.file(file.fileName || `converted-${index + 1}`, file.blob);
+    });
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "StatementAI-Converted-Files.zip";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  const failedItems = items.filter(item => item.status === "failed");
 
   return (
     <div className="converter-page">
+      <style>{`
+        .sa-file-manager{margin:22px 0;padding:18px;border:1px solid var(--sa-border,#34364a);border-radius:16px;background:var(--sa-card,#1b1d34);color:var(--sa-text,#f5f5fa)}
+        .sa-manager-heading,.sa-manager-tools,.sa-bulk-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+        .sa-manager-heading h3{margin:0 0 4px}.sa-muted{color:var(--sa-muted,#a7a9ba);font-size:12px}
+        .sa-manager-tools button,.sa-manager-tools select,.sa-manager-heading button,.sa-bulk-tools button{min-height:38px;padding:8px 11px;border:1px solid var(--sa-border,#45475d);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+        .sa-search{display:flex;align-items:center;gap:8px;flex:1;min-width:170px;padding:0 10px;border:1px solid var(--sa-border,#45475d);border-radius:9px}
+        .sa-search input{width:100%;min-height:38px;border:0;outline:0;background:transparent;color:inherit}
+        .sa-file-list,.sa-file-grid{display:grid;gap:10px}.sa-file-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+        .sa-file-card{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid var(--sa-border,#45475d);border-radius:12px;background:var(--sa-bg,#111323)}
+        .sa-file-grid .sa-file-card{flex-direction:column;align-items:stretch;position:relative;min-height:190px}
+        .sa-file-preview{display:grid;place-items:center;width:58px;height:58px;overflow:hidden;border-radius:8px;background:var(--sa-card,#24263d);flex:0 0 auto}
+        .sa-file-preview img{width:100%;height:100%;object-fit:contain}
+        .sa-file-check,.sa-file-remove{display:grid;place-items:center;border:0;background:transparent;color:inherit;cursor:pointer;flex:0 0 auto}
+        .sa-file-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+        .sa-file-details strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .sa-file-grid .sa-file-details strong{white-space:normal;overflow-wrap:anywhere}
+        .sa-status{font-size:11px;font-weight:700}.sa-status.success{color:#22c55e}.sa-status.failed{color:#ef4444}.sa-status.processing{color:#a78bfa}
+        .sa-progress{height:5px;background:#7773;border-radius:8px;overflow:hidden;margin-top:5px}.sa-progress span{display:block;height:100%;background:var(--sa-accent,#8b5cf6)}
+        .sa-file-grid .sa-file-check{position:absolute;top:10px;left:10px}.sa-file-grid .sa-file-remove{position:absolute;top:10px;right:10px}
+        .converter-dropzone.dragging{border-color:var(--sa-accent,#8b5cf6);background:var(--sa-accent-soft,rgba(139,92,246,.12))}
+        @media(max-width:600px){.sa-file-manager{padding:12px}.sa-manager-tools{display:grid;grid-template-columns:1fr 1fr}.sa-search{grid-column:1/-1}.sa-file-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-file-card{gap:7px;padding:8px}.sa-file-preview{width:42px;height:42px}.sa-file-details strong{font-size:12px}}
+      `}</style>
+
       <header className="converter-header">
         <button className="converter-back" onClick={onBack}>
-          <ArrowLeft size={18} />
-          Dashboard
+          <ArrowLeft size={18} /> Dashboard
         </button>
-
         <div className="converter-heading">
-          <div className="converter-logo">
-            <FileText size={23} />
-          </div>
+          <div className="converter-logo"><FileText size={23} /></div>
           <div>
             <h1>StatementAI Converter</h1>
             <p>Convert and manage documents in your browser.</p>
           </div>
         </div>
-
-        <button className="converter-reset" onClick={resetWorkspace}>
-          <X size={16} />
-          Clear
+        <button className="converter-reset" onClick={resetWorkspace} disabled={busy}>
+          <X size={16} /> Clear
         </button>
       </header>
 
@@ -226,18 +453,14 @@ export default function ConverterWorkspace({ onBack }: Props) {
         <section className="converter-grid">
           {conversionOptions.map(option => {
             const Icon = icons[option.id];
-
             return (
               <button
                 key={option.id}
-                className={`converter-card tone-${option.id} ${
-  operation === option.id ? "active" : ""
-}`}
+                className={`converter-card tone-${option.id} ${operation === option.id ? "active" : ""}`}
                 onClick={() => selectOperation(option.id)}
+                disabled={busy}
               >
-                <span className="converter-card-icon">
-                  <Icon size={23} />
-                </span>
+                <span className="converter-card-icon"><Icon size={23} /></span>
                 <strong>{option.name}</strong>
                 <span>{option.description}</span>
                 <ArrowRight size={17} className="converter-card-arrow" />
@@ -267,54 +490,112 @@ export default function ConverterWorkspace({ onBack }: Props) {
             }}
           />
 
-          <button
-            className="converter-dropzone"
+          <div
+            className={`converter-dropzone ${dragging ? "dragging" : ""}`}
+            role="button"
+            tabIndex={0}
             onClick={() => inputRef.current?.click()}
-            disabled={busy}
+            onKeyDown={event => {
+              if (event.key === "Enter" || event.key === " ") inputRef.current?.click();
+            }}
+            onDragOver={event => { event.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={event => {
+              event.preventDefault();
+              setDragging(false);
+              handleFiles(event.dataTransfer.files);
+            }}
           >
-            <span className="converter-upload-icon">
-              <UploadCloud size={30} />
-            </span>
-            <strong>Choose your files</strong>
-            <span>
-              Supported: {acceptedTypes[operation].join(", ").toUpperCase()}
-            </span>
+            <span className="converter-upload-icon"><UploadCloud size={30} /></span>
+            <strong>Drag and drop files here</strong>
+            <span>or choose files from your device</span>
+            <span>Supported: {acceptedTypes[operation].join(", ").toUpperCase()}</span>
             <span className="converter-browse">Browse files</span>
-          </button>
+          </div>
 
-          {files.length > 0 && (
-            <div className="converter-file-list">
-              <h3>Selected files ({files.length})</h3>
-
-              {files.map((file, index) => (
-                <div className="converter-file" key={`${file.name}-${index}`}>
-                  <FileText size={20} />
-                  <div>
-                    <strong>{file.name}</strong>
-                    <span>{formatFileSize(file.size)}</span>
-                  </div>
-                  <button
-                    onClick={() => removeFile(index)}
-                    disabled={busy}
-                    title="Remove file"
-                  >
-                    <X size={17} />
-                  </button>
+          {items.length > 0 && (
+            <section className="sa-file-manager">
+              <div className="sa-manager-heading">
+                <div>
+                  <h3>Files ({items.length})</h3>
+                  <span className="sa-muted">
+                    {formatFileSize(items.reduce((sum, item) => sum + item.file.size, 0))} total
+                  </span>
                 </div>
-              ))}
-            </div>
+                <button onClick={resetWorkspace} disabled={busy}>Clear all</button>
+              </div>
+
+              <div className="sa-manager-tools">
+                <label className="sa-search">
+                  <Search size={17} />
+                  <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search files..." />
+                </label>
+                <select value={sortBy} onChange={event => setSortBy(event.target.value as "name" | "size" | "date")}>
+                  <option value="name">Sort: Name</option>
+                  <option value="size">Sort: Size</option>
+                  <option value="date">Sort: Date</option>
+                </select>
+                <button onClick={() => setView("grid")} title="Grid view"><Grid3X3 size={17} /></button>
+                <button onClick={() => setView("list")} title="List view"><List size={17} /></button>
+              </div>
+
+              <div className="sa-bulk-tools">
+                <button onClick={toggleAll} disabled={busy}>
+                  {selected.length === visibleItems.length ? <CheckSquare size={17} /> : <Square size={17} />}
+                  Select all ({selected.length})
+                </button>
+                <button onClick={removeSelected} disabled={busy || selected.length === 0}>
+                  <Trash2 size={17} /> Remove selected
+                </button>
+              </div>
+
+              <div className={view === "grid" ? "sa-file-grid" : "sa-file-list"}>
+                {visibleItems.map(item => (
+                  <div className="sa-file-card" key={item.id}>
+                    <button className="sa-file-check" onClick={() =>
+                      setSelected(old => old.includes(item.id)
+                        ? old.filter(id => id !== item.id)
+                        : [...old, item.id])
+                    } disabled={busy} title="Select file">
+                      {selected.includes(item.id) ? <CheckSquare size={19} /> : <Square size={19} />}
+                    </button>
+
+                    <div className="sa-file-preview">
+                      {previewUrls[item.id]
+                        ? <img src={previewUrls[item.id]} alt={`Preview of ${item.file.name}`} />
+                        : <FileText size={27} />}
+                    </div>
+
+                    <div className="sa-file-details">
+                      <strong title={item.file.name}>{item.file.name}</strong>
+                      <span className="sa-muted">{formatFileSize(item.file.size)}</span>
+                      <span className={`sa-status ${item.status}`}>
+                        {item.status === "pending" ? "Ready" : item.status.toUpperCase()}
+                      </span>
+                      {item.status === "processing" && (
+                        <div className="sa-progress"><span style={{ width: `${item.progress ?? 0}%` }} /></div>
+                      )}
+                      {item.error && <span className="sa-status failed">{item.error}</span>}
+                    </div>
+
+                    {item.status === "failed" && !isMultiple && (
+                      <button className="sa-file-remove" disabled={busy} title="Retry conversion" onClick={() => handleConvert([item.id])}>
+                        <RefreshCw size={17} />
+                      </button>
+                    )}
+                    <button className="sa-file-remove" onClick={() => removeFile(item.id)} disabled={busy} title="Remove file">
+                      <X size={17} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
 
           {operation === "pdf-to-images" && (
             <div className="converter-option">
               <label htmlFor="image-format">Image format</label>
-              <select
-                id="image-format"
-                value={imageFormat}
-                onChange={event =>
-                  setImageFormat(event.target.value as "png" | "jpeg")
-                }
-              >
+              <select id="image-format" value={imageFormat} onChange={event => setImageFormat(event.target.value as "png" | "jpeg")}>
                 <option value="png">PNG</option>
                 <option value="jpeg">JPG</option>
               </select>
@@ -324,11 +605,7 @@ export default function ConverterWorkspace({ onBack }: Props) {
           {operation === "rotate-pdf" && (
             <div className="converter-option">
               <label htmlFor="rotation">Rotation angle</label>
-              <select
-                id="rotation"
-                value={rotation}
-                onChange={event => setRotation(Number(event.target.value))}
-              >
+              <select id="rotation" value={rotation} onChange={event => setRotation(Number(event.target.value))}>
                 <option value={90}>90 degrees</option>
                 <option value={180}>180 degrees</option>
                 <option value={270}>270 degrees</option>
@@ -339,82 +616,48 @@ export default function ConverterWorkspace({ onBack }: Props) {
           {operation === "split-pdf" && (
             <div className="converter-option">
               <label htmlFor="pages">Page numbers (optional)</label>
-              <input
-                id="pages"
-                value={pageNumbers}
-                onChange={event => setPageNumbers(event.target.value)}
-                placeholder="Example: 1,2,4"
-              />
+              <input id="pages" value={pageNumbers} onChange={event => setPageNumbers(event.target.value)} placeholder="Example: 1,2,4" />
               <span>Leave blank to export every page separately.</span>
             </div>
           )}
 
-          {error && (
-            <div className="converter-alert error">
-              {error}
-            </div>
-          )}
-
-          {message && (
-            <div className="converter-alert success">
-              <CheckCircle2 size={18} />
-              {message}
-            </div>
-          )}
+          {error && <div className="converter-alert error">{error}</div>}
+          {message && <div className="converter-alert success"><CheckCircle2 size={18} />{message}</div>}
 
           {busy && (
             <div className="converter-progress">
               <LoaderCircle className="spin" size={20} />
-              <span>
-                {progress?.message ?? "Preparing conversion..."}
-              </span>
-              {progress && (
-                <strong>
-                  {progress.current} / {progress.total}
-                </strong>
-              )}
+              <span>{progress?.message ?? "Preparing conversion..."}</span>
+              {progress && <strong>{progress.current} / {progress.total}</strong>}
             </div>
           )}
 
-          <button
-            className="converter-run"
-            onClick={handleConvert}
-            disabled={busy || files.length === 0}
-          >
-            {busy ? (
-              <LoaderCircle className="spin" size={18} />
-            ) : (
-              <ArrowRight size={18} />
-            )}
+          <button className="converter-run" onClick={() => handleConvert()} disabled={busy || items.length === 0}>
+            {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
             {busy ? "Converting..." : "Convert now"}
           </button>
+
+          {failedItems.length > 0 && !isMultiple && (
+            <button className="converter-download-all" disabled={busy} onClick={() => handleConvert(failedItems.map(item => item.id))}>
+              <RefreshCw size={17} /> Retry failed files ({failedItems.length})
+            </button>
+          )}
 
           {results.length > 0 && (
             <div className="converter-results">
               <h3>Converted files ({results.length})</h3>
-
               {results.map((file, index) => (
                 <div className="converter-file" key={`${file.fileName}-${index}`}>
                   <CheckCircle2 size={20} />
-                  <div>
-                    <strong>{file.fileName}</strong>
-                    <span>{formatFileSize(file.size)}</span>
-                  </div>
-                  <button
-                    onClick={() => downloadConvertedFile(file)}
-                    title="Download file"
-                  >
-                    <Download size={18} />
-                  </button>
+                  <div><strong>{file.fileName}</strong><span>{formatFileSize(file.size)}</span></div>
+                  <button onClick={() => downloadConvertedFile(file)} title="Download file"><Download size={18} /></button>
                 </div>
               ))}
-
-              <button
-                className="converter-download-all"
-                onClick={() => results.forEach(downloadConvertedFile)}
-              >
-                <Download size={17} />
-                Download all files
+              <button className="converter-download-all" onClick={downloadAllZip}>
+                <Download size={17} /> Download all as ZIP
+              </button>
+              <button className="converter-download-all" onClick={() => results.forEach(downloadConvertedFile)}>
+                <Download size={17} /> Download files individually
               </button>
             </div>
           )}

@@ -1,0 +1,34 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  base: '/smartpdf/',
+  worker: {
+    format: 'es',
+  },
+  optimizeDeps: {
+    exclude: ['pdfjs-dist'],
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+
+          if (id.includes('/react/') || id.includes('/react-dom/') ||
+              id.includes('/scheduler/')) return 'react-vendor'
+
+          if (id.includes('/pdfjs-dist/')) return 'pdfjs'
+          if (id.includes('/fabric/')) return 'fabric'
+          if (id.includes('/pdf-lib/')) return 'pdf-lib'
+          if (id.includes('/html2pdf.js/') || id.includes('/jspdf/')) return 'pdf-export'
+          if (id.includes('/xlsx/')) return 'xlsx'
+          if (id.includes('/mammoth/')) return 'mammoth'
+          if (id.includes('/docx/')) return 'docx'
+          if (id.includes('/lucide-react/')) return 'icons'
+        },
+      },
+    },
+  },
+})

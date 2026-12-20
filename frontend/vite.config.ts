@@ -10,4 +10,26 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['pdfjs-dist'],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id))
+            return 'react-vendor'
+
+          if (id.includes('pdfjs-dist')) return 'pdfjs'
+          if (id.includes('pdf-lib')) return 'pdf-lib'
+          if (id.includes('fabric')) return 'fabric'
+          if (id.includes('jspdf')) return 'jspdf'
+          if (id.includes('html2pdf.js')) return 'html2pdf'
+          if (id.includes('xlsx')) return 'xlsx'
+          if (id.includes('mammoth')) return 'mammoth'
+          if (id.includes('docx')) return 'docx'
+          if (id.includes('lucide-react')) return 'icons'
+        },
+      },
+    },
+  },
 })

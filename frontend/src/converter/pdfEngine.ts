@@ -2,14 +2,6 @@
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument, degrees } from "pdf-lib";
-import * as XLSX from "xlsx";
-import {
-  Document,
-  Paragraph,
-  TextRun,
-  Packer,
-  HeadingLevel
-} from "docx";
 
 import {
   createConvertedFile,
@@ -144,9 +136,12 @@ async function pdfToDocx(
   if (!file) return failure("Select a PDF file.");
 
   try {
+    const { Document, Paragraph, TextRun, Packer, HeadingLevel } =
+      await import("docx");
+
     const pages = await extractPdfPages(file, onProgress);
 
-    const children: Paragraph[] = [];
+    const children: InstanceType<typeof Paragraph>[] = [];
 
     pages.forEach((pageText, index) => {
       children.push(
@@ -219,6 +214,8 @@ async function pdfToXlsx(
   if (!file) return failure("Select a PDF file.");
 
   try {
+    const XLSX = await import("xlsx");
+
     const pages = await extractPdfPages(file, onProgress);
 
     const rows: (string | number)[][] = [

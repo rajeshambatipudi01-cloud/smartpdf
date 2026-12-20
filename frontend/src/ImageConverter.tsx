@@ -1,6 +1,4 @@
 import { useRef, useState } from "react";
-import heic2any from "heic2any";
-import { PDFDocument } from "pdf-lib";
 
 type OutputFormat = "image/jpeg" | "image/png" | "image/webp";
 
@@ -50,6 +48,7 @@ export default function ImageConverter({
             /\.heif$/i.test(file.name) ||
             file.type === "image/heic" ||
             file.type === "image/heif") {
+          const heic2any = (await import("heic2any")).default;
           const decoded = await heic2any({
             blob: file,
             toType: "image/jpeg",
@@ -145,6 +144,7 @@ export default function ImageConverter({
     setError("");
 
     try {
+      const { PDFDocument } = await import("pdf-lib");
       const pdf = await PDFDocument.create();
 
       for (const file of files) {
@@ -152,6 +152,7 @@ export default function ImageConverter({
 
         if (/\\.(heic|heif)$/i.test(file.name) ||
             file.type === "image/heic" || file.type === "image/heif") {
+          const heic2any = (await import("heic2any")).default;
           const decoded = await heic2any({
             blob: file,
             toType: "image/png",
@@ -235,7 +236,7 @@ export default function ImageConverter({
   };
 
   return (
-    <section className="recent-section" style={{ maxWidth: 1000 }}>
+    <section className="recent-section image-converter-page">
       <div className="section-heading">
         <div>
           <h1>Image Converter</h1>
@@ -246,13 +247,7 @@ export default function ImageConverter({
         </button>
       </div>
 
-      <div style={{
-        marginTop: 24,
-        padding: 24,
-        border: "1px solid var(--border, #e5e7eb)",
-        borderRadius: 14,
-        background: "var(--card, #fff)"
-      }}>
+      <div className="image-converter-card">
         <h3>Select images</h3>
         <p>Supports JPG, JPEG, PNG, WEBP, BMP, HEIC and HEIF.</p>
 
@@ -287,13 +282,8 @@ export default function ImageConverter({
           </div>
         ))}
 
-        <div style={{
-          display: "flex",
-          gap: 16,
-          flexWrap: "wrap",
-          marginTop: 22
-        }}>
-          <label>
+        <div className="image-converter-options">
+          <label className="image-converter-field">
             Output format
             <select
               value={format}
@@ -308,7 +298,7 @@ export default function ImageConverter({
             </select>
           </label>
 
-          <label>
+          <label className="image-converter-field image-quality-field">
             Quality: {quality}%
             <input
               type="range"
@@ -320,7 +310,7 @@ export default function ImageConverter({
             />
           </label>
 
-          <label>
+          <label className="image-converter-field">
             Width (optional)
             <input
               type="number"
@@ -332,7 +322,7 @@ export default function ImageConverter({
             />
           </label>
 
-          <label>
+          <label className="image-converter-field">
             Height (optional)
             <input
               type="number"
@@ -346,7 +336,7 @@ export default function ImageConverter({
         </div>
 
         <button
-          className="primary-button"
+          className="primary-button image-converter-action"
           disabled={busy || files.length === 0}
           onClick={convert}
           style={{ marginTop: 24 }}
@@ -355,7 +345,7 @@ export default function ImageConverter({
         </button>
 
         <button
-          className="secondary-button"
+          className="secondary-button image-converter-action image-pdf-action"
           disabled={busy || files.length === 0}
           onClick={createImagePdf}
           style={{ marginTop: 12, marginLeft: 10 }}

@@ -1,5 +1,3 @@
-import ConverterWorkspace from "./ConverterWorkspace";
-import ImageConverter from "./ImageConverter";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard,
@@ -40,6 +38,7 @@ import {
 } from "lucide-react";
 
 import * as pdfjsLib from "pdfjs-dist";
+import { createWorker } from "tesseract.js";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument, degrees } from "pdf-lib";
 import {
@@ -56,6 +55,14 @@ import {
 } from "./sessionStorage";
 
 import "./App.css";
+
+const ConverterWorkspace = React.lazy(
+  () => import("./ConverterWorkspace")
+);
+const ImageConverter = React.lazy(
+  () => import("./ImageConverter")
+);
+
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -200,6 +207,7 @@ useEffect(() => {
   }
 
   function handleNewWorkspaceClick() {
+    console.log("New Workspace button clicked");
     setActiveView("dashboard");
     setSearchTerm("");
     onNewWorkspace();
@@ -312,11 +320,14 @@ useEffect(() => {
         </header>
 
        {activeView === "converter" ? (
-  <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
-
-) : activeView === "privacy" ? (
-          <ImageConverter onBack={() => setActiveView("dashboard")} />
-) : activeView === "settings" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
+            <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "privacy" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
+            <ImageConverter onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
             <div className="section-heading">
               <div>
@@ -736,6 +747,12 @@ const [exportMessage, setExportMessage] = useState("");
 type SidebarTab = "design" | "elements" | "uploads" | "text" | "pages";
 
 const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("pages");
+
+const [ocrText, setOcrText] = useState("");
+const [ocrProgress, setOcrProgress] = useState(0);
+const [ocrRunning, setOcrRunning] = useState(false);
+const [ocrError, setOcrError] = useState("");
+const [ocrConfidence, setOcrConfidence] = useState<number | null>(null);
 
 const pageAnnotations = annotations.filter(item => item.page === page);
 

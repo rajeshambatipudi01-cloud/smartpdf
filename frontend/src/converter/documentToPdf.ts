@@ -1,7 +1,4 @@
 
-import mammoth from "mammoth";
-import html2pdf from "html2pdf.js";
-import * as XLSX from "xlsx";
 
 import {
   createConvertedFile,
@@ -28,6 +25,7 @@ function failure(message: string): ConversionResult {
 async function renderHtmlToPdf(
   element: HTMLElement
 ): Promise<Blob> {
+  const { default: html2pdf } = await import("html2pdf.js");
   const worker = html2pdf()
     .set({
       margin: 10,
@@ -80,6 +78,7 @@ export async function docxToPdf(
   try {
     const arrayBuffer = await file.arrayBuffer();
 
+    const mammoth = (await import("mammoth")).default;
     const result = await mammoth.convertToHtml({
       arrayBuffer
     });
@@ -173,6 +172,7 @@ export async function xlsxToPdf(
   try {
     const arrayBuffer = await file.arrayBuffer();
 
+    const XLSX = await import("xlsx");
     const workbook = XLSX.read(arrayBuffer, {
       type: "array",
       cellDates: true
