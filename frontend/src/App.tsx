@@ -253,83 +253,47 @@ useEffect(() => {
           Dashboard
         </button>
 
-        <button
-          className="nav-item"
-          onClick={() => inputRef.current?.click()}
-        >
+        <button className="nav-item" onClick={() => inputRef.current?.click()}>
           <FolderOpen size={18} />
           My documents
         </button>
 
-        <div className="side-label">TOOLS</div>
+        <div className="side-label">TOOL LIBRARY</div>
 
-        <button
-          className={`nav-item ${activeView === "privacy" ? "active" : ""}`}
-          onClick={() => setActiveView("privacy")}
-        >
-          <ShieldCheck size={18} />
-          Image Converter
-        </button>
+        <details className="nav-folder" open={activeView === "privacy" || activeView === "compressor"}>
+          <summary><ImageUp size={18} /><span>Image tools</span></summary>
+          <div className="nav-folder-items">
+            <button className={`nav-item ${activeView === "privacy" ? "active" : ""}`} onClick={() => setActiveView("privacy")}>
+              <FileImage size={18} /> Image Converter
+            </button>
+            <button className={`nav-item ${activeView === "compressor" ? "active" : ""}`} onClick={() => setActiveView("compressor")}>
+              <ImageUp size={18} /> Image Compressor
+            </button>
+          </div>
+        </details>
 
-        <button
-          className={`nav-item ${activeView === "compressor" ? "active" : ""}`}
-          onClick={() => setActiveView("compressor")}
-        >
-          <ImageUp size={18} />
-          Image Compressor
-        </button>
+        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata"].includes(activeView)}>
+          <summary><FileText size={18} /><span>PDF tools</span></summary>
+          <div className="nav-folder-items">
+            <button className={`nav-item ${activeView === "pdf-images" ? "active" : ""}`} onClick={() => setActiveView("pdf-images")}><FileImage size={18} /> PDF to Images</button>
+            <button className={`nav-item ${activeView === "pdf-merge" ? "active" : ""}`} onClick={() => setActiveView("pdf-merge")}><Files size={18} /> Merge PDFs</button>
+            <button className={`nav-item ${activeView === "pdf-split" ? "active" : ""}`} onClick={() => setActiveView("pdf-split")}><Scissors size={18} /> Split PDF</button>
+            <button className={`nav-item ${activeView === "pdf-watermark" ? "active" : ""}`} onClick={() => setActiveView("pdf-watermark")}><Stamp size={18} /> PDF Watermark</button>
+            <button className={`nav-item ${activeView === "pdf-organizer" ? "active" : ""}`} onClick={() => setActiveView("pdf-organizer")}><Files size={18} /> Page Organizer</button>
+            <button className={`nav-item ${activeView === "pdf-page-numbers" ? "active" : ""}`} onClick={() => setActiveView("pdf-page-numbers")}><ListOrdered size={18} /> Page Numbers</button>
+            <button className={`nav-item ${activeView === "pdf-metadata" ? "active" : ""}`} onClick={() => setActiveView("pdf-metadata")}><FilePenLine size={18} /> Metadata Editor</button>
+          </div>
+        </details>
 
-        <button
-          className={`nav-item ${activeView === "pdf-images" ? "active" : ""}`}
-          onClick={() => setActiveView("pdf-images")}
-        >
-          <FileImage size={18} />
-          PDF to Images
-        </button>
+        <details className="nav-folder" open={activeView === "converter"}>
+          <summary><FileText size={18} /><span>Document tools</span></summary>
+          <div className="nav-folder-items">
+            <button className={`nav-item ${activeView === "converter" ? "active" : ""}`} onClick={() => setActiveView("converter")}><FileText size={18} /> Converter workspace</button>
+            <button className="nav-item" disabled title="Coming soon"><ScanText size={18} /> Document analysis <span className="nav-soon">Soon</span></button>
+          </div>
+        </details>
 
-        <button className={`nav-item ${activeView === "pdf-merge" ? "active" : ""}`} onClick={() => setActiveView("pdf-merge")}>
-          <Files size={18} />
-          Merge PDFs
-        </button>
-
-        <button className={`nav-item ${activeView === "pdf-split" ? "active" : ""}`} onClick={() => setActiveView("pdf-split")}>
-          <Scissors size={18} />
-          Split PDF
-        </button>
-
-        <button className={`nav-item ${activeView === "pdf-watermark" ? "active" : ""}`} onClick={() => setActiveView("pdf-watermark")}>
-          <Stamp size={18} />
-          PDF Watermark
-        </button>
-
-        <button className={`nav-item ${activeView === "pdf-organizer" ? "active" : ""}`} onClick={() => setActiveView("pdf-organizer")}>
-          <Files size={18} />
-          PDF Page Organizer
-        </button>
-
-        <button className={`nav-item ${activeView === "pdf-page-numbers" ? "active" : ""}`} onClick={() => setActiveView("pdf-page-numbers")}>
-          <ListOrdered size={18} />
-          PDF Page Numbers
-        </button>
-
-        <button className={`nav-item ${activeView === "pdf-metadata" ? "active" : ""}`} onClick={() => setActiveView("pdf-metadata")}>
-          <FilePenLine size={18} />
-          PDF Metadata Editor
-        </button>
-
-        <button className="nav-item">
-          <ScanText size={18} />
-          Document analysis
-        </button>
-
-        <button
-          className={`nav-item ${activeView === "converter" ? "active" : ""}`}
-          onClick={() => setActiveView("converter")}
-        >
-          <FileText size={18} />
-          Converter workspace
-        </button>
-      <div className="sidebar-bottom">
+        <div className="sidebar-bottom">
         <button
           className={`nav-item ${activeView === "settings" ? "active" : ""}`}
           onClick={() => setActiveView("settings")}
