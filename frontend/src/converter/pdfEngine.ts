@@ -296,7 +296,7 @@ async function pdfToImages(
       pageNumber++
     ) {
       const page = await pdf.getPage(pageNumber);
-      const viewport = page.getViewport({ scale: 1.5 });
+      const viewport = page.getViewport({ scale: Math.min(4, Math.max(0.5, request.options?.imageScale ?? 1.5)) });
 
       const canvas = document.createElement("canvas");
 
