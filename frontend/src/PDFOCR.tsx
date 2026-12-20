@@ -1,12 +1,15 @@
 import { useRef, useState } from "react";
 import { createWorker } from "tesseract.js";
 import * as pdfjsLib from "pdfjs-dist";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { ArrowLeft, Download, FileSearch, LoaderCircle, UploadCloud } from "lucide-react";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 type Props = { onBack: () => void };
+type OcrWord = { text: string; confidence: number; bbox: { x0: number; y0: number; x1: number; y1: number } };
+type OcrPage = { width: number; height: number; words: OcrWord[] };
 
 export default function PDFOCR({ onBack }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -15,6 +18,7 @@ export default function PDFOCR({ onBack }: Props) {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("");
   const [result, setResult] = useState("");
+  const [ocrPages, setOcrPages] = useState<OcrPage[]>([]);
   const [error, setError] = useState("");
   const [language, setLanguage] = useState("eng");
   const [quality, setQuality] = useState("2");
@@ -22,6 +26,7 @@ export default function PDFOCR({ onBack }: Props) {
   function chooseFile(next?: File) {
     setError("");
     setResult("");
+    setOcrPages([]);
     if (!next) return;
     if (next.type !== "application/pdf" && !next.name.toLowerCase().endsWith(".pdf")) {
       setError("Choose a valid PDF file.");
@@ -36,18 +41,18 @@ export default function PDFOCR({ onBack }: Props) {
     setProgress(0);
     setError("");
     setResult("");
+    setOcrPages([]);
     let worker: Awaited<ReturnType<typeof createWorker>> | undefined;
     try {
       setStatus("Opening PDF...");
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       worker = await createWorker(language, 1, {
         logger: event => {
-          if (event.status === "recognizing text") {
-            setStatus("Recognizing text...");
-          }
+          if (event.status === "recognizing text") setStatus("Recognizing text...");
         }
       });
       const pages: string[] = [];
+      const pageData: OcrPage[] = [];
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         setStatus(`Recognizing page ${pageNumber} of ${pdf.numPages}...`);
         const page = await pdf.getPage(pageNumber);
@@ -59,13 +64,22 @@ export default function PDFOCR({ onBack }: Props) {
         if (!context) throw new Error("Could not create a canvas for OCR.");
         await page.render({ canvasContext: context, viewport, canvas }).promise;
         const recognized = await worker.recognize(canvas);
+        const words = (recognized.data.words ?? [])
+          .filter(word => word.text.trim() && word.confidence >= 20)
+          .map(word => ({
+            text: word.text.trim(),
+            confidence: word.confidence,
+            bbox: { x0: word.bbox.x0, y0: word.bbox.y0, x1: word.bbox.x1, y1: word.bbox.y1 }
+          }));
         pages.push(`--- Page ${pageNumber} ---\n${recognized.data.text.trim()}`);
+        pageData.push({ width: canvas.width, height: canvas.height, words });
         setProgress(Math.round((pageNumber / pdf.numPages) * 100));
         canvas.width = 0;
         canvas.height = 0;
         page.cleanup();
       }
       setResult(pages.join("\n\n"));
+      setOcrPages(pageData);
       setStatus("OCR completed.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "OCR failed. Try another PDF.");
@@ -87,6 +101,53 @@ export default function PDFOCR({ onBack }: Props) {
     URL.revokeObjectURL(url);
   }
 
+  async function downloadSearchablePdf() {
+    if (!file || !ocrPages.length || language !== "eng" || busy) return;
+    setBusy(true);
+    setError("");
+    setStatus("Creating searchable PDF...");
+    try {
+      const source = await PDFDocument.load(await file.arrayBuffer());
+      const font = await source.embedFont(StandardFonts.Helvetica);
+      const sourcePages = source.getPages();
+      for (let index = 0; index < Math.min(sourcePages.length, ocrPages.length); index++) {
+        const page = sourcePages[index];
+        const data = ocrPages[index];
+        const pageSize = page.getSize();
+        const scaleX = pageSize.width / data.width;
+        const scaleY = pageSize.height / data.height;
+        for (const word of data.words) {
+          // Invisible text is placed over the scanned page to make OCR content searchable.
+          const fontSize = Math.max(4, Math.min(24, (word.bbox.y1 - word.bbox.y0) * scaleY * 0.78));
+          const x = word.bbox.x0 * scaleX;
+          const y = pageSize.height - word.bbox.y1 * scaleY;
+          page.drawText(word.text, {
+            x,
+            y,
+            size: fontSize,
+            font,
+            color: rgb(0, 0, 0),
+            opacity: 0
+          });
+        }
+      }
+      const bytes = await source.save();
+      const blob = new Blob([bytes.slice().buffer as ArrayBuffer], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${file.name.replace(/\.pdf$/i, "")}-searchable.pdf`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setStatus("Searchable PDF exported.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create searchable PDF.");
+      setStatus("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main style={{ maxWidth: 980, margin: "0 auto", padding: "28px 24px", color: "var(--text, #172033)" }}>
       <button className="converter-back" onClick={onBack}><ArrowLeft size={18} /> Dashboard</button>
@@ -94,7 +155,7 @@ export default function PDFOCR({ onBack }: Props) {
         <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 14, background: "#e9eaff", color: "#5145cd" }}><FileSearch size={26} /></span>
         <div>
           <h1 style={{ margin: 0 }}>PDF OCR</h1>
-          <p style={{ margin: "6px 0 0", color: "#778198" }}>Extract text from scanned PDFs with selectable language and render quality.</p>
+          <p style={{ margin: "6px 0 0", color: "#778198" }}>Extract text from scanned PDFs and create searchable English PDFs.</p>
         </div>
       </header>
       <section style={{ padding: 24, border: "1px solid var(--border, #dce2ec)", borderRadius: 16, background: "var(--card, #fff)", display: "grid", gap: 18 }}>
@@ -132,15 +193,20 @@ export default function PDFOCR({ onBack }: Props) {
           <div style={{ height: 8, borderRadius: 8, background: "#e2e8f0", overflow: "hidden" }}><div style={{ width: `${progress}%`, height: "100%", background: "#6257d9", transition: "width .2s" }} /></div>
           <span style={{ color: "#64748b", fontSize: 13 }}>{status} {progress}%</span>
         </div>}
+        {status && !busy && <p style={{ margin: 0, color: "#64748b", fontSize: 13 }}>{status}</p>}
         {error && <p role="alert" style={{ color: "#dc2626", margin: 0 }}>{error}</p>}
         {result && <>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
             <strong>Extracted text</strong>
-            <button className="secondary-button" onClick={downloadText}><Download size={16} /> Download TXT</button>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <button className="secondary-button" onClick={downloadText}><Download size={16} /> Download TXT</button>
+              <button className="converter-run" onClick={downloadSearchablePdf} disabled={busy || language !== "eng"}><Download size={16} /> Searchable PDF</button>
+            </div>
           </div>
+          {language !== "eng" && <p style={{ margin: 0, color: "#9a6700", fontSize: 13 }}>Searchable PDF export currently supports English only. Hindi and Telugu OCR text can still be downloaded as TXT.</p>}
           <textarea readOnly value={result} rows={16} style={{ width: "100%", boxSizing: "border-box", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", color: "inherit", resize: "vertical", fontFamily: "monospace", lineHeight: 1.5 }} />
         </>}
-        <p style={{ margin: 0, color: "#778198", fontSize: 13, lineHeight: 1.6 }}>OCR is language- and image-quality-dependent. The first run may download the selected language model. Higher quality uses more memory and takes longer. Review extracted text before relying on it; OCR can misread numbers and characters in financial statements.</p>
+        <p style={{ margin: 0, color: "#778198", fontSize: 13, lineHeight: 1.6 }}>OCR is language- and image-quality-dependent. The first run may download the selected language model. Higher quality uses more memory and takes longer. Review extracted text before relying on it; OCR can misread numbers and characters in financial statements. Searchable PDF uses an invisible English text layer over the original scanned pages; verify search and text alignment in your PDF viewer.</p>
       </section>
     </main>
   );
