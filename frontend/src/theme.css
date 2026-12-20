@@ -89,7 +89,6 @@ html[data-statement-theme] body {
 }
 
 html[data-statement-theme] .app-shell,
-html[data-statement-theme] .dashboard-main,
 html[data-statement-theme] .workspace,
 html[data-statement-theme] .converter-page {
   background: var(--sa-bg) !important;
