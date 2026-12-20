@@ -33,9 +33,9 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   }
 
   async function extractAll() {
-    if (running || !items.length) return;
+    const snapshot = items.filter(item => item.status !== "done");
+    if (running || !snapshot.length) return;
     setRunning(true); setProgress(ocrMode ? "Starting batch OCR…" : "Starting batch extraction…");
-    const snapshot = [...items];
     let worker: Awaited<ReturnType<typeof createWorker>> | undefined;
     try {
       if (ocrMode) worker = await createWorker(ocrLanguage);
@@ -91,6 +91,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
     try {
       const zip = new JSZip();
       done.forEach(item => zip.file(item.file.name.replace(/\.pdf$/i, "") + ".txt", item.text || ""));
+      zip.file("manifest.json", JSON.stringify({ generatedAt: new Date().toISOString(), processingMode: ocrMode ? "OCR" : "selectable-text extraction", files: done.map(item => ({ name: item.file.name, pages: item.pages ?? 0, status: item.status })) }, null, 2));
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a"); link.href = url; link.download = "smartpdf-bulk-extracted-text.zip"; link.click();
@@ -100,7 +101,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
 
   function downloadCsv() {
     if (!done.length) return;
-    const quote = (value: string) => '"' + value.replace(/"/g, '""') + '"';
+    const quote = (value: string) => '"' + ( /^[=+@\\-\\t\\r]/.test(value) ? "'" + value : value).replace(/"/g, '""') + '"';
     const rows = [["File", "Pages", "Extracted text"], ...done.map(item => [item.file.name, String(item.pages || 0), item.text || ""])];
     const csv = rows.map(row => row.map(quote).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -131,7 +132,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         <Upload size={28} /><strong>Add multiple PDF files</strong><span>Drag and drop PDFs here, or browse your device.</span>
         <button type="button" onClick={() => inputRef.current?.click()} disabled={running}>Choose PDFs</button>
       </div>
-      <div className="bulk-summary"><span>{items.length} files</span><span>{(totalBytes / (1024 * 1024)).toFixed(2)} MB queued</span><span>{items.filter(item => item.status === "done").length} completed</span><span>{items.filter(item => item.status === "error").length} failed</span></div>
+      <div className="bulk-summary"><span>{items.length} files</span><span>{(totalBytes / (1024 * 1024)).toFixed(2)} MB queued</span><span>{items.filter(item => item.status === "queued").length} pending</span><span>{items.filter(item => item.status === "done").length} completed</span><span>{items.filter(item => item.status === "error").length} failed</span></div>
     </section>
     <section className="bulk-queue">
       <div className="bulk-section-title"><h2>Batch queue</h2><div><button type="button" className="bulk-secondary" onClick={() => setSelected(items.map(item => item.id))} disabled={!items.length}>Select all</button><button type="button" className="bulk-secondary" onClick={() => setSelected([])} disabled={!selected.length}>Clear</button><button type="button" className="bulk-secondary" onClick={() => setItems([])} disabled={running || !items.length}>Remove all</button></div></div>
@@ -141,9 +142,9 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         <span className={"bulk-status " + item.status}>{item.status}</span>
         <button type="button" className="bulk-remove" aria-label={"Remove " + item.file.name} disabled={running} onClick={() => { setItems(current => current.filter(entry => entry.id !== item.id)); setSelected(current => current.filter(id => id !== item.id)); }}><X size={16} /></button>
       </div>)}
-      <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.length}>{running ? "Processing batch…" : ocrMode ? "Run OCR on all PDFs" : "Extract text from all PDFs"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
+      <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.some(item => item.status !== "done")}>{running ? "Processing batch…" : ocrMode ? "Process pending / failed with OCR" : "Process pending / failed PDFs"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
       {progress && <p className="bulk-progress" role="status">{progress}</p>}
-      <p className="bulk-disclaimer">Extraction uses selectable PDF text. Scanned pages need OCR. CSV and TXT exports are text-extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
+      <p className="bulk-disclaimer">Completed files are skipped on subsequent runs; only queued and failed files are processed. Extraction uses selectable PDF text unless OCR mode is enabled. CSV and TXT exports are extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
     </section>
   </main>;
 }
