@@ -137,6 +137,43 @@ export default function PDFOCR({ onBack }: Props) {
     }
   }
 
+  async function downloadExcel() {
+    if (!result || !file || busy) return;
+    setBusy(true);
+    setError("");
+    setStatus("Creating Excel workbook...");
+    try {
+      const XLSX = await import("xlsx");
+      const rows: (string | number)[][] = [["Page", "Line", "Extracted text"]];
+      let pageNumber = 0;
+      let lineNumber = 0;
+
+      for (const line of result.split(/\\r?\\n/)) {
+        const pageHeader = line.match(/^--- Page (\\d+) ---$/);
+        if (pageHeader) {
+          pageNumber = Number(pageHeader[1]);
+          lineNumber = 0;
+          continue;
+        }
+        if (!line.trim()) continue;
+        lineNumber += 1;
+        rows.push([pageNumber || 1, lineNumber, line]);
+      }
+
+      const worksheet = XLSX.utils.aoa_to_sheet(rows);
+      worksheet["!cols"] = [{ wch: 10 }, { wch: 10 }, { wch: 100 }];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "OCR Text");
+      XLSX.writeFile(workbook, `${file.name.replace(/\\.pdf$/i, "")}-ocr.xlsx`);
+      setStatus("Excel workbook exported.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create Excel workbook.");
+      setStatus("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function downloadSearchablePdf() {
     if (!file || !ocrPages.length || language !== "eng" || busy) return;
     setBusy(true);
@@ -191,7 +228,7 @@ export default function PDFOCR({ onBack }: Props) {
         <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 14, background: "#e9eaff", color: "#5145cd" }}><FileSearch size={26} /></span>
         <div>
           <h1 style={{ margin: 0 }}>PDF OCR</h1>
-          <p style={{ margin: "6px 0 0", color: "#778198" }}>Extract text from scanned PDFs and create searchable English PDFs.</p>
+          <p style={{ margin: "6px 0 0", color: "#778198" }}>Extract text from scanned PDFs and export TXT, Word, Excel, or searchable English PDF.</p>
         </div>
       </header>
       <section style={{ padding: 24, border: "1px solid var(--border, #dce2ec)", borderRadius: 16, background: "var(--card, #fff)", display: "grid", gap: 18 }}>
@@ -237,6 +274,7 @@ export default function PDFOCR({ onBack }: Props) {
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <button className="secondary-button" onClick={downloadText}><Download size={16} /> Download TXT</button>
               <button className="secondary-button" onClick={downloadWord} disabled={busy}><Download size={16} /> Word DOCX</button>
+              <button className="secondary-button" onClick={downloadExcel} disabled={busy}><Download size={16} /> Excel XLSX</button>
               <button className="converter-run" onClick={downloadSearchablePdf} disabled={busy || language !== "eng"}><Download size={16} /> Searchable PDF</button>
             </div>
           </div>
