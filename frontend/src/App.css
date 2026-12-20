@@ -1221,3 +1221,51 @@ html[data-statement-theme="midnight"] .pdf-page, html[data-statement-theme="mode
 }
 
 /* END STATEMENTAI DASHBOARD GLASSMORPHISM */
+
+/* STATEMENTAI - ACTUAL GLASS BACKGROUND IMAGE */
+
+.dashboard-main {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.30), rgba(0,0,0,0.38)),
+    url("/dashboard-glass-bg.webp");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-color: #05050d;
+  color: #ffffff;
+}
+
+.dashboard-main .topbar {
+  background: rgba(5, 5, 20, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.dashboard-main .dashboard-upload,
+.dashboard-main .dashboard-action-card,
+.dashboard-main .quick-card,
+.dashboard-main .empty-state {
+  background: rgba(15, 17, 42, 0.55);
+  border: 1px solid rgba(175, 165, 255, 0.45);
+  border-radius: 18px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.dashboard-main h1,
+.dashboard-main h2,
+.dashboard-main h3,
+.dashboard-main strong {
+  color: #ffffff;
+}
+
+.dashboard-main p {
+  color: #dedcf5;
+}
+
+/* END ACTUAL GLASS BACKGROUND IMAGE */
+
