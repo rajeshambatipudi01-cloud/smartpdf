@@ -1964,7 +1964,6 @@ async function rotateCurrentPage() {
             <button
               type="button"
               key={block.id}
-              className="recognized-text-item"
               onClick={() => { setSelectedTextBlockId(block.id); setExportMessage("Selected text block for inspection. Original PDF text editing is not enabled yet."); }}
               aria-pressed={selectedTextBlockId === block.id}
               className={`recognized-text-item ${selectedTextBlockId === block.id ? "selected" : ""}`}
