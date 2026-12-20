@@ -107,6 +107,36 @@ export default function PDFOCR({ onBack }: Props) {
     URL.revokeObjectURL(url);
   }
 
+  async function downloadWord() {
+    if (!result || !file || busy) return;
+    setBusy(true);
+    setError("");
+    setStatus("Creating Word document...");
+    try {
+      const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import("docx");
+      const paragraphs = result.split("\\n").map((line, index) => {
+        if (line.startsWith("--- Page ") && line.endsWith(" ---")) {
+          return new Paragraph({ text: line.replace(/^--- | ---$/g, ""), heading: HeadingLevel.HEADING_2 });
+        }
+        return new Paragraph({ children: [new TextRun(line || " ")] });
+      });
+      const document = new Document({ sections: [{ children: paragraphs }] });
+      const blob = await Packer.toBlob(document);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${file.name.replace(/\\.pdf$/i, "")}-ocr.docx`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setStatus("Word document exported.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create Word document.");
+      setStatus("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function downloadSearchablePdf() {
     if (!file || !ocrPages.length || language !== "eng" || busy) return;
     setBusy(true);
@@ -206,6 +236,7 @@ export default function PDFOCR({ onBack }: Props) {
             <strong>Extracted text</strong>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <button className="secondary-button" onClick={downloadText}><Download size={16} /> Download TXT</button>
+              <button className="secondary-button" onClick={downloadWord} disabled={busy}><Download size={16} /> Word DOCX</button>
               <button className="converter-run" onClick={downloadSearchablePdf} disabled={busy || language !== "eng"}><Download size={16} /> Searchable PDF</button>
             </div>
           </div>
