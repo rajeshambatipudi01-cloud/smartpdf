@@ -1946,9 +1946,13 @@ async function rotateCurrentPage() {
             context.fillRect(x, y, w, h);
             context.fillStyle = annotation.color ?? "#292929";
             const scale = Math.min(scaleX, scaleY);
-            context.font = `${Math.max(8, (annotation.fontSize ?? 13) * scale)}px ${annotation.fontFamily ?? "Arial"}`;
-            context.textBaseline = "top";
-            context.fillText(annotation.text, x + 5 * scaleX, y + 4 * scaleY, Math.max(10, w - 10 * scaleX));
+            const fontSize = Math.max(8, (annotation.fontSize ?? 13) * scale);
+            const fontFamily = (annotation.fontFamily ?? "Arial").replace(/["\\]/g, "");
+            context.font = `${annotation.italic ? "italic " : ""}${annotation.bold ? "bold " : ""}${fontSize}px "${fontFamily}", sans-serif`;
+            context.textBaseline = "middle";
+            context.textAlign = annotation.textAlign ?? "left";
+            const textX = annotation.textAlign === "center" ? x + w / 2 : annotation.textAlign === "right" ? x + w - 5 * scaleX : x + 5 * scaleX;
+            context.fillText(annotation.text, textX, y + h / 2, Math.max(10, w - 10 * scaleX));
             context.restore();
           }
 
