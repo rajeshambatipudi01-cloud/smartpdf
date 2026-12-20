@@ -870,6 +870,24 @@ const selectedAnnotation = annotations.find(
 );
 const selectedTextBlock = recognizedTextBlocks.find(item => item.id === selectedTextBlockId) ?? null;
 const detectedTextTables = detectPdfTextTables(recognizedTextBlocks);
+function exportDetectedPageText() {
+  if (!recognizedTextBlocks.length) {
+    setExportMessage("No selectable text is available on this page.");
+    return;
+  }
+  const text = [...recognizedTextBlocks]
+    .sort((a, b) => b.y - a.y || a.x - b.x)
+    .map(block => block.text)
+    .join("\\n");
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const link = window.document.createElement("a");
+  link.href = url;
+  link.download = `pdf-page-${page}-extracted-text.txt`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setExportMessage("Extracted page text downloaded. Check the reading order against the PDF.");
+}
+
 function exportDetectedTableCsv(tableIndex: number) {
   const table = detectedTextTables[tableIndex];
   if (!table) return;
@@ -1992,6 +2010,7 @@ async function rotateCurrentPage() {
           <input type="search" value={textBlockFilter} onChange={event => setTextBlockFilter(event.target.value)} placeholder="Search this page's text…" />
         </label>
         <p className="inspector-note">{recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).length} of {recognizedTextBlocks.length} text blocks</p>
+        <button type="button" className="secondary-button" onClick={exportDetectedPageText} disabled={!recognizedTextBlocks.length}>Download page text (.txt)</button>
         <div className="recognized-text-list">
           {recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).map(block => (
             <button
