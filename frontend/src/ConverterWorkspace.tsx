@@ -85,14 +85,16 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
   const isMultiple = operation === "merge-pdf" || operation === "images-to-pdf";
 
   const visibleItems = useMemo(() => {
-    return items
-      .filter(item => item.file.name.toLowerCase().includes(search.toLowerCase()))
-      .sort((a, b) => {
-        if (sortBy === "size") return b.file.size - a.file.size;
-        if (sortBy === "date") return b.file.lastModified - a.file.lastModified;
-        return a.file.name.localeCompare(b.file.name);
-      });
-  }, [items, search, sortBy]);
+    const filtered = items.filter(item =>
+      item.file.name.toLowerCase().includes(search.toLowerCase())
+    );
+    if (operation === "merge-pdf") return filtered;
+    return filtered.sort((a, b) => {
+      if (sortBy === "size") return b.file.size - a.file.size;
+      if (sortBy === "date") return b.file.lastModified - a.file.lastModified;
+      return a.file.name.localeCompare(b.file.name);
+    });
+  }, [items, search, sortBy, operation]);
 
   useEffect(() => {
     let cancelled = false;
