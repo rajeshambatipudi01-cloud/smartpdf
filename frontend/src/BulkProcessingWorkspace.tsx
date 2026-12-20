@@ -8,7 +8,8 @@ import "./BulkProcessingWorkspace.css";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
-type BatchFile = { id: string; file: File; status: "queued" | "processing" | "done" | "error"; pages?: number; text?: string; error?: string };
+type PageResult = { page: number; text: string; wordCount: number; confidence?: number };
+type BatchFile = { id: string; file: File; status: "queued" | "processing" | "done" | "error"; pages?: number; text?: string; pageResults?: PageResult[]; error?: string };
 
 export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -19,6 +20,8 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   const [exporting, setExporting] = useState(false);
   const [ocrMode, setOcrMode] = useState(false);
   const [ocrLanguage, setOcrLanguage] = useState("eng");
+  const [expandedFileId, setExpandedFileId] = useState<string | null>(null);
+  const [previewPage, setPreviewPage] = useState<Record<string, number>>({});
   const done = items.filter(item => item.status === "done" && selected.includes(item.id));
   const totalBytes = useMemo(() => items.reduce((sum, item) => sum + item.file.size, 0), [items]);
 
@@ -49,6 +52,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
           const doc = await task.promise;
           const pageCount = doc.numPages;
           const pages: string[] = [];
+          const pageResults: PageResult[] = [];
           for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
             const page = await doc.getPage(pageNumber);
             let pageText = "";
@@ -62,16 +66,20 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
               await page.render({ canvasContext: context, viewport, canvas }).promise;
               const recognized = await worker.recognize(canvas);
               pageText = recognized.data.text.trim();
+              const words = recognized.data.words ?? [];
+              const confidence = words.length ? words.reduce((sum, word) => sum + word.confidence, 0) / words.length : undefined;
+              pageResults.push({ page: pageNumber, text: pageText, wordCount: words.length, confidence });
               canvas.width = 0; canvas.height = 0;
             } else {
               const content = await page.getTextContent();
               pageText = content.items.map(entry => "str" in entry ? entry.str : "").filter(Boolean).join(" ");
+              pageResults.push({ page: pageNumber, text: pageText, wordCount: pageText.trim() ? pageText.trim().split(/\\s+/).length : 0 });
             }
             pages.push("--- Page " + pageNumber + " ---\n" + pageText);
             page.cleanup();
           }
           const text = pages.join("\n\n");
-          setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text } : entry));
+          setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text, pageResults } : entry));
         } catch (error) {
           const message = error instanceof Error ? error.message : "Could not process this PDF.";
           setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
@@ -91,7 +99,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
     try {
       const zip = new JSZip();
       done.forEach(item => zip.file(item.file.name.replace(/\.pdf$/i, "") + ".txt", item.text || ""));
-      zip.file("manifest.json", JSON.stringify({ generatedAt: new Date().toISOString(), processingMode: ocrMode ? "OCR" : "selectable-text extraction", files: done.map(item => ({ name: item.file.name, pages: item.pages ?? 0, status: item.status })) }, null, 2));
+      zip.file("manifest.json", JSON.stringify({ generatedAt: new Date().toISOString(), processingMode: ocrMode ? "OCR" : "selectable-text extraction", files: done.map(item => ({ name: item.file.name, pages: item.pages ?? 0, status: item.status, pageResults: item.pageResults ?? [] })) }, null, 2));
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a"); link.href = url; link.download = "smartpdf-bulk-extracted-text.zip"; link.click();
@@ -102,7 +110,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   function downloadCsv() {
     if (!done.length) return;
     const quote = (value: string) => { const safe = /^[=+\-@\t\r]/.test(value.trimStart()) ? "'" + value : value; return '"' + safe.replace(/"/g, '""') + '"' };
-    const rows = [["File", "Pages", "Extracted text"], ...done.map(item => [item.file.name, String(item.pages || 0), item.text || ""])];
+    const rows = [["File", "Page", "Words", "OCR confidence (%)", "Extracted text"], ...done.flatMap(item => (item.pageResults ?? []).map(page => [item.file.name, String(page.page), String(page.wordCount), page.confidence === undefined ? "" : page.confidence.toFixed(1), page.text]))];
     const csv = rows.map(row => row.map(quote).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href = url; link.download = "smartpdf-bulk-extraction.csv"; link.click();
@@ -140,8 +148,13 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         <input type="checkbox" checked={selected.includes(item.id)} onChange={event => setSelected(current => event.target.checked ? [...current, item.id] : current.filter(id => id !== item.id))} aria-label={"Select " + item.file.name} />
         <FileText size={20} /><div className="bulk-file-info"><strong>{item.file.name}</strong><span>{(item.file.size / 1024).toFixed(1)} KB {item.pages ? "· " + item.pages + " pages" : ""}</span>{item.error && <small>{item.error}</small>}</div>
         <span className={"bulk-status " + item.status}>{item.status}</span>
+        {item.status === "done" && <button type="button" className="bulk-secondary" onClick={() => setExpandedFileId(current => current === item.id ? null : item.id)}>{expandedFileId === item.id ? "Hide pages" : "Preview pages"}</button>}
         <button type="button" className="bulk-remove" aria-label={"Remove " + item.file.name} disabled={running} onClick={() => { setItems(current => current.filter(entry => entry.id !== item.id)); setSelected(current => current.filter(id => id !== item.id)); }}><X size={16} /></button>
       </div>)}
+        {expandedFileId === item.id && item.pageResults && <div className="bulk-page-preview">
+          <div className="bulk-page-tabs">{item.pageResults.map(page => <button type="button" key={page.page} className={ (previewPage[item.id] ?? 1) === page.page ? "active" : "" } onClick={() => setPreviewPage(current => ({ ...current, [item.id]: page.page }))}>Page {page.page}</button>)}</div>
+          {(() => { const page = item.pageResults?.find(entry => entry.page === (previewPage[item.id] ?? 1)); return page ? <div className="bulk-page-content"><div className="bulk-page-metrics"><span>{page.wordCount} words</span>{page.confidence !== undefined && <span>OCR confidence: {page.confidence.toFixed(1)}%</span>}</div><pre>{page.text || "No text was detected on this page."}</pre></div> : null; })()}
+        </div>}
       <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.some(item => item.status !== "done")}>{running ? "Processing batch…" : ocrMode ? "Process pending / failed with OCR" : "Process pending / failed PDFs"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
       {progress && <p className="bulk-progress" role="status">{progress}</p>}
       <p className="bulk-disclaimer">Completed files are skipped on subsequent runs; only queued and failed files are processed. Extraction uses selectable PDF text unless OCR mode is enabled. CSV and TXT exports are extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
