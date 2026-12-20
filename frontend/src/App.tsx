@@ -439,7 +439,11 @@ useEffect(() => {
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Unlock...</div>}>
             <PDFUnlock onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-        ) : activeView === "pdf-ocr" ? (\n          <React.Suspense fallback={<div className="loading-screen">Loading PDF OCR...</div>}>\n            <PDFOCR onBack={() => setActiveView("dashboard")} />\n          </React.Suspense>\n        ) : activeView === "pdf-protect" ? (
+        ) : activeView === "pdf-ocr" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF OCR...</div>}>
+            <PDFOCR onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-protect" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Protection...</div>}>
             <PDFProtect onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
