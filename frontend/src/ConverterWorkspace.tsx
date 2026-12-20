@@ -260,11 +260,22 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
     let selectedPages: number[] | undefined;
 
     if (operation === "split-pdf" && pageNumbers.trim()) {
-      selectedPages = pageNumbers.split(",").map(value => Number(value.trim()));
-
-      if (selectedPages.some(value => !Number.isInteger(value) || value < 1)) {
-        throw new Error("Enter valid page numbers, separated by commas.");
+      const parsed: number[] = [];
+      const tokens = pageNumbers.split(",").map(value => value.trim()).filter(Boolean);
+      for (const token of tokens) {
+        const parts = token.split("-").map(value => value.trim());
+        if (parts.length === 2 && parts.every(value => /^\\d+$/.test(value))) {
+          const start = Number(parts[0]);
+          const end = Number(parts[1]);
+          if (start < 1 || end < start) throw new Error(`Invalid page range: ${token}`);
+          for (let page = start; page <= end; page++) parsed.push(page);
+        } else if (parts.length === 1 && /^\\d+$/.test(parts[0]) && Number(parts[0]) >= 1) {
+          parsed.push(Number(parts[0]));
+        } else {
+          throw new Error(`Invalid page selection: ${token}. Use values like 1-3,5,8-10.`);
+        }
       }
+      selectedPages = [...new Set(parsed)];
     }
 
     const { runPdfConversion } = await import("./converter/pdfEngine");
@@ -634,8 +645,8 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
           {operation === "split-pdf" && (
             <div className="converter-option">
               <label htmlFor="pages">Page numbers (optional)</label>
-              <input id="pages" value={pageNumbers} onChange={event => setPageNumbers(event.target.value)} placeholder="Example: 1,2,4" />
-              <span>Leave blank to export every page separately.</span>
+              <input id="pages" value={pageNumbers} onChange={event => setPageNumbers(event.target.value)} placeholder="Example: 1-3, 5, 8-10" />
+              <span>Enter page numbers and ranges. Leave blank to export every page separately.</span>
             </div>
           )}
 
