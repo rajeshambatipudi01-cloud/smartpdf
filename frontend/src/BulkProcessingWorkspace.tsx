@@ -15,6 +15,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<BatchFile[]>([]);
   const [running, setRunning] = useState(false);
+  const [batchProgress, setBatchProgress] = useState({ fileIndex: 0, fileCount: 0, pageIndex: 0, pageCount: 0 });
   const [progress, setProgress] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [exporting, setExporting] = useState(false);
@@ -39,6 +40,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
     const snapshot = items.filter(item => item.status !== "done");
     if (running || !snapshot.length) return;
     setRunning(true); setProgress(ocrMode ? "Starting batch OCR…" : "Starting batch extraction…");
+    setBatchProgress({ fileIndex: 0, fileCount: snapshot.length, pageIndex: 0, pageCount: 0 });
     let worker: Awaited<ReturnType<typeof createWorker>> | undefined;
     try {
       if (ocrMode) worker = await createWorker(ocrLanguage);
@@ -46,11 +48,13 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         const item = snapshot[index];
         setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry));
         setProgress((ocrMode ? "OCR " : "Extracting ") + (index + 1) + " of " + snapshot.length + ": " + item.file.name);
+        setBatchProgress({ fileIndex: index + 1, fileCount: snapshot.length, pageIndex: 0, pageCount: 0 });
         try {
           const bytes = await item.file.arrayBuffer();
           const task = pdfjsLib.getDocument({ data: new Uint8Array(bytes) });
           const doc = await task.promise;
           const pageCount = doc.numPages;
+          setBatchProgress({ fileIndex: index + 1, fileCount: snapshot.length, pageIndex: 0, pageCount });
           const pages: string[] = [];
           const pageResults: PageResult[] = [];
           for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
@@ -78,6 +82,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
             }
             pages.push("--- Page " + pageNumber + " ---\n" + pageText);
             page.cleanup();
+            setBatchProgress({ fileIndex: index + 1, fileCount: snapshot.length, pageIndex: pageNumber, pageCount });
           }
           const text = pages.join("\n\n");
           setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text, pageResults } : entry));
@@ -86,6 +91,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
           setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
         }
       }
+      setBatchProgress({ fileIndex: snapshot.length, fileCount: snapshot.length, pageIndex: 0, pageCount: 0 });
       setProgress(ocrMode ? "Batch OCR finished. Verify extracted content against every source PDF." : "Batch finished. Review failed files and verify extracted reading order against each PDF.");
     } catch (error) {
       setProgress(error instanceof Error ? error.message : "Could not start batch processing.");
@@ -177,7 +183,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         </div>}
        </React.Fragment>)}
       <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.some(item => item.status !== "done")}>{running ? "Processing batch…" : ocrMode ? "Process pending / failed with OCR" : "Process pending / failed PDFs"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
-      {progress && <p className="bulk-progress" role="status">{progress}</p>}
+      {progress && <div className="bulk-progress" role="status"><p>{progress}</p>{running && <><div className="bulk-progress-label"><span>File {batchProgress.fileIndex} of {batchProgress.fileCount}</span>{batchProgress.pageCount > 0 && <span>Page {batchProgress.pageIndex} of {batchProgress.pageCount}</span>}</div><progress className="bulk-progress-bar" max={batchProgress.pageCount || 1} value={batchProgress.pageCount ? batchProgress.pageIndex : 0} /></>}</div>}
       <p className="bulk-disclaimer">Completed files are skipped on subsequent runs; only queued and failed files are processed. Extraction uses selectable PDF text unless OCR mode is enabled. CSV and TXT exports are extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
     </section>
   </main>;
