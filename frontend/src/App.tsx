@@ -40,7 +40,7 @@ import {
   Menu,
 } from "lucide-react";
 
-import * as pdfjsLib from "pdfjs-dist";
+import type * as pdfjsLibTypes from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { PDFDocument as PDFDocumentType } from "pdf-lib";
 
@@ -97,7 +97,6 @@ const DocumentAnalysis = React.lazy(
 const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
 
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
 type Tool = "select" | "highlight" | "text" | "rectangle" | "redaction" | "replace";
 
@@ -824,7 +823,7 @@ onClearSession: () => void;
 }) {
 const canvasRef = useRef<HTMLCanvasElement>(null);
 const canvasScrollRef = useRef<HTMLDivElement>(null);
-const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
+const renderTaskRef = useRef<pdfjsLibTypes.RenderTask | null>(null);
 
 type ResizeHandle = "nw" | "ne" | "sw" | "se";
 
@@ -839,7 +838,7 @@ const dragRef = useRef<{
 const [workingFile, setWorkingFile] = useState<File>(file);
 const mergeInputRef = useRef<HTMLInputElement>(null);
 const imageInputRef = useRef<HTMLInputElement>(null);
-const [pdf, setPdf] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
+const [pdf, setPdf] = useState<pdfjsLibTypes.PDFDocumentProxy | null>(null);
 const [page, setPage] = useState(1);
 const [pageCount, setPageCount] = useState(0);
 const [thumbnailUrls, setThumbnailUrls] = useState<Record<number, string>>({});
@@ -1138,7 +1137,7 @@ setAnnotations(next);
 // Load PDF
 useEffect(() => {
 let cancelled = false;
-let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | null = null;
+let loadingTask: ReturnType<typeof pdfjsLibTypes.getDocument> | null = null;
 
 async function loadPdf() {
 try {
@@ -1154,6 +1153,9 @@ setSelectedId(null);
 const data = await file.arrayBuffer();
 if (cancelled) return;
 
+const pdfjsLib = await import("pdfjs-dist");
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+if (cancelled) return;
 loadingTask = pdfjsLib.getDocument({ data });
 const loadedPdf = await loadingTask.promise;
 
@@ -1336,7 +1338,7 @@ const fitPageToCanvas = useCallback(async (mode: "page" | "width") => {
 // Render page
 useEffect(() => {
 let cancelled = false;
-let currentTask: pdfjsLib.RenderTask | null = null;
+let currentTask: pdfjsLibTypes.RenderTask | null = null;
 
 async function renderPage() {
 if (!pdf || !canvasRef.current) return;
