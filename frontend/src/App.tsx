@@ -15,7 +15,6 @@ import {
   HelpCircle,
   Bell,
   Plus,
-  ArrowUpRight,
   Clock3,
   Sparkles,
   FileUp,
