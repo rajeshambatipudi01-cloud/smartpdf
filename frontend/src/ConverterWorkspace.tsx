@@ -20,7 +20,7 @@ import type {
   ConvertedFile
 } from "./converter/types";
 
-type Props = { onBack: () => void };
+type Props = { onBack: () => void; initialOperation?: ConversionId };
 type FileStatus = "pending" | "processing" | "success" | "failed";
 
 type ManagedFile = {
@@ -60,9 +60,9 @@ const acceptedTypes: Record<ConversionId, string[]> = {
 const makeId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-export default function ConverterWorkspace({ onBack }: Props) {
+export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-txt" }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [operation, setOperation] = useState<ConversionId>("pdf-to-txt");
+  const [operation, setOperation] = useState<ConversionId>(initialOperation);
   const [items, setItems] = useState<ManagedFile[]>([]);
   const [imageFormat, setImageFormat] = useState<"png" | "jpeg">("png");
   const [rotation, setRotation] = useState(90);
