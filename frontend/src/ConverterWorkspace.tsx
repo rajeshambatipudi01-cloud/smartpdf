@@ -66,6 +66,7 @@ const makeId = () =>
 export default function ConverterWorkspace({ onBack, initialOperation }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [operation, setOperation] = useState<ConversionId>(initialOperation ?? "pdf-to-txt");
+  const [showToolWorkspace, setShowToolWorkspace] = useState(initialOperation !== undefined);
   const isDedicatedTool = initialOperation !== undefined;
   const workspaceOptions = conversionOptions.filter(option =>
     !["merge-pdf", "split-pdf", "watermark-pdf", "page-numbers"].includes(option.id)
@@ -178,6 +179,7 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
 
   function selectOperation(id: ConversionId) {
     setOperation(id);
+    setShowToolWorkspace(true);
     setItems([]);
     setSelected([]);
     setError("");
@@ -491,13 +493,13 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
       </header>
 
       <main className="converter-main">
-        {!isDedicatedTool && <section className="converter-intro">
+        {!isDedicatedTool && !showToolWorkspace && <section className="converter-intro">
           <span className="converter-eyebrow">DOCUMENT CONVERSION</span>
           <h2>What would you like to convert?</h2>
           <p>Select a conversion, add your files and start converting.</p>
         </section>}
 
-        {!isDedicatedTool && <section className="converter-grid">
+        {!isDedicatedTool && !showToolWorkspace && <section className="converter-grid">
           {workspaceOptions.map(option => {
             const Icon = icons[option.id];
             return (
@@ -516,7 +518,7 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
           })}
         </section>}
 
-        <section className="converter-work-area">
+        {(isDedicatedTool || showToolWorkspace) && <section className="converter-work-area">
           <div className="converter-work-heading">
             <div>
               <span className="converter-eyebrow">SELECTED TOOL</span>
@@ -744,7 +746,7 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
             <CheckCircle2 size={15} />
             Files are processed locally in your browser by this converter.
           </p>
-        </section>
+        </section>}
       </main>
     </div>
   );
