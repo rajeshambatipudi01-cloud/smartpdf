@@ -95,6 +95,9 @@ const PDFOCR = React.lazy(
 const DocumentAnalysis = React.lazy(
   () => import("./DocumentAnalysis")
 );
+const ReleaseCompletionWorkspace = React.lazy(
+  () => import("./ReleaseCompletionWorkspace")
+);
 const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
 
 
@@ -180,7 +183,7 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -252,6 +255,7 @@ useEffect(() => {
   ] : activeView === "audio-library" ? [
     ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
   ] : [
+    ["Document Intelligence", "Compare PDFs, analyze text and review bank transactions.", "release-tools", "🧠", "blue"],
     ["Document Analysis", "Inspect PDF metadata, text and page statistics.", "document-analysis", "🔍", "blue"],
   ];
 
@@ -505,6 +509,10 @@ useEffect(() => {
         ) : activeView === "document-analysis" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading Document Analysis...</div>}>
             <DocumentAnalysis onBack={() => setActiveView("document-library")} />
+          </React.Suspense>
+        ) : activeView === "release-tools" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading document intelligence tools...</div>}>
+            <ReleaseCompletionWorkspace onBack={() => setActiveView("document-library")} />
           </React.Suspense>
         ) : activeView === "bulk-processing" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading Pro bulk processing...</div>}>
