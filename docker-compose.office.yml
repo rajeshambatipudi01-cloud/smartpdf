@@ -1,0 +1,48 @@
+services:
+  onlyoffice-documentserver:
+    image: onlyoffice/documentserver:latest
+    container_name: smartpdf-onlyoffice
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      JWT_ENABLED: "true"
+      JWT_SECRET: ${DOCUMENT_SERVER_JWT_SECRET:?Set DOCUMENT_SERVER_JWT_SECRET in root .env}
+    volumes:
+      - onlyoffice_data:/var/www/onlyoffice/Data
+      - onlyoffice_log:/var/log/onlyoffice
+    healthcheck:
+      test: ["CMD", "bash", "-c", "curl -fsS http://localhost/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks: [smartpdf-office]
+
+  office-api:
+    build: ./office-server
+    container_name: smartpdf-office-api
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      APP_PUBLIC_URL: http://office-api:3001/
+      DOCUMENT_SERVER_URL: http://onlyoffice-documentserver/
+      DOCUMENT_SERVER_JWT_SECRET: ${DOCUMENT_SERVER_JWT_SECRET:?Set DOCUMENT_SERVER_JWT_SECRET in root .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      OFFICE_STORAGE_DIR: /app/storage
+    volumes:
+      - office_files:/app/storage
+    depends_on:
+      onlyoffice-documentserver:
+        condition: service_healthy
+    networks: [smartpdf-office]
+
+networks:
+  smartpdf-office:
+
+volumes:
+  onlyoffice_data:
+  onlyoffice_log:
+  office_files:
