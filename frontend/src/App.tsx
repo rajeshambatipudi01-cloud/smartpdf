@@ -69,6 +69,9 @@ const ImageConverter = React.lazy(
 const ImageCompressor = React.lazy(
   () => import("./image-tools/ImageCompressor")
 );
+const PDFToImages = React.lazy(
+  () => import("./PDFToImages")
+);
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -369,7 +372,7 @@ useEffect(() => {
 
        {activeView === "pdf-images" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF to Images...</div>}>
-            <ConverterWorkspace initialOperation="pdf-to-images" onBack={() => setActiveView("dashboard")} />
+            <PDFToImages onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "pdf-merge" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Merge...</div>}>
