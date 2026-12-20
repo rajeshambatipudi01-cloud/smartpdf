@@ -102,7 +102,7 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
 
   const files = items.map(item => item.file);
   const selectedOption = conversionOptions.find(item => item.id === operation);
-  const isMultiple = operation === "merge-pdf" || operation === "images-to-pdf";
+  const isMultiple = operation === "merge-pdf" || operation === "images-to-pdf" || operation === "watermark-pdf";
 
   const visibleItems = useMemo(() => {
     const filtered = items.filter(item =>
@@ -344,7 +344,7 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
       return;
     }
 
-    if (isMultiple && !retryIds) {
+    if (isMultiple && !retryIds && operation !== "watermark-pdf") {
       const validation = validateFiles(files, acceptedTypes[operation], 100);
       if (validation) {
         setError(validation);
@@ -577,7 +577,7 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
                 <button onClick={resetWorkspace} disabled={busy}>Clear all</button>
               </div>
 
-              {operation === "merge-pdf" && <p className="sa-muted">Drag PDF cards to set the merge order. The first file becomes the first section of the merged PDF.</p>}
+              {operation === "merge-pdf" && <p className="sa-muted">Drag PDF cards to set the merge order. The first file becomes the first section of the merged PDF.</p>}{operation === "watermark-pdf" && <p className="sa-muted">Batch mode: the same watermark settings will be applied to every selected PDF. Each file produces its own watermarked PDF.</p>}
               <div className="sa-manager-tools">
                 <label className="sa-search">
                   <Search size={17} />
@@ -717,10 +717,10 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
 
           <button className="converter-run" onClick={() => handleConvert()} disabled={busy || items.length === 0}>
             {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
-            {busy ? "Processing..." : operation === "merge-pdf" ? "Merge PDFs" : operation === "watermark-pdf" ? "Add watermark" : operation === "page-numbers" ? "Add page numbers" : "Convert now"}
+            {busy ? "Processing..." : operation === "merge-pdf" ? "Merge PDFs" : operation === "watermark-pdf" ? (items.length > 1 ? "Watermark all PDFs" : "Add watermark") : operation === "page-numbers" ? "Add page numbers" : "Convert now"}
           </button>
 
-          {failedItems.length > 0 && !isMultiple && (
+          {failedItems.length > 0 && (!isMultiple || operation === "watermark-pdf") && (
             <button className="converter-download-all" disabled={busy} onClick={() => handleConvert(failedItems.map(item => item.id))}>
               <RefreshCw size={17} /> Retry failed files ({failedItems.length})
             </button>
