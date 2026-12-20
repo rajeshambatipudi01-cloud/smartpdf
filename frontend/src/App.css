@@ -896,3 +896,53 @@ html[data-statement-theme="midnight"] .pdf-page, html[data-statement-theme="mode
     flex-basis: 210px;
   }
 }
+
+.text-properties-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.text-properties-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.text-properties-form textarea,
+.text-properties-form select,
+.text-properties-form input:not([type="color"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 1px solid var(--sa-border, #d1d5db);
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.text-properties-form textarea {
+  min-height: 65px;
+  resize: vertical;
+}
+
+.text-properties-form input[type="color"] {
+  width: 100%;
+  height: 38px;
+}
+
+.text-properties-form button {
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.properties-panel {
+  min-width: 0;
+  box-sizing: border-box;
+}
