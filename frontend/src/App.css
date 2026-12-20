@@ -1505,3 +1505,198 @@ html[data-statement-theme] .dashboard-main .quick-card:hover {
 }
 
 /* END MOBILE-FIRST NAVIGATION */
+
+/* STATEMENTAI PDF EDITOR — MOBILE RESPONSIVE FIX */
+@media (max-width: 600px) {
+  .workspace {
+    width: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Compact header */
+  .workspace-topbar {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 58px;
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .workspace-brand {
+    min-width: 0;
+    flex: 1;
+    gap: 7px;
+  }
+
+  .workspace-brand .brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .workspace-actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .workspace-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .workspace-actions button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+
+  /* Editor toolbar */
+  .editor-toolbar {
+    flex: 0 0 48px;
+    height: 48px;
+    padding: 0 8px;
+    gap: 8px;
+    overflow-x: auto;
+    justify-content: space-between;
+  }
+
+  .tool-group {
+    flex: 0 0 auto;
+  }
+
+  .tool-button,
+  .tool-button.compact {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  /* Stack editor navigation above document */
+  .editor-content {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .page-thumbnails-panel.canva-sidebar {
+    order: 1;
+    width: 100%;
+    flex: 0 0 auto;
+    height: auto;
+    max-height: 150px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--sa-border);
+  }
+
+  .canva-sidebar-tabs {
+    width: 100%;
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 5px 8px;
+    gap: 5px;
+    border-right: 0;
+    border-bottom: 1px solid var(--sa-border);
+    scrollbar-width: none;
+  }
+
+  .canva-sidebar-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .canva-sidebar-tab {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 13px;
+    white-space: nowrap;
+  }
+
+  .canva-sidebar-content {
+    min-height: 0;
+    padding: 7px 10px;
+    overflow: auto;
+  }
+
+  .canva-panel-section h3,
+  .canva-panel-section p {
+    margin: 3px 0;
+  }
+
+  /* Horizontal page thumbnails */
+  .canva-sidebar .thumbnail-list {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 3px 0 7px;
+  }
+
+  .page-thumbnail-wrap {
+    flex: 0 0 90px;
+    min-width: 90px;
+  }
+
+  .thumbnail-preview {
+    min-height: 65px;
+  }
+
+  .thumbnail-preview img {
+    max-height: 75px;
+  }
+
+  /* Document takes remaining screen space */
+  .document-area {
+    order: 2;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .document-controls {
+    flex: 0 0 44px;
+    height: 44px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .page-controls,
+  .zoom-controls {
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .canvas-scroll {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 12px 8px;
+    overflow: auto;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .pdf-page {
+    margin: 0 auto;
+  }
+
+  .properties-panel {
+    display: none !important;
+  }
+}
+
+/* END MOBILE PDF EDITOR FIX */
