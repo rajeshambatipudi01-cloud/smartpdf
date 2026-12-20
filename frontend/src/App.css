@@ -4866,3 +4866,70 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
 .pdf-search-results-list > button.active { border-color: var(--accent-color, #8494ff); background: var(--selected-bg, #242e43); }
 .pdf-search-results-list > button span { font-size: 11px; opacity: .78; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 @media (max-width: 600px) { .pdf-search-result-actions { width: 100%; justify-content: flex-end; } .pdf-search-results-list > button { flex-basis: 180px; } }
+
+
+/* Mobile application shell: off-canvas navigation and full-width workspace. */
+.mobile-menu-button { display:none; }
+.mobile-nav-backdrop { display:none; }
+@media (max-width: 760px) {
+  .app-shell { min-height:100dvh; }
+  .app-shell > .sidebar {
+    display:flex !important;
+    position:fixed;
+    inset:0 auto 0 0;
+    z-index:1002;
+    width:min( min(84vw, 310px), 310px) !important;
+    max-width:calc(100vw - 54px);
+    height:100dvh;
+    overflow-y:auto;
+    padding:20px 14px;
+    transform:translateX(-105%);
+    transition:transform .22s ease;
+    box-shadow:12px 0 36px rgba(0,0,0,.28);
+  }
+  .app-shell > .sidebar.mobile-open { transform:translateX(0); }
+  .app-shell > .sidebar .brand { padding:0 8px 24px; }
+  .app-shell > .sidebar .brand > div:last-child { display:block; }
+  .app-shell > .sidebar .side-label { display:block; }
+  .app-shell > .sidebar .nav-item { justify-content:flex-start; font-size:13px; padding:11px 12px; }
+  .app-shell > .sidebar .privacy-card { display:block; }
+  .mobile-nav-backdrop {
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:1001;
+    width:100%;
+    height:100%;
+    border:0;
+    background:rgba(4,8,18,.62);
+    backdrop-filter:blur(2px);
+  }
+  .dashboard-main { width:100%; min-width:0; padding:0 16px 30px; }
+  .topbar { min-height:64px; height:auto; gap:10px; }
+  .mobile-menu-button {
+    display:inline-grid;
+    flex:0 0 40px;
+    width:40px;
+    height:40px;
+    place-items:center;
+    border:1px solid var(--sa-border,#344054);
+    border-radius:10px;
+    background:var(--sa-card,#1b1d34);
+    color:var(--sa-text,#e8eef9);
+    cursor:pointer;
+  }
+  .topbar-search { flex:1; min-width:0; }
+  .topbar-search input { min-width:0; width:100%; }
+  .top-actions { gap:7px; }
+  .top-actions > .secondary-button { min-height:38px; padding:8px 10px; white-space:nowrap; }
+  .tool-library-page, .converter-page, .bulk-workspace { min-width:0; max-width:100%; }
+}
+@media (max-width: 480px) {
+  .dashboard-main { padding:0 11px 24px; }
+  .topbar { flex-wrap:wrap; padding:10px 0; }
+  .topbar-search { order:3; flex:1 1 100%; }
+  .top-actions { margin-left:auto; }
+  .top-actions > .secondary-button { font-size:0; width:38px; padding:8px; }
+  .top-actions > .secondary-button svg { flex:0 0 auto; }
+  .tool-library-page { padding-left:0 !important; padding-right:0 !important; }
+}
