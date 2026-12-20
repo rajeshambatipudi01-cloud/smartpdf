@@ -1,14 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ImageUp,
-  FileImage,
   LayoutDashboard,
   FileText,
   Files,
-  ListOrdered,
-  FilePenLine,
   Scissors,
-  Stamp,
   FolderOpen,
   ShieldCheck,
   Settings,
@@ -18,7 +14,6 @@ import {
   Clock3,
   Sparkles,
   FileUp,
-  ScanText,
   Search,
   Pencil,
   ChevronLeft,
