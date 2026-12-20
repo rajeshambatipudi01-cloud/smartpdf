@@ -2,12 +2,18 @@
 export type SavedAnnotation = {
   id: string;
   page: number;
-  type: "highlight" | "text" | "rectangle" | "redaction";
+  type: "highlight" | "text" | "rectangle" | "redaction" | "replace";
   x: number;
   y: number;
   w: number;
   h: number;
   text?: string;
+  fontFamily?: string;
+  fontSize?: number;
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+  textAlign?: "left" | "center" | "right";
   pageWidth?: number;
   pageHeight?: number;
 };
