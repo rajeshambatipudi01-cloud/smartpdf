@@ -101,7 +101,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
 
   function downloadCsv() {
     if (!done.length) return;
-    const quote = (value: string) => '"' + ( /^[=+@\\-\\t\\r]/.test(value) ? "'" + value : value).replace(/"/g, '""') + '"';
+    const quote = (value: string) => { const safe = /^[=+\-@\t\r]/.test(value.trimStart()) ? "'" + value : value; return '"' + safe.replace(/"/g, '""') + '"' };
     const rows = [["File", "Pages", "Extracted text"], ...done.map(item => [item.file.name, String(item.pages || 0), item.text || ""])];
     const csv = rows.map(row => row.map(quote).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
