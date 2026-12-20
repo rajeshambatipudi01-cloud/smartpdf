@@ -3,6 +3,7 @@ import { ArrowLeft, FileText, LockKeyhole, Upload, X } from "lucide-react";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import JSZip from "jszip";
+import { createWorker } from "tesseract.js";
 import "./BulkProcessingWorkspace.css";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -16,6 +17,8 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   const [progress, setProgress] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [exporting, setExporting] = useState(false);
+  const [ocrMode, setOcrMode] = useState(false);
+  const [ocrLanguage, setOcrLanguage] = useState("eng");
   const done = items.filter(item => item.status === "done" && selected.includes(item.id));
   const totalBytes = useMemo(() => items.reduce((sum, item) => sum + item.file.size, 0), [items]);
 
@@ -31,34 +34,57 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
 
   async function extractAll() {
     if (running || !items.length) return;
-    setRunning(true); setProgress("Starting batch extraction…");
+    setRunning(true); setProgress(ocrMode ? "Starting batch OCR…" : "Starting batch extraction…");
     const snapshot = [...items];
-    for (let index = 0; index < snapshot.length; index += 1) {
-      const item = snapshot[index];
-      setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry));
-      setProgress("Extracting " + (index + 1) + " of " + snapshot.length + ": " + item.file.name);
-      try {
-        const bytes = await item.file.arrayBuffer();
-        const task = pdfjsLib.getDocument({ data: new Uint8Array(bytes) });
-        const doc = await task.promise;
-        const pageCount = doc.numPages;
-        const pages: string[] = [];
-        for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
-          const page = await doc.getPage(pageNumber);
-          const content = await page.getTextContent();
-          const lines = content.items.map(entry => "str" in entry ? entry.str : "").filter(Boolean);
-          pages.push("--- Page " + pageNumber + " ---\n" + lines.join(" "));
+    let worker: Awaited<ReturnType<typeof createWorker>> | undefined;
+    try {
+      if (ocrMode) worker = await createWorker(ocrLanguage);
+      for (let index = 0; index < snapshot.length; index += 1) {
+        const item = snapshot[index];
+        setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry));
+        setProgress((ocrMode ? "OCR " : "Extracting ") + (index + 1) + " of " + snapshot.length + ": " + item.file.name);
+        try {
+          const bytes = await item.file.arrayBuffer();
+          const task = pdfjsLib.getDocument({ data: new Uint8Array(bytes) });
+          const doc = await task.promise;
+          const pageCount = doc.numPages;
+          const pages: string[] = [];
+          for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
+            const page = await doc.getPage(pageNumber);
+            let pageText = "";
+            if (ocrMode && worker) {
+              const viewport = page.getViewport({ scale: 2 });
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.ceil(viewport.width);
+              canvas.height = Math.ceil(viewport.height);
+              const context = canvas.getContext("2d");
+              if (!context) throw new Error("Could not create a canvas for OCR.");
+              await page.render({ canvasContext: context, viewport, canvas }).promise;
+              const recognized = await worker.recognize(canvas);
+              pageText = recognized.data.text.trim();
+              canvas.width = 0; canvas.height = 0;
+            } else {
+              const content = await page.getTextContent();
+              pageText = content.items.map(entry => "str" in entry ? entry.str : "").filter(Boolean).join(" ");
+            }
+            pages.push("--- Page " + pageNumber + " ---\n" + pageText);
+            page.cleanup();
+          }
+          const text = pages.join("\n\n");
+          setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text } : entry));
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Could not process this PDF.";
+          setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
         }
-        const text = pages.join("\n\n");
-        setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text } : entry));
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Could not read this PDF.";
-        setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
       }
+      setProgress(ocrMode ? "Batch OCR finished. Verify extracted content against every source PDF." : "Batch finished. Review failed files and verify extracted reading order against each PDF.");
+    } catch (error) {
+      setProgress(error instanceof Error ? error.message : "Could not start batch processing.");
+    } finally {
+      if (worker) await worker.terminate();
+      setRunning(false);
     }
-    setRunning(false); setProgress("Batch finished. Review failed files and verify extracted reading order against each PDF.");
   }
-
   async function downloadZip() {
     if (!done.length || exporting) return;
     setExporting(true);
@@ -89,6 +115,16 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
       <span className="bulk-pro-pill">PRO</span>
     </header>
     <section className="bulk-plan-note"><LockKeyhole size={17} /><div><strong>Pro feature preview</strong><p>Bulk tools are available in this build without a payment gate. Billing and subscription enforcement are not connected yet.</p></div></section>
+    <section className="bulk-plan-note">
+      <label style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <input type="checkbox" checked={ocrMode} onChange={event => setOcrMode(event.target.checked)} disabled={running} />
+        <strong>Use OCR for scanned PDFs</strong>
+        <select value={ocrLanguage} onChange={event => setOcrLanguage(event.target.value)} disabled={running || !ocrMode} aria-label="OCR language">
+          <option value="eng">English</option><option value="hin">Hindi</option><option value="tel">Telugu</option><option value="eng+hin">English + Hindi</option><option value="eng+tel">English + Telugu</option>
+        </select>
+      </label>
+      <p>{ocrMode ? "OCR renders each page at 2× resolution and recognizes text in the browser. Processing may take longer." : "Standard mode extracts selectable text. Enable OCR when the PDFs contain scanned pages or image-only content."}</p>
+    </section>
     <section className="bulk-upload-panel">
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" multiple hidden onChange={event => { if (event.target.files) addFiles(event.target.files); event.target.value = ""; }} />
       <div className="bulk-dropzone" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); addFiles(event.dataTransfer.files); }}>
@@ -105,7 +141,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         <span className={"bulk-status " + item.status}>{item.status}</span>
         <button type="button" className="bulk-remove" aria-label={"Remove " + item.file.name} disabled={running} onClick={() => { setItems(current => current.filter(entry => entry.id !== item.id)); setSelected(current => current.filter(id => id !== item.id)); }}><X size={16} /></button>
       </div>)}
-      <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.length}>{running ? "Processing batch…" : "Extract text from all PDFs"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
+      <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.length}>{running ? "Processing batch…" : "{ocrMode ? "Run OCR on all PDFs" : "Extract text from all PDFs"}"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
       {progress && <p className="bulk-progress" role="status">{progress}</p>}
       <p className="bulk-disclaimer">Extraction uses selectable PDF text. Scanned pages need OCR. CSV and TXT exports are text-extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
     </section>
