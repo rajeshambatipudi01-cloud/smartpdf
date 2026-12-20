@@ -16,7 +16,8 @@ export type ConversionId =
   | "images-to-pdf"
   | "merge-pdf"
   | "split-pdf"
-  | "rotate-pdf";
+  | "rotate-pdf"
+  | "watermark-pdf";
 
 export interface ConversionOption {
   id: ConversionId;
@@ -36,6 +37,12 @@ export interface ConversionRequest {
     pageNumbers?: number[];
     rotation?: number;
     imageFormat?: "png" | "jpeg";
+    watermarkText?: string;
+    watermarkFontSize?: number;
+    watermarkOpacity?: number;
+    watermarkRotation?: number;
+    watermarkColor?: string;
+    watermarkPosition?: "center" | "top" | "bottom";
   };
 }
 
