@@ -42,6 +42,7 @@ import {
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument, degrees } from "pdf-lib";
+import { recognizePdfTextBlocks, type RecognizedPdfTextBlock } from "./pdfTextRecognition";
 import {
   clearSavedSession,
   loadSavedSession,
@@ -834,6 +835,9 @@ const [zoom, setZoom] = useState(1);
 const [tool, setTool] = useState<Tool>("select");
 const [pdfSearchTerm, setPdfSearchTerm] = useState("");
 const [pdfSearchResults, setPdfSearchResults] = useState<{ page: number; snippet: string }[]>([]);
+const [recognizedTextBlocks, setRecognizedTextBlocks] = useState<RecognizedPdfTextBlock[]>([]);
+const [recognitionLoading, setRecognitionLoading] = useState(false);
+const [recognitionError, setRecognitionError] = useState("");
 const [searchingPdf, setSearchingPdf] = useState(false);
 
 const [annotations, setAnnotations] = useState<Annotation[]>(initialAnnotations);
@@ -957,6 +961,36 @@ useEffect(() => {
   void renderThumbnails();
   return () => { cancelled = true; };
 }, [pdf, pageCount]);
+
+// Inspect selectable text geometry on the active page for layout-aware editing.
+useEffect(() => {
+  if (!pdf || page < 1 || page > pdf.numPages) {
+    setRecognizedTextBlocks([]);
+    return;
+  }
+
+  let cancelled = false;
+  setRecognitionLoading(true);
+  setRecognitionError("");
+
+  async function inspectPage() {
+    try {
+      const pdfPage = await pdf!.getPage(page);
+      const blocks = await recognizePdfTextBlocks(pdfPage);
+      if (!cancelled) setRecognizedTextBlocks(blocks);
+    } catch (error) {
+      if (!cancelled) {
+        setRecognizedTextBlocks([]);
+        setRecognitionError(error instanceof Error ? error.message : "Could not inspect page text.");
+      }
+    } finally {
+      if (!cancelled) setRecognitionLoading(false);
+    }
+  }
+
+  void inspectPage();
+  return () => { cancelled = true; };
+}, [pdf, page]);
 
 // Search selectable text across every page in the loaded PDF.
 async function searchPdf() {
@@ -1888,11 +1922,29 @@ async function rotateCurrentPage() {
 
     {activeSidebarTab === "text" && (
       <div className="canva-panel-section">
-        <h3>Text</h3>
-        <p>Select the text tool to add a text annotation.</p>
-        <button className="primary-button" onClick={() => setTool("text")}>
-          Add text
-        </button>
+        <h3>Detected text · Page {page}</h3>
+        <p>Selectable PDF text and approximate geometry. Select a block to inspect its text and dimensions.</p>
+        {recognitionLoading && <p>Inspecting page text…</p>}
+        {recognitionError && <p role="alert">{recognitionError}</p>}
+        {!recognitionLoading && !recognitionError && recognizedTextBlocks.length === 0 && (
+          <p>No selectable text found. This may be a scanned page; run OCR to recognize its text.</p>
+        )}
+        <div className="recognized-text-list">
+          {recognizedTextBlocks.map(block => (
+            <button
+              type="button"
+              key={block.id}
+              className="recognized-text-item"
+              onClick={() => setExportMessage(`Text block: ${block.text} · ${block.fontFamily} · approx. ${block.fontSize.toFixed(1)} pt · ${block.width.toFixed(1)} × ${block.height.toFixed(1)} pt. Original text editing is not enabled for this block yet.`)}
+              title={block.text}
+            >
+              <strong>{block.text}</strong>
+              <span>{block.fontFamily} · {block.fontSize.toFixed(1)} pt</span>
+              <span>{block.width.toFixed(1)} × {block.height.toFixed(1)} pt</span>
+            </button>
+          ))}
+        </div>
+        <button className="primary-button" onClick={() => setTool("text")}>Add text annotation</button>
       </div>
     )}
 
