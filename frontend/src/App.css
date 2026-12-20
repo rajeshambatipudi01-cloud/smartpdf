@@ -3387,3 +3387,106 @@ html[data-statement-theme] .dashboard-main .empty-state strong {
   .top-actions .secondary-button { padding: 9px; font-size: 0; }
   .top-actions .secondary-button svg { margin: 0; }
 }
+
+
+/* Recent documents: compact, scannable file rows */
+.recent-document-list {
+  display: grid;
+  gap: 9px;
+}
+.recent-document-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #293851;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #131e31, #111b2d);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.recent-document-row:hover {
+  border-color: #4b6791;
+  background: #17263c;
+  transform: translateY(-1px);
+}
+.recent-document-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.recent-document-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #344d70;
+  border-radius: 12px;
+  background: #203858;
+  color: #9fc4ff;
+}
+.recent-document-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.recent-document-details strong {
+  overflow: hidden;
+  color: #edf3fc;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-document-details span {
+  overflow: hidden;
+  color: #91a2bb;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-document-details i {
+  padding: 0 3px;
+  color: #526783;
+  font-style: normal;
+}
+.recent-document-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.recent-document-actions .primary-button,
+.recent-document-actions .secondary-button {
+  min-height: 34px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+.recent-document-actions .secondary-button {
+  background: #1b2a40 !important;
+  border-color: #344761 !important;
+  color: #b8c8df !important;
+}
+.recent-document-actions .secondary-button:hover {
+  border-color: #6385b5 !important;
+  color: #fff !important;
+}
+@media (max-width: 700px) {
+  .recent-document-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .recent-document-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 54px;
+  }
+}
