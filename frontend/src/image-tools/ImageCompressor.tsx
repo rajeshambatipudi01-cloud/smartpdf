@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, ImagePlus, RefreshCw, X } from "lucide-react";
+import { Download, ImagePlus, RefreshCw } from "lucide-react";
 
 type Unit = "KB" | "MB";
 type Result = { id: string; name: string; url: string; originalSize: number; outputSize: number; width: number; height: number; metTarget: boolean };
