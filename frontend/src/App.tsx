@@ -220,6 +220,47 @@ useEffect(() => {
     doc.fileName.toLowerCase().includes(searchTerm.trim().toLowerCase())
   );
 
+  const toolLibraryItems = activeView === "image-library" ? [
+    ["Image Converter", "Convert images between supported formats.", "privacy", "🖼️", "blue"],
+    ["Image Compressor", "Reduce image file size.", "compressor", "📦", "green"],
+  ] : activeView === "pdf-library" ? [
+    ["PDF to Text", "Extract selectable text from PDF files.", "pdf-to-text", "📄", "purple"],
+    ["PDF to Word", "Extract PDF text into an editable Word document.", "pdf-to-word", "📝", "blue"],
+    ["PDF to Excel", "Extract PDF data into an Excel worksheet.", "pdf-to-excel", "📊", "green"],
+    ["Word to PDF", "Convert Word documents into PDF files.", "word-to-pdf", "📘", "cyan"],
+    ["Excel to PDF", "Convert Excel worksheets into PDF files.", "excel-to-pdf", "📗", "lime"],
+    ["PDF to Images", "Convert each PDF page into PNG or JPG.", "pdf-images", "🖼️", "pink"],
+    ["Images to PDF", "Combine image files into one PDF.", "images-to-pdf", "🌄", "orange"],
+    ["Merge PDF", "Combine multiple PDF documents.", "pdf-merge", "📚", "cyan"],
+    ["Split PDF", "Extract selected pages into separate PDFs.", "pdf-split", "✂️", "yellow"],
+    ["Rotate PDF", "Rotate all pages by 90, 180 or 270 degrees.", "pdf-rotate", "🔄", "blue"],
+    ["PDF Watermark", "Add a watermark to PDF pages.", "pdf-watermark", "🏷️", "purple"],
+    ["Page Organizer", "Reorder and manage PDF pages.", "pdf-organizer", "📑", "green"],
+    ["Page Numbers", "Add page numbers to a PDF.", "pdf-page-numbers", "🔢", "orange"],
+    ["Metadata Editor", "View and edit PDF metadata.", "pdf-metadata", "🧾", "cyan"],
+    ["Protect PDF", "Protect a PDF with a password.", "pdf-protect", "🔒", "pink"],
+    ["Unlock PDF", "Unlock a PDF you are authorized to access.", "pdf-unlock", "🔓", "lime"],
+    ["PDF OCR", "Recognize text in scanned PDF pages.", "pdf-ocr", "🔎", "yellow"],
+  ] : activeView === "audio-library" ? [
+    ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
+  ] : [
+    ["Document Analysis", "Inspect PDF metadata, text and page statistics.", "document-analysis", "🔍", "blue"],
+  ];
+
+  const toolCategory = (target: string) => {
+    if (["pdf-protect", "pdf-unlock"].includes(target)) return "Secure";
+    if (["pdf-merge", "pdf-split", "pdf-rotate", "pdf-watermark", "pdf-organizer", "pdf-page-numbers"].includes(target)) return "Organize";
+    if (["pdf-ocr", "pdf-to-text", "document-analysis"].includes(target)) return "Analyze";
+    if (target.includes("compress")) return "Optimize";
+    return "Convert";
+  };
+  const [toolCategoryFilter, setToolCategoryFilter] = useState("All");
+  const availableToolCategories = ["All", ...Array.from(new Set(toolLibraryItems.map((item) => toolCategory(item[2]))))];
+  const visibleToolItems = toolLibraryItems.filter(([name, description, target]) =>
+    (toolCategoryFilter === "All" || toolCategory(target) === toolCategoryFilter) &&
+    `${name} ${description}`.toLowerCase().includes(toolSearchTerm.trim().toLowerCase())
+  );
+
   function handleFile(file?: File) {
     if (!file) return;
 
@@ -344,33 +385,21 @@ useEffect(() => {
                 <span className="tool-library-count">Browse tools in this category</span>
               </div>
             </div>
+            <div className="tool-library-filter-row" aria-label="Filter tools by category">
+              {availableToolCategories.map((category) => (
+                <button
+                  type="button"
+                  key={category}
+                  className={`tool-library-filter ${toolCategoryFilter === category ? "active" : ""}`}
+                  onClick={() => setToolCategoryFilter(category)}
+                >
+                  {category}
+                  <span>{category === "All" ? toolLibraryItems.length : toolLibraryItems.filter((item) => toolCategory(item[2]) === category).length}</span>
+                </button>
+              ))}
+            </div>
             <div className="tool-library-grid">
-              {(activeView === "image-library" ? [
-                ["Image Converter", "Convert images between supported formats.", "privacy", "🖼️", "blue"],
-                ["Image Compressor", "Reduce image file size.", "compressor", "📦", "green"],
-              ] : activeView === "pdf-library" ? [
-                ["PDF to Text", "Extract selectable text from PDF files.", "pdf-to-text", "📄", "purple"],
-                ["PDF to Word", "Extract PDF text into an editable Word document.", "pdf-to-word", "📝", "blue"],
-                ["PDF to Excel", "Extract PDF data into an Excel worksheet.", "pdf-to-excel", "📊", "green"],
-                ["Word to PDF", "Convert Word documents into PDF files.", "word-to-pdf", "📘", "cyan"],
-                ["Excel to PDF", "Convert Excel worksheets into PDF files.", "excel-to-pdf", "📗", "lime"],
-                ["PDF to Images", "Convert each PDF page into PNG or JPG.", "pdf-images", "🖼️", "pink"],
-                ["Images to PDF", "Combine image files into one PDF.", "images-to-pdf", "🌄", "orange"],
-                ["Merge PDF", "Combine multiple PDF documents.", "pdf-merge", "📚", "cyan"],
-                ["Split PDF", "Extract selected pages into separate PDFs.", "pdf-split", "✂️", "yellow"],
-                ["Rotate PDF", "Rotate all pages by 90, 180 or 270 degrees.", "pdf-rotate", "🔄", "blue"],
-                ["PDF Watermark", "Add a watermark to PDF pages.", "pdf-watermark", "🏷️", "purple"],
-                ["Page Organizer", "Reorder and manage PDF pages.", "pdf-organizer", "📑", "green"],
-                ["Page Numbers", "Add page numbers to a PDF.", "pdf-page-numbers", "🔢", "orange"],
-                ["Metadata Editor", "View and edit PDF metadata.", "pdf-metadata", "🧾", "cyan"],
-                ["Protect PDF", "Protect a PDF with a password.", "pdf-protect", "🔒", "pink"],
-                ["Unlock PDF", "Unlock a PDF you are authorized to access.", "pdf-unlock", "🔓", "lime"],
-                ["PDF OCR", "Recognize text in scanned PDF pages.", "pdf-ocr", "🔎", "yellow"],
-              ] : activeView === "audio-library" ? [
-                ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
-              ] : [
-                ["Document Analysis", "Inspect PDF metadata, text and page statistics.", "document-analysis", "🔍", "blue"],
-              ]).filter(([name, description]) => `${name} ${description}`.toLowerCase().includes(toolSearchTerm.trim().toLowerCase())).map(([name, description, target, icon, color]) => (
+              {visibleToolItems.map(([name, description, target, icon, color]) => (
                 <button type="button" className="tool-library-card" key={target} onClick={() => setActiveView(target as typeof activeView)}>
                   <span className={`tool-library-card-icon ${color}`}>{icon}</span>
                   <span className="tool-library-card-arrow">→</span>
@@ -378,13 +407,7 @@ useEffect(() => {
                   <small>{description}</small>
                 </button>
               ))}
-              {toolSearchTerm && !(["image-library", "pdf-library", "audio-library", "document-library"].includes(activeView)) ? null : null}
-              {toolSearchTerm && !(
-                (activeView === "image-library" && ["Image Converter", "Image Compressor"].some((name) => name.toLowerCase().includes(toolSearchTerm.toLowerCase()))) ||
-                (activeView === "pdf-library" && ["PDF to Text", "PDF to Word", "PDF to Excel", "Word to PDF", "Excel to PDF", "PDF to Images", "Images to PDF", "Merge PDF", "Split PDF", "Rotate PDF", "PDF Watermark", "Page Organizer", "Page Numbers", "Metadata Editor", "Protect PDF", "Unlock PDF", "PDF OCR"].some((name) => name.toLowerCase().includes(toolSearchTerm.toLowerCase()))) ||
-                (activeView === "audio-library" && "MP3 Cutter".toLowerCase().includes(toolSearchTerm.toLowerCase())) ||
-                (activeView === "document-library" && "Document Analysis".toLowerCase().includes(toolSearchTerm.toLowerCase()))
-              ) && <div className="tool-library-empty">No tools match “{toolSearchTerm}”. Try another search.</div>}
+              {visibleToolItems.length === 0 && <div className="tool-library-empty">No tools match your filters. Try another category or search term.</div>}
             </div>
           </section>
         ) : activeView === "pdf-to-word" ? (
