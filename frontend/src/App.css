@@ -3547,3 +3547,68 @@ html[data-statement-theme] .dashboard-main .empty-state strong {
   .tool-library-controls { align-items: stretch; flex-direction: column; }
   .tool-library-search { width: 100%; }
 }
+
+
+/* DARK PREMIUM TOOL LIBRARY — align category pages with the dashboard shell. */
+html[data-statement-theme] .dashboard-main .tool-library-page {
+  color: #e8eef9;
+}
+html[data-statement-theme] .dashboard-main .tool-library-heading h1 {
+  color: #f0f5fc !important;
+  letter-spacing: -.7px;
+}
+html[data-statement-theme] .dashboard-main .tool-library-heading p {
+  color: #9aaac2 !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-eyebrow {
+  color: #8db5ff !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-card {
+  background: linear-gradient(145deg, #152238, #111b2d) !important;
+  border: 1px solid #293851 !important;
+  color: #edf3fc !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .14);
+}
+html[data-statement-theme] .dashboard-main .tool-library-card:hover {
+  background: linear-gradient(145deg, #1b2b45, #16243a) !important;
+  border-color: #628cf0 !important;
+  box-shadow: 0 13px 28px rgba(0, 0, 0, .2);
+  transform: translateY(-2px);
+}
+html[data-statement-theme] .dashboard-main .tool-library-card strong {
+  color: #f0f5fc !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-card small {
+  color: #9aabc3 !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-card-arrow {
+  color: #8db5ff !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.blue { color:#9fc4ff !important; background:#203858 !important; }
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.purple { color:#c0a6ff !important; background:#332a50 !important; }
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.green { color:#8ce8c7 !important; background:#1d403c !important; }
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.cyan { color:#8ce6f5 !important; background:#1c3d4b !important; }
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.lime { color:#c3ed83 !important; background:#344326 !important; }
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.pink { color:#ffacd0 !important; background:#49283e !important; }
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.orange { color:#ffc18b !important; background:#493322 !important; }
+html[data-statement-theme] .dashboard-main .tool-library-card-icon.yellow { color:#ffe08a !important; background:#493f22 !important; }
+html[data-statement-theme] .dashboard-main .tool-library-search {
+  background: #121d30 !important;
+  border-color: #344761 !important;
+  color: #91a9c8 !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-search input {
+  background: transparent !important;
+  color: #edf3fc !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-search input::placeholder {
+  color: #8293ad !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-count {
+  color: #8293ad !important;
+}
+html[data-statement-theme] .dashboard-main .tool-library-empty {
+  background: #121d30;
+  border-color: #3b506e;
+  color: #a8b8ce;
+}
