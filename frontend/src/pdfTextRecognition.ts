@@ -74,3 +74,71 @@ export async function recognizePdfTextBlocks(
 
   return blocks;
 }
+
+
+export type RecognizedPdfTextRow = {
+  id: string;
+  y: number;
+  blocks: RecognizedPdfTextBlock[];
+};
+
+export type RecognizedPdfTable = {
+  rows: RecognizedPdfTextRow[];
+  columnAnchors: number[];
+};
+
+/**
+ * Heuristically groups text items into aligned rows and table-like regions.
+ * This is a layout hint only; PDFs without clear alignment may be missed.
+ */
+export function detectPdfTextTables(
+  blocks: RecognizedPdfTextBlock[]
+): RecognizedPdfTable[] {
+  if (blocks.length < 6) return [];
+
+  const sorted = [...blocks].sort((a, b) => b.y - a.y || a.x - b.x);
+  const rows: RecognizedPdfTextRow[] = [];
+
+  for (const block of sorted) {
+    const tolerance = Math.max(2, Math.min(8, block.height * 0.55));
+    let row = rows.find(candidate =>
+      Math.abs(candidate.y - block.y) <= tolerance
+    );
+    if (!row) {
+      row = { id: `row-${rows.length + 1}`, y: block.y, blocks: [] };
+      rows.push(row);
+    }
+    row.blocks.push(block);
+    row.y = row.blocks.reduce((sum, item) => sum + item.y, 0) / row.blocks.length;
+  }
+
+  const candidates: RecognizedPdfTable[] = [];
+  for (let start = 0; start < rows.length; start++) {
+    const region: RecognizedPdfTextRow[] = [];
+    for (let index = start; index < rows.length; index++) {
+      const row = rows[index];
+      if (row.blocks.length < 2) {
+        if (region.length >= 3) break;
+        continue;
+      }
+      region.push({ ...row, blocks: [...row.blocks].sort((a, b) => a.x - b.x) });
+    }
+    if (region.length < 3) continue;
+
+    const anchors: number[] = [];
+    for (const row of region) {
+      for (const block of row.blocks) {
+        if (!anchors.some(x => Math.abs(x - block.x) <= 14)) anchors.push(block.x);
+      }
+    }
+    if (anchors.length < 2) continue;
+
+    anchors.sort((a, b) => a - b);
+    const multiColumnRows = region.filter(row => row.blocks.length >= 2).length;
+    if (multiColumnRows < 3) continue;
+
+    candidates.push({ rows: region, columnAnchors: anchors });
+    start += region.length - 1;
+  }
+  return candidates;
+}
