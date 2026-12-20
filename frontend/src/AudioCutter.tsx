@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Download, Music2, Scissors, UploadCloud } from "lucide-react";
+import * as lamejs from "lamejs";
 
 type Props = { onBack: () => void };
 const formatTime = (value: number) => {
@@ -35,6 +36,40 @@ function encodeWav(buffer: AudioBuffer, start: number, end: number) {
     }
   }
   return new Blob([bytes], { type: "audio/wav" });
+}
+
+function encodeMp3(buffer: AudioBuffer, start: number, end: number) {
+  const sampleRate = buffer.sampleRate;
+  const first = Math.floor(start * sampleRate);
+  const last = Math.min(buffer.length, Math.floor(end * sampleRate));
+  const channels = Math.min(2, buffer.numberOfChannels);
+  const encoder = new lamejs.Mp3Encoder(channels, sampleRate, 128);
+  const left = buffer.getChannelData(0);
+  const right = channels === 2 ? buffer.getChannelData(1) : undefined;
+  const chunks: Uint8Array[] = [];
+  const frameSize = 1152;
+
+  for (let offset = first; offset < last; offset += frameSize) {
+    const count = Math.min(frameSize, last - offset);
+    const leftPcm = new Int16Array(count);
+    const rightPcm = channels === 2 ? new Int16Array(count) : undefined;
+    for (let i = 0; i < count; i++) {
+      const l = Math.max(-1, Math.min(1, left[offset + i]));
+      leftPcm[i] = l < 0 ? l * 32768 : l * 32767;
+      if (rightPcm && right) {
+        const r = Math.max(-1, Math.min(1, right[offset + i]));
+        rightPcm[i] = r < 0 ? r * 32768 : r * 32767;
+      }
+    }
+    const encoded = channels === 2 && rightPcm
+      ? encoder.encodeBuffer(leftPcm, rightPcm)
+      : encoder.encodeBuffer(leftPcm);
+    if (encoded.length) chunks.push(new Uint8Array(encoded));
+  }
+
+  const finalChunk = encoder.flush();
+  if (finalChunk.length) chunks.push(new Uint8Array(finalChunk));
+  return new Blob(chunks, { type: "audio/mpeg" });
 }
 
 export default function AudioCutter({ onBack }: Props) {
@@ -76,14 +111,14 @@ export default function AudioCutter({ onBack }: Props) {
     try {
       context = new AudioContext();
       const decoded = await context.decodeAudioData(await file.arrayBuffer());
-      const blob = encodeWav(decoded, start, end);
+      const blob = encodeMp3(decoded, start, end);
       const downloadUrl = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = downloadUrl;
       anchor.download = `${file.name.replace(/\.[^.]+$/, "")}-trimmed.wav`;
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
-      setMessage("Trimmed audio downloaded as WAV. The source file was not changed.");
+      setMessage("Trimmed MP3 downloaded. The source file was not changed.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not trim this audio file.");
     } finally {
@@ -112,13 +147,13 @@ export default function AudioCutter({ onBack }: Props) {
           <label style={{ display: "grid", gap: 8 }}>End: {formatTime(end)}<input type="range" min="0" max={duration} step="0.01" value={end} onChange={event => setEnd(Math.max(Number(event.target.value), start + 0.01))} /></label>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button className="secondary-button" onClick={() => { setStart(0); setEnd(duration); }}>Reset selection</button>
-            <button className="converter-run" onClick={exportClip} disabled={busy || end <= start}><Download size={18} /> {busy ? "Processing..." : "Export trimmed audio (WAV)"}</button>
+            <button className="converter-run" onClick={exportClip} disabled={busy || end <= start}><Download size={18} /> {busy ? "Processing..." : "Export trimmed audio (MP3)"}</button>
           </div>
         </div>}
       </>}
       {error && <p role="alert" style={{ color: "#dc2626" }}>{error}</p>}
       {message && <p role="status" style={{ color: "#15803d" }}>{message}</p>}
-      <p style={{ marginTop: 20, color: "#778198", fontSize: 13 }}>Processing happens locally in your browser. This first version exports WAV audio; MP3 re-encoding is not yet included.</p>
+      <p style={{ marginTop: 20, color: "#778198", fontSize: 13 }}>Processing and MP3 encoding happen locally in your browser. The original audio file is not changed.</p>
     </section>
   </main>;
 }
