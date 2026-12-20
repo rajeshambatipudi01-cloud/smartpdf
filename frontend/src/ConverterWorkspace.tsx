@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, CheckCircle2, Download, FileText,
   Files, LoaderCircle, RotateCw,
-  Scissors, Stamp, UploadCloud, X, Search, Grid3X3, List,
+  Scissors, Stamp, ListOrdered, UploadCloud, X, Search, Grid3X3, List,
   Trash2, CheckSquare, Square, RefreshCw
 } from "lucide-react";
 import JSZip from "jszip";
@@ -41,7 +41,8 @@ const icons = {
   "merge-pdf": Files,
   "split-pdf": Scissors,
   "rotate-pdf": RotateCw,
-  "watermark-pdf": Stamp
+  "watermark-pdf": Stamp,
+  "page-numbers": ListOrdered
 };
 
 const acceptedTypes: Record<ConversionId, string[]> = {
@@ -54,7 +55,8 @@ const acceptedTypes: Record<ConversionId, string[]> = {
   "merge-pdf": ["pdf"],
   "split-pdf": ["pdf"],
   "rotate-pdf": ["pdf"],
-  "watermark-pdf": ["pdf"]
+  "watermark-pdf": ["pdf"],
+  "page-numbers": ["pdf"]
 };
 
 const makeId = () =>
@@ -72,6 +74,13 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
   const [watermarkColor, setWatermarkColor] = useState("#777777");
   const [watermarkPosition, setWatermarkPosition] = useState<"center" | "top" | "bottom">("center");
   const [pageNumbers, setPageNumbers] = useState("");
+  const [pageNumberStart, setPageNumberStart] = useState(1);
+  const [pageNumberPrefix, setPageNumberPrefix] = useState("");
+  const [pageNumberSuffix, setPageNumberSuffix] = useState("");
+  const [pageNumberFontSize, setPageNumberFontSize] = useState(12);
+  const [pageNumberColor, setPageNumberColor] = useState("#333333");
+  const [pageNumberVertical, setPageNumberVertical] = useState<"top" | "bottom">("bottom");
+  const [pageNumberAlign, setPageNumberAlign] = useState<"left" | "center" | "right">("center");
   const [progress, setProgress] = useState<ConversionProgress | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -289,7 +298,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
       {
         operation,
         files: [item.file],
-        options: { rotation, pageNumbers: selectedPages, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition }
+        options: { rotation, pageNumbers: selectedPages, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition, pageNumberStart, pageNumberPrefix, pageNumberSuffix, pageNumberFontSize, pageNumberColor, pageNumberVertical, pageNumberAlign }
       },
       update => {
         setProgress(update);
@@ -658,6 +667,25 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
             </div>
           )}
 
+          {operation === "page-numbers" && (
+            <div className="converter-option">
+              <label htmlFor="number-start">Starting number</label>
+              <input id="number-start" type="number" min={1} max={999999} value={pageNumberStart} onChange={event => setPageNumberStart(Math.max(1, Number(event.target.value) || 1))} />
+              <label htmlFor="number-prefix">Prefix (optional)</label>
+              <input id="number-prefix" value={pageNumberPrefix} maxLength={20} onChange={event => setPageNumberPrefix(event.target.value)} placeholder="Example: Page " />
+              <label htmlFor="number-suffix">Suffix (optional)</label>
+              <input id="number-suffix" value={pageNumberSuffix} maxLength={20} onChange={event => setPageNumberSuffix(event.target.value)} placeholder="Example:  / 20" />
+              <label htmlFor="number-size">Font size</label>
+              <input id="number-size" type="number" min={8} max={48} value={pageNumberFontSize} onChange={event => setPageNumberFontSize(Math.min(48, Math.max(8, Number(event.target.value) || 12)))} />
+              <label htmlFor="number-color">Text color</label>
+              <input id="number-color" type="color" value={pageNumberColor} onChange={event => setPageNumberColor(event.target.value)} />
+              <label htmlFor="number-vertical">Vertical position</label>
+              <select id="number-vertical" value={pageNumberVertical} onChange={event => setPageNumberVertical(event.target.value as "top" | "bottom")}><option value="bottom">Bottom</option><option value="top">Top</option></select>
+              <label htmlFor="number-align">Alignment</label>
+              <select id="number-align" value={pageNumberAlign} onChange={event => setPageNumberAlign(event.target.value as "left" | "center" | "right")}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
+            </div>
+          )}
+
           {operation === "split-pdf" && (
             <div className="converter-option">
               <label htmlFor="pages">Page numbers (optional)</label>
@@ -679,7 +707,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
 
           <button className="converter-run" onClick={() => handleConvert()} disabled={busy || items.length === 0}>
             {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
-            {busy ? "Processing..." : operation === "merge-pdf" ? "Merge PDFs" : operation === "watermark-pdf" ? "Add watermark" : "Convert now"}
+            {busy ? "Processing..." : operation === "merge-pdf" ? "Merge PDFs" : operation === "watermark-pdf" ? "Add watermark" : operation === "page-numbers" ? "Add page numbers" : "Convert now"}
           </button>
 
           {failedItems.length > 0 && !isMultiple && (
