@@ -71,7 +71,7 @@ export default function PDFOCR({ onBack }: Props) {
         };
         const detectedWords = pageResult.words ?? pageResult.lines?.flatMap(line => line.words ?? []) ?? [];
         const words = detectedWords
-          .filter(word => word.text.trim() && word.confidence >= 20)
+          .filter(word => word.text.trim())
           .map(word => ({
             text: word.text.trim(),
             confidence: word.confidence,
@@ -162,8 +162,15 @@ export default function PDFOCR({ onBack }: Props) {
 
       const worksheet = XLSX.utils.aoa_to_sheet(rows);
       worksheet["!cols"] = [{ wch: 10 }, { wch: 10 }, { wch: 100 }];
+      const confidenceRows: (string | number)[][] = [["Page", "Word", "Confidence (%)", "Review flag"]];
+      ocrPages.forEach((page, index) => page.words.forEach(word => {
+        confidenceRows.push([index + 1, word.text, Number(word.confidence.toFixed(1)), word.confidence < 70 ? "Review" : "OK"]);
+      }));
+      const confidenceSheet = XLSX.utils.aoa_to_sheet(confidenceRows);
+      confidenceSheet["!cols"] = [{ wch: 10 }, { wch: 35 }, { wch: 18 }, { wch: 15 }];
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "OCR Text");
+      XLSX.utils.book_append_sheet(workbook, confidenceSheet, "OCR Confidence");
       XLSX.writeFile(workbook, `${file.name.replace(/\\.pdf$/i, "")}-ocr.xlsx`);
       setStatus("Excel workbook exported.");
     } catch (err) {
@@ -269,6 +276,28 @@ export default function PDFOCR({ onBack }: Props) {
         {status && !busy && <p style={{ margin: 0, color: "#64748b", fontSize: 13 }}>{status}</p>}
         {error && <p role="alert" style={{ color: "#dc2626", margin: 0 }}>{error}</p>}
         {result && <>
+          {(() => {
+            const allWords = ocrPages.flatMap(page => page.words);
+            const overall = allWords.length ? allWords.reduce((sum, word) => sum + word.confidence, 0) / allWords.length : 0;
+            return <section aria-label="OCR confidence report" style={{ display: "grid", gap: 12, padding: 16, border: "1px solid var(--border, #dce2ec)", borderRadius: 12, background: "var(--card, #fff)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
+                <strong>OCR confidence report</strong>
+                <strong style={{ color: overall < 70 ? "#b45309" : "#15803d" }}>Overall average: {overall.toFixed(1)}%</strong>
+              </div>
+              <p style={{ margin: 0, color: "#9a6700", fontSize: 13 }}>Confidence is Tesseract's recognition score, not a guarantee of correctness. Verify all financial figures against the original PDF, especially words below 70%.</p>
+              <div style={{ display: "grid", gap: 7 }}>
+                {ocrPages.map((page, index) => {
+                  const average = page.words.length ? page.words.reduce((sum, word) => sum + word.confidence, 0) / page.words.length : 0;
+                  const low = page.words.filter(word => word.confidence < 70).length;
+                  return <div key={index} style={{ display: "grid", gridTemplateColumns: "minmax(90px, 1fr) 2fr auto", alignItems: "center", gap: 10, fontSize: 13 }}>
+                    <span>Page {index + 1}</span>
+                    <div style={{ height: 8, borderRadius: 8, background: "#e2e8f0", overflow: "hidden" }}><div style={{ width: `${average}%`, height: "100%", background: average < 70 ? "#d97706" : "#16a34a" }} /></div>
+                    <span>{average.toFixed(1)}% · {low} low</span>
+                  </div>;
+                })}
+              </div>
+            </section>;
+          })()}
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
             <strong>Extracted text</strong>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
