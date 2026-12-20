@@ -89,16 +89,26 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState("");
   const [progress, setProgress] = useState({ done: 0, total: 0, current: "" });
   const cancelRequested = useRef(false);
+  const resultUrlsRef = useRef<string[]>([]);
 
-  useEffect(() => () => results.forEach(item => URL.revokeObjectURL(item.url)), [results]);
+  useEffect(() => () => {
+    resultUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+    resultUrlsRef.current = [];
+  }, []);
   useEffect(() => {
     const urls = files.map(file => URL.createObjectURL(file));
     setPreviewUrls(urls);
     return () => urls.forEach(url => URL.revokeObjectURL(url));
   }, [files]);
 
+  const clearResults = () => {
+    resultUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
+    resultUrlsRef.current = [];
+    setResults([]);
+  };
+
   const chooseFiles = (selected: File[]) => {
-    setResults(previous => { previous.forEach(item => URL.revokeObjectURL(item.url)); return []; });
+    clearResults();
     setFiles(selected.filter(file => file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name)));
     setFailures([]);
     setError("");
@@ -137,6 +147,8 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
         setProgress({ done: index + 1, total: files.length, current: file.name });
         if (cancelRequested.current) break;
       }
+      clearResults();
+      resultUrlsRef.current = next.map(item => item.url);
       setResults(next);
       setFailures(failed);
     } catch (cause) {
@@ -152,16 +164,30 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
 
   const downloadZip = async () => {
     if (!results.length) return;
-    const zip = new JSZip();
-    for (const item of results) {
-      const response = await fetch(item.url);
-      zip.file(item.name, await response.blob());
+    try {
+      const zip = new JSZip();
+      for (const item of results) {
+        const response = await fetch(item.url);
+        if (!response.ok) throw new Error(`Unable to package ${item.name}.`);
+        zip.file(item.name, await response.blob());
+      }
+      const blob = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url; anchor.download = "compressed-images.zip"; anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "ZIP download failed.");
     }
-    const blob = await zip.generateAsync({ type: "blob" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = "compressed-images.zip"; anchor.click();
-    URL.revokeObjectURL(url);
+  };
+
+  const removeResult = (id: string) => {
+    const item = results.find(result => result.id === id);
+    if (item) {
+      URL.revokeObjectURL(item.url);
+      resultUrlsRef.current = resultUrlsRef.current.filter(url => url !== item.url);
+    }
+    setResults(current => current.filter(result => result.id !== id));
   };
 
   return (
@@ -174,17 +200,19 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
         <h3>Choose images</h3>
         <p>Images are processed locally in your browser. Output is JPEG.</p>
         <input ref={inputRef} type="file" accept="image/*,.heic,.heif" multiple hidden
-          onChange={event => chooseFiles(Array.from(event.target.files || []))} />
+          onChange={event => { chooseFiles(Array.from(event.target.files || [])); event.target.value = ""; }} />
         <div
+          role="region"
+          aria-label="Image upload drop area"
           onDragOver={event => { event.preventDefault(); }}
           onDrop={event => { event.preventDefault(); if (!busy) chooseFiles(Array.from(event.dataTransfer.files)); }}
-          style={{ border: "1.5px dashed var(--border, #cbd5e1)", borderRadius: 12, padding: 18, textAlign: "center", margin: "12px 0" }}
+          style={{ border: "1.5px dashed var(--border, #cbd5e1)", borderRadius: 12, padding: "clamp(14px, 4vw, 22px)", textAlign: "center", margin: "12px 0", minWidth: 0 }}
         >
           <p style={{ marginTop: 0 }}>Drag and drop images here</p>
           <button className="secondary-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}><ImagePlus size={16} /> Select images</button>
         </div>
         <p>{files.length} image(s) selected · Total: {formatBytes(files.reduce((sum, file) => sum + file.size, 0))}</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(145px,1fr))", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 145px),1fr))", gap: 12 }}>
           {files.map((file, index) => <article key={`${file.name}-${file.lastModified}-${index}`} style={{ border: "1px solid var(--border,#ddd)", borderRadius: 10, padding: 8, minWidth: 0 }}>
             {previewUrls[index] && <img src={previewUrls[index]} alt={file.name} style={{ width: "100%", height: 90, objectFit: "contain" }} />}
             <p style={{ fontSize: 12, overflowWrap: "anywhere" }}>{file.name}<br />{formatBytes(file.size)}</p>
@@ -211,23 +239,23 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
           <div role="status" aria-live="polite" style={{ marginTop: 14, fontSize: 13 }}>
             {progress.current ? `Processing ${progress.current}` : "Preparing images"} — {progress.done} of {progress.total} complete
           </div>
-          <progress value={progress.done} max={Math.max(progress.total, 1)} style={{ width: "100%", marginTop: 8 }} />
+          <progress aria-label="Image compression progress" value={progress.done} max={Math.max(progress.total, 1)} style={{ width: "100%", marginTop: 8 }} />
           <button type="button" className="secondary-button" onClick={() => { cancelRequested.current = true; }} style={{ marginTop: 8 }}>Stop after current image</button>
         </>}
-        <button className="secondary-button" onClick={() => { chooseFiles([]); if (inputRef.current) inputRef.current.value = ""; }} style={{ marginLeft: 8 }}><RefreshCw size={15} /> Reset</button>
+        <button className="secondary-button" disabled={busy} onClick={() => { chooseFiles([]); if (inputRef.current) inputRef.current.value = ""; }} style={{ marginLeft: 8 }}><RefreshCw size={15} /> Reset</button>
         {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
         {results.length > 0 && <div style={{ marginTop: 26 }}>
           <h3>Compression results</h3>
           <p>Reduced total: {formatBytes(results.reduce((sum, item) => sum + item.outputSize, 0))} from {formatBytes(results.reduce((sum, item) => sum + item.originalSize, 0))}.</p>
           <button type="button" className="primary-button" onClick={downloadZip}><Archive size={15} /> Download all as ZIP</button>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 220px),1fr))", gap: 16 }}>
             {results.map(item => <article key={item.id} style={{ border: "1px solid var(--border,#ddd)", borderRadius: 10, padding: 12 }}>
               <img src={item.url} alt={item.name} style={{ width: "100%", height: 150, objectFit: "contain" }} />
               <strong style={{ overflowWrap: "anywhere" }}>{item.name}</strong>
               <p style={{ fontSize: 13 }}>Original: {formatBytes(item.originalSize)}<br />Output: {formatBytes(item.outputSize)}<br />Dimensions: {item.width} × {item.height}</p>
               <p style={{ color: item.metTarget ? "#15803d" : "#b45309", fontSize: 13 }}>{item.metTarget ? "Target reached" : "Closest result; target not reached"}</p>
               <button className="secondary-button" onClick={() => download(item)}><Download size={15} /> Download</button>
-              <button className="secondary-button" onClick={() => setResults(current => current.filter(result => result.id !== item.id))} style={{ marginLeft: 6 }}><Trash2 size={14} /> Remove</button>
+              <button className="secondary-button" aria-label={`Remove ${item.name} from results`} onClick={() => removeResult(item.id)} style={{ marginLeft: 6 }}><Trash2 size={14} /> Remove</button>
             </article>)}
           </div>
         </div>}
