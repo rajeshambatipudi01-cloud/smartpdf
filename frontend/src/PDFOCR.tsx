@@ -114,14 +114,14 @@ export default function PDFOCR({ onBack }: Props) {
     setStatus("Creating Word document...");
     try {
       const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import("docx");
-      const paragraphs = result.split("\\n").map((line, index) => {
+      const paragraphs = result.split("\\n").map(line => {
         if (line.startsWith("--- Page ") && line.endsWith(" ---")) {
           return new Paragraph({ text: line.replace(/^--- | ---$/g, ""), heading: HeadingLevel.HEADING_2 });
         }
         return new Paragraph({ children: [new TextRun(line || " ")] });
       });
-      const document = new Document({ sections: [{ children: paragraphs }] });
-      const blob = await Packer.toBlob(document);
+      const doc = new Document({ sections: [{ children: paragraphs }] });
+      const blob = await Packer.toBlob(doc);
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
