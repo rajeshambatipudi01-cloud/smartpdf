@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from "react";
+import { Download, ImagePlus, RefreshCw, X } from "lucide-react";
+
+type Unit = "KB" | "MB";
+type Result = { id: string; name: string; url: string; originalSize: number; outputSize: number; width: number; height: number; metTarget: boolean };
+
+const bytesFor = (value: number, unit: Unit) => value * (unit === "MB" ? 1024 * 1024 : 1024);
+const formatBytes = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
+
+async function loadImage(file: File): Promise<HTMLImageElement> {
+  let source: Blob = file;
+  if (/\.(heic|heif)$/i.test(file.name) || file.type === "image/heic" || file.type === "image/heif") {
+    const heic2any = (await import("heic2any")).default;
+    const converted = await heic2any({ blob: file, toType: "image/jpeg" });
+    source = Array.isArray(converted) ? converted[0] : converted;
+  }
+  const url = URL.createObjectURL(source);
+  try {
+    const image = new Image();
+    image.src = url;
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error(`Unable to read ${file.name}`));
+    });
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function encode(image: HTMLImageElement, width: number, height: number, quality: number): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas is unavailable in this browser.");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
+    result => result ? resolve(result) : reject(new Error("Image encoding failed.")),
+    "image/jpeg",
+    quality
+  ));
+  canvas.width = 0;
+  canvas.height = 0;
+  return blob;
+}
+
+async function compressToTarget(image: HTMLImageElement, target: number) {
+  let width = image.naturalWidth;
+  let height = image.naturalHeight;
+  let best: Blob | null = null;
+  let bestWidth = width;
+  let bestHeight = height;
+
+  // Search JPEG quality first; if needed, progressively reduce dimensions.
+  for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
+    let low = 0.08;
+    let high = 0.95;
+    for (let i = 0; i < 9; i++) {
+      const quality = (low + high) / 2;
+      const blob = await encode(image, width, height, quality);
+      if (!best || Math.abs(blob.size - target) < Math.abs(best.size - target)) {
+        best = blob; bestWidth = width; bestHeight = height;
+      }
+      if (blob.size > target) high = quality;
+      else low = quality;
+    }
+    if (best && best.size <= target) break;
+    width = Math.max(1, Math.floor(width * 0.82));
+    height = Math.max(1, Math.floor(height * 0.82));
+  }
+  if (!best) throw new Error("Could not compress this image.");
+  return { blob: best, width: bestWidth, height: bestHeight, metTarget: best.size <= target };
+}
+
+export default function ImageCompressor({ onBack }: { onBack: () => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [target, setTarget] = useState("500");
+  const [unit, setUnit] = useState<Unit>("KB");
+  const [results, setResults] = useState<Result[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => () => results.forEach(item => URL.revokeObjectURL(item.url)), [results]);
+
+  const chooseFiles = (selected: File[]) => {
+    setResults(previous => { previous.forEach(item => URL.revokeObjectURL(item.url)); return []; });
+    setFiles(selected.filter(file => file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name)));
+    setError("");
+  };
+
+  const compress = async () => {
+    const amount = Number(target);
+    if (!files.length) { setError("Choose at least one image."); return; }
+    if (!Number.isFinite(amount) || amount <= 0) { setError("Enter a target size greater than zero."); return; }
+    setBusy(true); setError("");
+    const next: Result[] = [];
+    try {
+      const targetBytes = bytesFor(amount, unit);
+      for (const file of files) {
+        const image = await loadImage(file);
+        const output = await compressToTarget(image, targetBytes);
+        next.push({
+          id: `${Date.now()}-${Math.random()}`,
+          name: `${file.name.replace(/\.[^.]+$/, "")}-compressed.jpg`,
+          url: URL.createObjectURL(output.blob),
+          originalSize: file.size,
+          outputSize: output.blob.size,
+          width: output.width,
+          height: output.height,
+          metTarget: output.metTarget
+        });
+      }
+      setResults(next);
+    } catch (cause) {
+      next.forEach(item => URL.revokeObjectURL(item.url));
+      setError(cause instanceof Error ? cause.message : "Compression failed.");
+    } finally { setBusy(false); }
+  };
+
+  const download = (item: Result) => {
+    const anchor = document.createElement("a");
+    anchor.href = item.url; anchor.download = item.name; anchor.click();
+  };
+
+  return (
+    <section className="recent-section image-converter-page">
+      <div className="section-heading">
+        <div><h1>Image Compressor</h1><p>Reduce image file size to a custom KB or MB target.</p></div>
+        <button className="secondary-button" onClick={onBack}>Back to dashboard</button>
+      </div>
+      <div className="image-converter-card">
+        <h3>Choose images</h3>
+        <p>Images are processed locally in your browser. Output is JPEG.</p>
+        <input ref={inputRef} type="file" accept="image/*,.heic,.heif" multiple hidden
+          onChange={event => chooseFiles(Array.from(event.target.files || []))} />
+        <button className="secondary-button" onClick={() => inputRef.current?.click()}><ImagePlus size={16} /> Select images</button>
+        <p>{files.length} image(s) selected</p>
+        {files.map(file => <div key={`${file.name}-${file.lastModified}`}>{file.name} — {formatBytes(file.size)}</div>)}
+        <div className="image-converter-options" style={{ marginTop: 20 }}>
+          <label className="image-converter-field">Target file size
+            <input type="number" min="0.01" step="any" value={target} onChange={event => setTarget(event.target.value)}
+              style={{ display: "block", padding: 10, marginTop: 6, width: 150 }} />
+          </label>
+          <label className="image-converter-field">Unit
+            <select value={unit} onChange={event => setUnit(event.target.value as Unit)}
+              style={{ display: "block", padding: 10, marginTop: 6 }}>
+              <option value="KB">KB</option><option value="MB">MB</option>
+            </select>
+          </label>
+        </div>
+        <p style={{ fontSize: 13, opacity: .75 }}>Example: 250 KB, 1.5 MB. The compressor adjusts JPEG quality first, then dimensions if required. Exact targets cannot be guaranteed for every image.</p>
+        <button className="primary-button" disabled={busy || !files.length} onClick={compress} style={{ marginTop: 18 }}>
+          {busy ? "Compressing…" : "Compress images"}
+        </button>
+        <button className="secondary-button" onClick={() => { chooseFiles([]); if (inputRef.current) inputRef.current.value = ""; }} style={{ marginLeft: 8 }}><RefreshCw size={15} /> Reset</button>
+        {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
+        {results.length > 0 && <div style={{ marginTop: 26 }}>
+          <h3>Compression results</h3>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 16 }}>
+            {results.map(item => <article key={item.id} style={{ border: "1px solid var(--border,#ddd)", borderRadius: 10, padding: 12 }}>
+              <img src={item.url} alt={item.name} style={{ width: "100%", height: 150, objectFit: "contain" }} />
+              <strong style={{ overflowWrap: "anywhere" }}>{item.name}</strong>
+              <p style={{ fontSize: 13 }}>Original: {formatBytes(item.originalSize)}<br />Output: {formatBytes(item.outputSize)}<br />Dimensions: {item.width} × {item.height}</p>
+              <p style={{ color: item.metTarget ? "#15803d" : "#b45309", fontSize: 13 }}>{item.metTarget ? "Target reached" : "Closest result; target not reached"}</p>
+              <button className="secondary-button" onClick={() => download(item)}><Download size={15} /> Download</button>
+            </article>)}
+          </div>
+        </div>}
+      </div>
+    </section>
+  );
+}
