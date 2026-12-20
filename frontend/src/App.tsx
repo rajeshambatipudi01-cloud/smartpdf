@@ -696,6 +696,7 @@ onBack: () => void;
 onClearSession: () => void;
 }) {
 const canvasRef = useRef<HTMLCanvasElement>(null);
+const canvasScrollRef = useRef<HTMLDivElement>(null);
 const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
 
 type ResizeHandle = "nw" | "ne" | "sw" | "se";
@@ -862,7 +863,20 @@ if (cancelled || !canvasRef.current) return;
 const pdfPage = await pdf.getPage(page);
 if (cancelled || !canvasRef.current) return;
 
-const viewport = pdfPage.getViewport({ scale: zoom });
+const baseViewport = pdfPage.getViewport({ scale: 1 });
+const availableWidth =
+  canvasScrollRef.current?.clientWidth
+    ? canvasScrollRef.current.clientWidth - 16
+    : 0;
+
+const isMobile = window.matchMedia("(max-width: 600px)").matches;
+
+const effectiveZoom =
+  isMobile && availableWidth > 0
+    ? Math.min(zoom, availableWidth / baseViewport.width)
+    : zoom;
+
+const viewport = pdfPage.getViewport({ scale: effectiveZoom });
 const canvas = canvasRef.current;
 const context = canvas.getContext("2d");
 
@@ -1758,7 +1772,7 @@ async function rotateCurrentPage() {
             </div>
           </div>
 
-          <div className="canvas-scroll">
+          <div className="canvas-scroll" ref={canvasScrollRef}>
             {loadingError ? (
               <div className="empty-state">
                 <AlertTriangle size={28} />
