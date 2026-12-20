@@ -301,67 +301,6 @@ useEffect(() => {
 
         <details className="nav-folder" open={activeView === "audio-cutter"}>
           <summary><Scissors size={18} /><span>Audio tools</span></summary>
-          <div className="nav-folder-items">
-            <button className={`nav-item ${activeView === "audio-cutter" ? "active" : ""}`} onClick={() => setActiveView("audio-cutter")}><Scissors size={18} /> MP3 Cutter</button>
-          </div>
-        </details>
-
-        <details className="nav-folder" open={activeView === "converter"}>
-          <summary><FileText size={18} /><span>Document tools</span></summary>
-          <div className="nav-folder-items">
-            <button className={`nav-item ${activeView === "converter" ? "active" : ""}`} onClick={() => setActiveView("converter")}><FileText size={18} /> Converter workspace</button>
-            <button className="nav-item" disabled title="Coming soon"><ScanText size={18} /> Document analysis <span className="nav-soon">Soon</span></button>
-          </div>
-        </details>
-
-        <div className="sidebar-bottom">
-        <button
-          className={`nav-item ${activeView === "settings" ? "active" : ""}`}
-          onClick={() => setActiveView("settings")}
-        >
-          <Settings size={18} />
-          Settings
-        </button>
-
-        <button className="nav-item">
-          <HelpCircle size={18} />
-          Help center
-        </button>
-
-        <div className="privacy-card">
-          <ShieldCheck size={20} />
-          <strong>Local workspace</strong>
-          <span>
-            Your PDFs are stored in this browser on this device. They are
-            not uploaded to a server.
-          </span>
-        </div>
-      </div>
-    </aside><main className="dashboard-main">
-        <header className="topbar">
-          <div>
-            <span className="muted">Workspace / </span>
-            {activeView === "settings"
-  ? "Settings"
-  : activeView === "privacy"
-    ? "Image Converter"
-    : activeView === "converter"
-      ? "Converter workspace"
-      : activeView === "compressor"
-        ? "Image Compressor"
-        : activeView === "pdf-images"
-          ? "PDF to Images"
-          : activeView === "pdf-merge"
-            ? "Merge PDFs"
-            : activeView === "pdf-split"
-              ? "Split PDF"
-              : activeView === "pdf-watermark"
-                ? "PDF Watermark"
-                : activeView === "pdf-organizer"
-                  ? "PDF Page Organizer"
-                  : activeView === "pdf-page-numbers"
-                    ? "PDF Page Numbers"
-                    : activeView === "pdf-metadata"
                       ? "PDF Metadata Editor"
                       : activeView === "pdf-to-word"
                         ? "PDF to Word"
