@@ -1257,3 +1257,39 @@ html[data-statement-theme] .dashboard-main strong {
   color: #172033 !important;
 }
 /* END FRESH GLASS DASHBOARD */
+
+/* IMAGE CONVERTER - PROFESSIONAL HEADER FIX */
+.dashboard-main .recent-section > .section-heading {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 18px !important;
+  margin-bottom: 16px !important;
+}
+
+.dashboard-main .recent-section > .section-heading h1 {
+  color: #172033 !important;
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  margin-bottom: 8px;
+}
+
+.dashboard-main .recent-section > .section-heading p {
+  color: #718096 !important;
+  font-size: 14px;
+}
+
+.dashboard-main .recent-section > div:not(.section-heading) {
+  box-shadow: 0 8px 28px rgba(30, 50, 80, 0.06);
+}
+
+@media (max-width: 600px) {
+  .dashboard-main .recent-section > .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+/* END IMAGE CONVERTER HEADER FIX */
