@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeft, Download, FileStack, LoaderCircle, RotateCw, Trash2, UploadCloud } from "lucide-react";
 import { PDFDocument, degrees } from "pdf-lib";
 import * as pdfjsLib from "pdfjs-dist";
@@ -18,7 +18,6 @@ export default function PDFPageOrganizer({ onBack }: Props) {
   const [message, setMessage] = useState("");
   const [dragged, setDragged] = useState<number | null>(null);
 
-  useEffect(() => () => pages.forEach(page => URL.revokeObjectURL(page.thumbnail)), [pages]);
 
   async function loadFile(file?: File) {
     if (!file) return;
