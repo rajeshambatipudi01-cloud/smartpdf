@@ -91,6 +91,7 @@ const PDFOCR = React.lazy(
 const DocumentAnalysis = React.lazy(
   () => import("./DocumentAnalysis")
 );
+const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -174,7 +175,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "image-library" | "pdf-library" | "audio-library" | "document-library"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -498,6 +499,10 @@ useEffect(() => {
           <React.Suspense fallback={<div className="loading-screen">Loading Document Analysis...</div>}>
             <DocumentAnalysis onBack={() => setActiveView("document-library")} />
           </React.Suspense>
+        ) : activeView === "bulk-processing" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Pro bulk processing...</div>}>
+            <BulkProcessingWorkspace onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
         ) : activeView === "compressor" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image compressor...</div>}>
             <ImageCompressor onBack={() => setActiveView("dashboard")} />
@@ -673,6 +678,7 @@ useEffect(() => {
                   ["PDF to Word", "Create an editable document", "pdf-to-word", "W", "amber"],
                   ["PDF OCR", "Recognize scanned text", "pdf-ocr", "⌕", "pink"],
                   ["Document Analysis", "Inspect text and page details", "document-analysis", "⌗", "cyan"],
+                  ["Bulk PDF Processing · Pro", "Extract and export multiple PDFs together", "bulk-processing", "⇩", "violet"],
                 ] as const).map(([name, description, target, symbol, tone]) => (
                   <button
                     type="button"
