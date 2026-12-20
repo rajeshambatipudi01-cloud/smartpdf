@@ -1293,3 +1293,61 @@ html[data-statement-theme] .dashboard-main strong {
   }
 }
 /* END IMAGE CONVERTER HEADER FIX */
+
+/* STATEMENTAI DASHBOARD - READABILITY POLISH */
+
+/* Hero feature tags */
+html[data-statement-theme] .dashboard-main .dashboard-hero-tags span {
+  background: #e9efff !important;
+  border: 1px solid #d5e0ff !important;
+  color: #3156a5 !important;
+  font-weight: 600 !important;
+}
+
+/* Tool card descriptions */
+html[data-statement-theme] .dashboard-main .dashboard-action-card p,
+html[data-statement-theme] .dashboard-main .quick-card span {
+  color: #64748b !important;
+  opacity: 1 !important;
+  line-height: 1.55;
+}
+
+/* Tool card titles */
+html[data-statement-theme] .dashboard-main .dashboard-action-card strong,
+html[data-statement-theme] .dashboard-main .quick-card strong {
+  color: #172033 !important;
+}
+
+/* Upload panel supporting text */
+html[data-statement-theme] .dashboard-main .dashboard-upload p {
+  color: #64748b !important;
+}
+
+/* Compact upload panel */
+html[data-statement-theme] .dashboard-main .dashboard-upload {
+  min-height: 240px;
+  padding: 32px 24px;
+}
+
+/* Consistent card transitions */
+html[data-statement-theme] .dashboard-main .dashboard-action-card,
+html[data-statement-theme] .dashboard-main .quick-card {
+  transition: transform 180ms ease, box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+html[data-statement-theme] .dashboard-main .dashboard-action-card:hover,
+html[data-statement-theme] .dashboard-main .quick-card:hover {
+  transform: translateY(-3px);
+  border-color: #b8c9f5 !important;
+  box-shadow: 0 12px 28px rgba(30, 50, 80, 0.09);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-statement-theme] .dashboard-main .dashboard-action-card,
+  html[data-statement-theme] .dashboard-main .quick-card {
+    transition: none;
+  }
+}
+
+/* END DASHBOARD READABILITY POLISH */
