@@ -17,7 +17,8 @@ export type ConversionId =
   | "merge-pdf"
   | "split-pdf"
   | "rotate-pdf"
-  | "watermark-pdf";
+  | "watermark-pdf"
+  | "page-numbers";
 
 export interface ConversionOption {
   id: ConversionId;
@@ -44,6 +45,13 @@ export interface ConversionRequest {
     watermarkRotation?: number;
     watermarkColor?: string;
     watermarkPosition?: "center" | "top" | "bottom";
+    pageNumberStart?: number;
+    pageNumberPrefix?: string;
+    pageNumberSuffix?: string;
+    pageNumberFontSize?: number;
+    pageNumberColor?: string;
+    pageNumberVertical?: "top" | "bottom";
+    pageNumberAlign?: "left" | "center" | "right";
   };
 }
 
