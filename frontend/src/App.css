@@ -3668,3 +3668,46 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
 .app-shell .dashboard-main .tool-library-page .tool-library-card-arrow {
   color: #9dbdff !important;
 }
+
+
+/* Tool library category filters and live counts */
+.tool-library-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.tool-library-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid #344761;
+  border-radius: 999px;
+  background: #121d30;
+  color: #b8c5d7;
+  font-size: 11px;
+  font-weight: 650;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.tool-library-filter span {
+  display: inline-grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #263852;
+  color: #c9d8ed;
+  font-size: 9px;
+}
+.tool-library-filter:hover,
+.tool-library-filter.active {
+  border-color: #638cf0;
+  background: #20385b;
+  color: #f2f6ff;
+}
+.tool-library-filter.active span {
+  background: #4779df;
+  color: #fff;
+}
