@@ -2034,6 +2034,10 @@ async function rotateCurrentPage() {
   <>
     <div className="panel-divider" />
     <h3>Text Properties</h3>
+    <div className="text-properties-form">
+  {/* Keep your existing Text content, Font family,
+      Font size, Text color, Bold, Italic and Alignment controls here */}
+</div>
 
     <label>Text content</label>
     <textarea
