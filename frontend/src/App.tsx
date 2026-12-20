@@ -1995,6 +1995,32 @@ async function rotateCurrentPage() {
             </dl>
             <p className="inspector-note">These are PDF text-extraction estimates. Original font colour and editable text-object data are not currently exposed.</p>
             <button type="button" className="secondary-button" onClick={() => {
+              if (!selectedTextRect || !viewportSize.width || !viewportSize.height) {
+                setExportMessage("Text position is not ready yet. Select the block again after the page finishes rendering.");
+                return;
+              }
+              const noteWidth = Math.min(viewportSize.width - selectedTextRect.x, Math.max(180, selectedTextRect.w));
+              const noteHeight = Math.max(32, Math.min(72, selectedTextBlock.fontSize * 2));
+              saveAnnotations([...annotations, {
+                id: makeId(),
+                page,
+                type: "text",
+                x: selectedTextRect.x,
+                y: Math.min(viewportSize.height - noteHeight, selectedTextRect.y + selectedTextRect.h + 4),
+                w: Math.max(40, noteWidth),
+                h: noteHeight,
+                text: selectedTextBlock.text,
+                fontFamily: selectedTextBlock.fontFamily || "Arial",
+                fontSize: Math.max(8, Math.min(72, selectedTextBlock.fontSize || 13)),
+                color: "#292929",
+                pageWidth: viewportSize.width,
+                pageHeight: viewportSize.height
+              }]);
+              setSelectedTextBlockId(null);
+              setActiveSidebarTab("design");
+              setExportMessage("Created a separate text annotation. The original PDF text was not changed.");
+            }}>Add selected text as annotation</button>
+            <button type="button" className="secondary-button" onClick={() => {
               void navigator.clipboard.writeText(selectedTextBlock.text).then(
                 () => setExportMessage("Selected text copied."),
                 () => setExportMessage("Clipboard access was blocked by the browser.")
