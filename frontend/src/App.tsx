@@ -289,35 +289,6 @@ useEffect(() => {
       </aside>
       <main className="dashboard-main">
         <header className="topbar">
-          <div>
-            <span className="muted">Workspace / </span>
-            {activeView === "settings" ? "Settings"
-              : activeView === "privacy" ? "Image Converter"
-              : activeView === "compressor" ? "Image Compressor"
-              : activeView === "pdf-images" ? "PDF to Images"
-              : activeView === "pdf-merge" ? "Merge PDFs"
-              : activeView === "pdf-split" ? "Split PDF"
-              : activeView === "pdf-watermark" ? "PDF Watermark"
-              : activeView === "pdf-organizer" ? "PDF Page Organizer"
-              : activeView === "pdf-page-numbers" ? "PDF Page Numbers"
-              : activeView === "pdf-metadata" ? "PDF Metadata Editor"
-              : activeView === "pdf-to-word" ? "PDF to Word"
-              : activeView === "pdf-to-excel" ? "PDF to Excel"
-              : activeView === "pdf-to-text" ? "PDF to Text"
-              : activeView === "word-to-pdf" ? "Word to PDF"
-              : activeView === "excel-to-pdf" ? "Excel to PDF"
-              : activeView === "images-to-pdf" ? "Images to PDF"
-              : activeView === "pdf-rotate" ? "Rotate PDF"
-              : activeView === "pdf-protect" ? "Protect PDF"
-              : activeView === "pdf-unlock" ? "Unlock PDF"
-              : activeView === "audio-cutter" ? "MP3 Cutter"
-              : activeView === "image-library" ? "Image tools"
-              : activeView === "pdf-library" ? "PDF & conversion tools"
-              : activeView === "audio-library" ? "Audio tools"
-              : activeView === "document-library" ? "Document tools"
-              : "Dashboard"}
-          </div>
-
           <div className="top-actions">
             <button
               className="secondary-button"
