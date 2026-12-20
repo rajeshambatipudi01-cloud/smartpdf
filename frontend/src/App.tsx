@@ -1454,14 +1454,6 @@ async function rotateCurrentPage() {
     } catch (error) { setExportMessage(error instanceof Error ? error.message : "Could not add a page."); } finally { setBusy(false); }
   }
 
-  async function duplicateCurrentPage() {
-    if (busy || !pageCount) return;
-    try { setBusy(true); const doc = await PDFDocument.load(await workingFile.arrayBuffer());
-      const [copy] = await doc.copyPages(doc, [page - 1]); doc.insertPage(page, copy);
-      await applyPdfPageChange(doc, `Page ${page} duplicated.`); setPage(page + 1);
-    } catch (error) { setExportMessage(error instanceof Error ? error.message : "Could not duplicate page."); } finally { setBusy(false); }
-  }
-
   async function addPageNumbers() {
     if (busy || !pageCount) return;
     try { setBusy(true); const doc = await PDFDocument.load(await workingFile.arrayBuffer());
@@ -1543,16 +1535,6 @@ async function rotateCurrentPage() {
       setBusy(false);
       if (imageInputRef.current) imageInputRef.current.value = "";
     }
-  }
-
-  async function downloadCurrentPage() {
-    if (busy || !pageCount) return;
-    try { setBusy(true); const source = await PDFDocument.load(await workingFile.arrayBuffer());
-      const output = await PDFDocument.create(); const [copy] = await output.copyPages(source, [page - 1]); output.addPage(copy);
-      const bytes = await output.save(); const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
-      const link = document.createElement("a"); link.href = url; link.download = `${workingFile.name.replace(/\.pdf$/i, "")}-page-${page}.pdf`; link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500); setExportMessage(`Page ${page} downloaded as a separate PDF.`);
-    } catch (error) { setExportMessage(error instanceof Error ? error.message : "Could not split page."); } finally { setBusy(false); }
   }
 
   // Export a flattened PDF.
