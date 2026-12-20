@@ -6,6 +6,7 @@ import {
   FileText,
   Files,
   ListOrdered,
+  FilePenLine,
   Scissors,
   Stamp,
   FolderOpen,
@@ -75,6 +76,9 @@ const PDFToImages = React.lazy(
 );
 const PDFPageOrganizer = React.lazy(
   () => import("./PDFPageOrganizer")
+);
+const PDFMetadataEditor = React.lazy(
+  () => import("./PDFMetadataEditor")
 );
 
 
@@ -158,7 +162,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -309,6 +313,11 @@ useEffect(() => {
           PDF Page Numbers
         </button>
 
+        <button className={`nav-item ${activeView === "pdf-metadata" ? "active" : ""}`} onClick={() => setActiveView("pdf-metadata")}>
+          <FilePenLine size={18} />
+          PDF Metadata Editor
+        </button>
+
         <button className="nav-item">
           <ScanText size={18} />
           Document analysis
@@ -368,7 +377,9 @@ useEffect(() => {
                   ? "PDF Page Organizer"
                   : activeView === "pdf-page-numbers"
                     ? "PDF Page Numbers"
-                    : "Dashboard"}
+                    : activeView === "pdf-metadata"
+                      ? "PDF Metadata Editor"
+                      : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -411,6 +422,10 @@ useEffect(() => {
         ) : activeView === "pdf-page-numbers" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Page Numbers...</div>}>
             <ConverterWorkspace initialOperation="page-numbers" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-metadata" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Metadata Editor...</div>}>
+            <PDFMetadataEditor onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
