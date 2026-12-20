@@ -78,6 +78,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
   const [sortBy, setSortBy] = useState<"name" | "size" | "date">("name");
   const [view, setView] = useState<"grid" | "list">("list");
   const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
+  const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
 
   const files = items.map(item => item.file);
   const selectedOption = conversionOptions.find(item => item.id === operation);
@@ -198,6 +199,20 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
     setSelected([]);
     clearResults();
     setError("");
+  }
+
+  function reorderFile(sourceId: string, targetId: string) {
+    if (sourceId === targetId) return;
+    setItems(old => {
+      const next = [...old];
+      const from = next.findIndex(item => item.id === sourceId);
+      const to = next.findIndex(item => item.id === targetId);
+      if (from < 0 || to < 0) return old;
+      const moved = next.splice(from, 1)[0];
+      next.splice(to, 0, moved);
+      return next;
+    });
+    clearResults();
   }
 
   function removeFile(id: string) {
@@ -525,6 +540,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
                 <button onClick={resetWorkspace} disabled={busy}>Clear all</button>
               </div>
 
+              {operation === "merge-pdf" && <p className="sa-muted">Drag PDF cards to set the merge order. The first file becomes the first section of the merged PDF.</p>}
               <div className="sa-manager-tools">
                 <label className="sa-search">
                   <Search size={17} />
@@ -551,7 +567,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
 
               <div className={view === "grid" ? "sa-file-grid" : "sa-file-list"}>
                 {visibleItems.map(item => (
-                  <div className="sa-file-card" key={item.id}>
+                  <div className="sa-file-card" key={item.id} draggable={operation === "merge-pdf" && !busy} onDragStart={() => setDraggedItemId(item.id)} onDragOver={event => { if (operation === "merge-pdf") event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (operation === "merge-pdf" && draggedItemId) reorderFile(draggedItemId, item.id); setDraggedItemId(null); }} onDragEnd={() => setDraggedItemId(null)}>
                     <button className="sa-file-check" onClick={() =>
                       setSelected(old => old.includes(item.id)
                         ? old.filter(id => id !== item.id)
@@ -634,7 +650,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
 
           <button className="converter-run" onClick={() => handleConvert()} disabled={busy || items.length === 0}>
             {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
-            {busy ? "Converting..." : "Convert now"}
+            {busy ? "Merging..." : operation === "merge-pdf" ? "Merge PDFs" : "Convert now"}
           </button>
 
           {failedItems.length > 0 && !isMultiple && (
