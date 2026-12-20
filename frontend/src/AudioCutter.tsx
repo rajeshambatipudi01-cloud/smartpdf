@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, Download, Music2, Scissors, UploadCloud, Play, Pause, RotateCcw } from "lucide-react";
-import * as lamejs from "lamejs";
+import * as lamejs from "@breezystack/lamejs";
 import "./AudioCutter.css";
 
 type Props = { onBack: () => void };
@@ -196,9 +196,23 @@ export default function AudioCutter({ onBack }: Props) {
         </div>
         <div className="audio-time-controls">
           <div className="audio-section-label">Cut from</div>
-          <label>Start time<input type="number" min="0" max={duration} step="0.01" value={start.toFixed(2)} onChange={event => setBoundary("start", Number(event.target.value))} /></label>
+          <div className="audio-time-field">
+            <span>Start time</span>
+            <div className="audio-time-parts">
+              <label><input aria-label="Start minutes" type="number" min="0" max={Math.floor(duration / 60)} step="1" value={Math.floor(start / 60)} onChange={event => setBoundary("start", Number(event.target.value) * 60 + (start % 60))} /><small>min</small></label>
+              <b>:</b>
+              <label><input aria-label="Start seconds" type="number" min="0" max="59.99" step="0.01" value={(start % 60).toFixed(2)} onChange={event => setBoundary("start", Math.floor(start / 60) * 60 + clamp(Number(event.target.value), 0, 59.99))} /><small>sec</small></label>
+            </div>
+          </div>
           <span className="audio-to">to</span>
-          <label>End time<input type="number" min="0" max={duration} step="0.01" value={end.toFixed(2)} onChange={event => setBoundary("end", Number(event.target.value))} /></label>
+          <div className="audio-time-field">
+            <span>End time</span>
+            <div className="audio-time-parts">
+              <label><input aria-label="End minutes" type="number" min="0" max={Math.floor(duration / 60)} step="1" value={Math.floor(end / 60)} onChange={event => setBoundary("end", Number(event.target.value) * 60 + (end % 60))} /><small>min</small></label>
+              <b>:</b>
+              <label><input aria-label="End seconds" type="number" min="0" max="59.99" step="0.01" value={(end % 60).toFixed(2)} onChange={event => setBoundary("end", Math.floor(end / 60) * 60 + clamp(Number(event.target.value), 0, 59.99))} /><small>sec</small></label>
+            </div>
+          </div>
           <div className="audio-range-row">
             <label>Start <input type="range" min="0" max={duration} step="0.01" value={start} onChange={event => setBoundary("start", Number(event.target.value))} /></label>
             <label>End <input type="range" min="0" max={duration} step="0.01" value={end} onChange={event => setBoundary("end", Number(event.target.value))} /></label>
