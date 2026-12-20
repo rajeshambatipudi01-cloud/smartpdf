@@ -3097,3 +3097,209 @@ html[data-statement-theme] .dashboard-main .recent-section input {
   html[data-statement-theme] .dashboard-main .dashboard-hero { padding: 24px 19px; border-radius: 18px; }
   html[data-statement-theme] .dashboard-main .dashboard-hero .primary-button { width: 100%; }
 }
+
+
+/* DARK PREMIUM DASHBOARD — dashboard-only styling; editor/tool workflows remain unchanged. */
+html[data-statement-theme] .app-shell:has(> .sidebar) {
+  background: #0b1020;
+}
+html[data-statement-theme] .app-shell > .sidebar {
+  background: linear-gradient(180deg, #111a2e 0%, #0d1425 100%) !important;
+  color: #dbe5f5 !important;
+  border-right: 1px solid #26334b !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .brand strong,
+html[data-statement-theme] .app-shell > .sidebar .nav-item,
+html[data-statement-theme] .app-shell > .sidebar .side-label {
+  color: #d5deed !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .brand span {
+  color: #8493ac !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .side-label {
+  color: #71829d !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .nav-item {
+  border-radius: 11px;
+}
+html[data-statement-theme] .app-shell > .sidebar .nav-item:hover,
+html[data-statement-theme] .app-shell > .sidebar .nav-item.active {
+  background: #243653 !important;
+  color: #91baff !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .nav-category svg {
+  color: #8aaeff !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .privacy-card {
+  background: #182640 !important;
+  border-color: #2b4163 !important;
+  color: #91baff !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .privacy-card strong {
+  color: #e2ebfa !important;
+}
+html[data-statement-theme] .app-shell > .sidebar .privacy-card span {
+  color: #9aaac2 !important;
+}
+html[data-statement-theme] .dashboard-main {
+  background: #0b1020 !important;
+  color: #e8eef9 !important;
+  padding-left: clamp(22px, 3vw, 48px);
+  padding-right: clamp(22px, 3vw, 48px);
+}
+html[data-statement-theme] .dashboard-main .topbar {
+  background: #0b1020 !important;
+  border-bottom-color: #202c41 !important;
+  color: #d6e0ef !important;
+}
+html[data-statement-theme] .dashboard-main .topbar .muted {
+  color: #71819b !important;
+}
+html[data-statement-theme] .dashboard-main .icon-button {
+  color: #a9b8ce !important;
+}
+html[data-statement-theme] .dashboard-main .avatar {
+  background: #263b5d !important;
+  color: #b9d2ff !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-hero {
+  margin-top: 20px;
+  padding: 25px 29px;
+  min-height: 0;
+  border: 1px solid #293955 !important;
+  border-radius: 19px;
+  background:
+    radial-gradient(circle at 88% 10%, rgba(72, 119, 211, .22), transparent 32%),
+    linear-gradient(115deg, #17243a 0%, #131d31 60%, #192a46 100%) !important;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .18);
+}
+html[data-statement-theme] .dashboard-main .dashboard-hero h1 {
+  color: #f4f7fc !important;
+  font-size: clamp(24px, 2.4vw, 31px);
+  margin: 8px 0 6px;
+}
+html[data-statement-theme] .dashboard-main .dashboard-hero p,
+html[data-statement-theme] .dashboard-main .section-heading p {
+  color: #9aaac2 !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-hero-tags span {
+  background: #223653 !important;
+  border: 1px solid #344b6c !important;
+  color: #b9d2f8 !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-hero .primary-button,
+html[data-statement-theme] .dashboard-main .dashboard-browse {
+  background: linear-gradient(135deg, #3478f6, #6258e8) !important;
+  border: 1px solid #6b91f8 !important;
+  color: #fff !important;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(52, 120, 246, .25);
+}
+html[data-statement-theme] .dashboard-main .dashboard-upload {
+  min-height: 145px;
+  margin-top: 15px;
+  padding: 20px;
+  border: 1px dashed #3a4d6c !important;
+  border-radius: 16px;
+  background: #111b2d !important;
+  box-shadow: inset 0 0 0 1px rgba(111, 147, 201, .04);
+}
+html[data-statement-theme] .dashboard-main .dashboard-upload:hover,
+html[data-statement-theme] .dashboard-main .dashboard-upload.drag-active {
+  border-color: #6b91f8 !important;
+  background: #172640 !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-upload .upload-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #203b60 !important;
+  color: #9bc0ff !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-upload h2 {
+  color: #eaf1fb !important;
+  font-size: 14px;
+  margin: 9px 0 4px;
+}
+html[data-statement-theme] .dashboard-main .dashboard-upload p,
+html[data-statement-theme] .dashboard-main .upload-hint {
+  color: #8798b2 !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-tools-section {
+  margin-top: 25px;
+}
+html[data-statement-theme] .dashboard-main .dashboard-tools-heading h2,
+html[data-statement-theme] .dashboard-main .recent-section .section-heading h2 {
+  color: #eef3fb !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-section-kicker {
+  color: #8db5ff !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-view-all {
+  background: #17243a !important;
+  border-color: #314563 !important;
+  color: #a9c7ff !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-tool-card {
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid #293851 !important;
+  border-radius: 13px;
+  background: #131e31 !important;
+  color: #eaf0fa !important;
+  box-shadow: 0 7px 20px rgba(0, 0, 0, .12);
+}
+html[data-statement-theme] .dashboard-main .dashboard-tool-card:hover {
+  background: #1a2a43 !important;
+  border-color: #5276ad !important;
+  transform: translateY(-2px);
+}
+html[data-statement-theme] .dashboard-main .dashboard-tool-copy strong {
+  color: #edf3fc !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-tool-copy small,
+html[data-statement-theme] .dashboard-main .dashboard-tool-arrow {
+  color: #91a2bb !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-tool-symbol.violet { color:#c0a6ff; background:#332a50; }
+html[data-statement-theme] .dashboard-main .dashboard-tool-symbol.blue { color:#9fc4ff; background:#203858; }
+html[data-statement-theme] .dashboard-main .dashboard-tool-symbol.mint { color:#8ce8c7; background:#1d403c; }
+html[data-statement-theme] .dashboard-main .dashboard-tool-symbol.amber { color:#ffd08a; background:#493722; }
+html[data-statement-theme] .dashboard-main .dashboard-tool-symbol.pink { color:#ffacd0; background:#49283e; }
+html[data-statement-theme] .dashboard-main .dashboard-tool-symbol.cyan { color:#8ce6f5; background:#1c3d4b; }
+html[data-statement-theme] .dashboard-main .recent-section {
+  margin-top: 27px;
+}
+html[data-statement-theme] .dashboard-main .recent-section > div:not(.section-heading) {
+  background: #121d30 !important;
+  border-color: #293851 !important;
+  color: #e7eef9 !important;
+}
+html[data-statement-theme] .dashboard-main .recent-section input {
+  background: #121d30 !important;
+  border-color: #344661 !important;
+  color: #e7eef9 !important;
+}
+html[data-statement-theme] .dashboard-main .empty-state {
+  background: #121d30 !important;
+  border-color: #293851 !important;
+  color: #a8b8ce !important;
+}
+html[data-statement-theme] .dashboard-main .empty-state strong {
+  color: #e7eef9 !important;
+}
+@media (min-width: 1100px) {
+  html[data-statement-theme] .dashboard-main .dashboard-tools-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  html[data-statement-theme] .dashboard-main .dashboard-hero {
+    align-items: flex-start;
+    gap: 15px;
+    padding: 21px 18px;
+  }
+  html[data-statement-theme] .dashboard-main .dashboard-upload {
+    min-height: 135px;
+  }
+}
