@@ -289,6 +289,22 @@ useEffect(() => {
       </aside>
       <main className="dashboard-main">
         <header className="topbar">
+          <div className="topbar-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search recent documents"
+              placeholder="Search your documents..."
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                if (event.target.value) setActiveView("dashboard");
+              }}
+            />
+            {searchTerm && (
+              <button type="button" aria-label="Clear search" onClick={() => setSearchTerm("")}>×</button>
+            )}
+          </div>
           <div className="top-actions">
             <button
               className="secondary-button"
@@ -639,39 +655,6 @@ useEffect(() => {
                   </div>
                 )}
               </div>
-
-              {recentDocuments.length > 0 && (
-                <div
-                  style={{
-                    position: "relative",
-                    margin: "12px 0 16px",
-                    maxWidth: 440,
-                  }}
-                >
-                  <Search
-                    size={17}
-                    style={{
-                      position: "absolute",
-                      left: 12,
-                      top: 12,
-                      opacity: 0.55,
-                    }} />
-
-                  <input
-                    aria-label="Search recent documents"
-                    value={searchTerm}
-                    onChange={(event) => setSearchTerm(event.target.value)}
-                    placeholder="Search documents by filename..."
-                    style={{
-                      width: "100%",
-                      boxSizing: "border-box",
-                      padding: "10px 12px 10px 38px",
-                      border: "1px solid var(--border, #e5e7eb)",
-                      borderRadius: 10,
-                      background: "var(--card, #fff)",
-                    }} />
-                </div>
-              )}
 
               {recentDocuments.length === 0 ? (
                 <div className="empty-state">
