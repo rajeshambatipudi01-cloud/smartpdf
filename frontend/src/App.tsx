@@ -794,13 +794,16 @@ onClearSession: () => void;
 const canvasRef = useRef<HTMLCanvasElement>(null);
 const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
 
-const dragRef = useRef<{
-startX: number;
-startY: number;
-original?: Annotation;
-id?: string;
-} | null>(null);
+type ResizeHandle = "nw" | "ne" | "sw" | "se";
 
+const dragRef = useRef<{
+  startX: number;
+  startY: number;
+  original?: Annotation;
+  id?: string;
+  mode?: "move" | "resize";
+  handle?: ResizeHandle;
+} | null>(null);
 const [workingFile, setWorkingFile] = useState<File>(file);
 const mergeInputRef = useRef<HTMLInputElement>(null);
 const [pdf, setPdf] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
