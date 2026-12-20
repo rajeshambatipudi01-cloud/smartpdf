@@ -1008,12 +1008,13 @@ useEffect(() => {
       const isMobile = window.matchMedia("(max-width: 600px)").matches;
       const effectiveZoom = isMobile && availableWidth > 0 ? Math.min(zoom, availableWidth / base.width) : zoom;
       const viewport = pdfPage.getViewport({ scale: effectiveZoom });
-      const rect = viewport.convertToViewportRectangle([block.x, block.y, block.x + block.width, block.y + block.height]);
+      const first = viewport.convertToViewportPoint(block.x, block.y);
+      const second = viewport.convertToViewportPoint(block.x + block.width, block.y + block.height);
       if (!cancelled) setSelectedTextRect({
-        x: Math.min(rect[0], rect[2]),
-        y: Math.min(rect[1], rect[3]),
-        w: Math.abs(rect[2] - rect[0]),
-        h: Math.abs(rect[3] - rect[1])
+        x: Math.min(first[0], second[0]),
+        y: Math.min(first[1], second[1]),
+        w: Math.abs(second[0] - first[0]),
+        h: Math.abs(second[1] - first[1])
       });
     } catch {
       if (!cancelled) setSelectedTextRect(null);
