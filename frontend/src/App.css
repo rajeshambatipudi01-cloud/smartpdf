@@ -3490,3 +3490,60 @@ html[data-statement-theme] .dashboard-main .empty-state strong {
     padding-left: 54px;
   }
 }
+
+
+/* Premium tool library search and empty state */
+.tool-library-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+.tool-library-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(390px, 100%);
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #344761;
+  border-radius: 11px;
+  background: #121d30;
+  color: #91a9c8;
+}
+.tool-library-search:focus-within {
+  border-color: #628cf0;
+  box-shadow: 0 0 0 3px rgba(76,125,232,.13);
+}
+.tool-library-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #edf3fc;
+  font: inherit;
+  font-size: 12px;
+}
+.tool-library-search input::placeholder { color: #8293ad; }
+.tool-library-search button {
+  border: 0;
+  background: transparent;
+  color: #9db0ca;
+  font-size: 19px;
+}
+.tool-library-count { color: #8293ad; font-size: 10px; }
+.tool-library-empty {
+  grid-column: 1 / -1;
+  padding: 28px 18px;
+  border: 1px dashed #3b506e;
+  border-radius: 13px;
+  color: #9aabc3;
+  text-align: center;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .tool-library-controls { align-items: stretch; flex-direction: column; }
+  .tool-library-search { width: 100%; }
+}
