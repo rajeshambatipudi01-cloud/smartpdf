@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   FileText,
   Files,
+  ListOrdered,
   Scissors,
   Stamp,
   FolderOpen,
@@ -157,7 +158,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -303,6 +304,11 @@ useEffect(() => {
           PDF Page Organizer
         </button>
 
+        <button className={`nav-item ${activeView === "pdf-page-numbers" ? "active" : ""}`} onClick={() => setActiveView("pdf-page-numbers")}>
+          <ListOrdered size={18} />
+          PDF Page Numbers
+        </button>
+
         <button className="nav-item">
           <ScanText size={18} />
           Document analysis
@@ -360,7 +366,9 @@ useEffect(() => {
                 ? "PDF Watermark"
                 : activeView === "pdf-organizer"
                   ? "PDF Page Organizer"
-                  : "Dashboard"}
+                  : activeView === "pdf-page-numbers"
+                    ? "PDF Page Numbers"
+                    : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -399,6 +407,10 @@ useEffect(() => {
         ) : activeView === "pdf-organizer" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Page Organizer...</div>}>
             <PDFPageOrganizer onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-page-numbers" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Page Numbers...</div>}>
+            <ConverterWorkspace initialOperation="page-numbers" onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
