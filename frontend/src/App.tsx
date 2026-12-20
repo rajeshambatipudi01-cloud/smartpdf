@@ -830,6 +830,9 @@ const [thumbnailUrls, setThumbnailUrls] = useState<Record<number, string>>({});
 const [draggedPageNumber, setDraggedPageNumber] = useState<number | null>(null);
 const [zoom, setZoom] = useState(1);
 const [tool, setTool] = useState<Tool>("select");
+const [pdfSearchTerm, setPdfSearchTerm] = useState("");
+const [pdfSearchResults, setPdfSearchResults] = useState<{ page: number; snippet: string }[]>([]);
+const [searchingPdf, setSearchingPdf] = useState(false);
 
 const [annotations, setAnnotations] = useState<Annotation[]>(initialAnnotations);
 const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -952,6 +955,33 @@ useEffect(() => {
   void renderThumbnails();
   return () => { cancelled = true; };
 }, [pdf, pageCount]);
+
+// Search selectable text across every page in the loaded PDF.
+async function searchPdf() {
+  const query = pdfSearchTerm.trim().toLowerCase();
+  if (!pdf || !query) { setPdfSearchResults([]); return; }
+  setSearchingPdf(true);
+  const matches: { page: number; snippet: string }[] = [];
+  try {
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const pdfPage = await pdf.getPage(pageNumber);
+      const content = await pdfPage.getTextContent();
+      const text = content.items.map(item => "str" in item ? item.str : "").join(" ").replace(/\s+/g, " ");
+      const lower = text.toLowerCase();
+      let position = lower.indexOf(query);
+      while (position !== -1) {
+        const start = Math.max(0, position - 55);
+        const end = Math.min(text.length, position + query.length + 75);
+        matches.push({ page: pageNumber, snippet: `${start ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}` });
+        position = lower.indexOf(query, position + query.length);
+      }
+    }
+    setPdfSearchResults(matches);
+    if (matches.length) setPage(matches[0].page);
+  } catch (error) {
+    setExportMessage(error instanceof Error ? error.message : "Could not search this PDF.");
+  } finally { setSearchingPdf(false); }
+}
 
 // Fit the current page inside the visible canvas area.
 const fitPageToCanvas = useCallback(async (mode: "page" | "width") => {
@@ -1875,6 +1905,12 @@ async function rotateCurrentPage() {
 </aside>
         <main className="document-area">
           <div className="document-controls">
+            <div className="pdf-search-controls">
+              <Search size={15} />
+              <input type="search" aria-label="Find text in PDF" placeholder="Find text in PDF…" value={pdfSearchTerm} onChange={event => setPdfSearchTerm(event.target.value)} onKeyDown={event => { if (event.key === "Enter") void searchPdf(); }} />
+              <button type="button" className="zoom-fit-button" onClick={() => void searchPdf()} disabled={searchingPdf || !pdfSearchTerm.trim()}>{searchingPdf ? "Searching…" : "Find"}</button>
+              {pdfSearchResults.length > 0 && <span>{pdfSearchResults.length} found</span>}
+            </div>
             <div className="page-controls">
               <button className="icon-button" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}>
                 <ChevronLeft size={18} />
@@ -1919,6 +1955,14 @@ async function rotateCurrentPage() {
               <button className="zoom-fit-button" onClick={() => void fitPageToCanvas("width")} title="Fit width">Fit width</button>
             </div>
           </div>
+          {pdfSearchResults.length > 0 && (
+            <div className="pdf-search-results" aria-label="PDF search results">
+              {pdfSearchResults.slice(0, 30).map((result, index) => (
+                <button type="button" key={index} onClick={() => setPage(result.page)}><strong>Page {result.page}</strong><span>{result.snippet}</span></button>
+              ))}
+              {pdfSearchResults.length > 30 && <span className="pdf-search-more">Showing first 30 of {pdfSearchResults.length} matches.</span>}
+            </div>
+          )}
 
           <div className="canvas-scroll" ref={canvasScrollRef}>
             {loadingError ? (
