@@ -55,7 +55,7 @@ export default function PDFMetadataEditor({ onBack }: Props) {
       pdf.setProducer(metadata.producer);
       pdf.setModificationDate(new Date());
       const bytes = await pdf.save();
-      const blob = new Blob([bytes], { type: "application/pdf" });
+      const blob = new Blob([bytes.slice().buffer as ArrayBuffer], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
