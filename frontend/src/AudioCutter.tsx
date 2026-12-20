@@ -87,7 +87,7 @@ export default function AudioCutter({ onBack }: Props) {
       const downloadUrl = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = downloadUrl;
-      anchor.download = `${file.name.replace(/\.[^.]+$/, "")}-trimmed.wav`;
+      anchor.download = `${file.name.replace(/\.[^.]+$/, "")}-trimmed.mp3`;
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
       setMessage("Trimmed MP3 downloaded. The source file was not changed.");
