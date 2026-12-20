@@ -151,12 +151,12 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         <span className={"bulk-status " + item.status}>{item.status}</span>
         {item.status === "done" && <button type="button" className="bulk-secondary" onClick={() => setExpandedFileId(current => current === item.id ? null : item.id)}>{expandedFileId === item.id ? "Hide pages" : "Preview pages"}</button>}
         <button type="button" className="bulk-remove" aria-label={"Remove " + item.file.name} disabled={running} onClick={() => { setItems(current => current.filter(entry => entry.id !== item.id)); setSelected(current => current.filter(id => id !== item.id)); }}><X size={16} /></button>
-      </div>)}
+       </div>
         {expandedFileId === item.id && item.pageResults && <div className="bulk-page-preview">
           <div className="bulk-page-tabs">{item.pageResults.map(page => <button type="button" key={page.page} className={ (previewPage[item.id] ?? 1) === page.page ? "active" : "" } onClick={() => setPreviewPage(current => ({ ...current, [item.id]: page.page }))}>Page {page.page}</button>)}</div>
           {(() => { const page = item.pageResults?.find(entry => entry.page === (previewPage[item.id] ?? 1)); return page ? <div className="bulk-page-content"><div className="bulk-page-metrics"><span>{page.wordCount} words</span>{page.confidence !== undefined && <span>OCR confidence: {page.confidence.toFixed(1)}%</span>}</div><pre>{page.text || "No text was detected on this page."}</pre></div> : null; })()}
         </div>}
-      </>) )}
+       </>)}
       <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.some(item => item.status !== "done")}>{running ? "Processing batch…" : ocrMode ? "Process pending / failed with OCR" : "Process pending / failed PDFs"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
       {progress && <p className="bulk-progress" role="status">{progress}</p>}
       <p className="bulk-disclaimer">Completed files are skipped on subsequent runs; only queued and failed files are processed. Extraction uses selectable PDF text unless OCR mode is enabled. CSV and TXT exports are extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
