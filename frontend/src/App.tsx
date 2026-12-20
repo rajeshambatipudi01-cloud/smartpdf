@@ -93,7 +93,7 @@ const DocumentAnalysis = React.lazy(
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
-type Tool = "select" | "highlight" | "text" | "rectangle" | "redaction";
+type Tool = "select" | "highlight" | "text" | "rectangle" | "redaction" | "replace";
 
 type Annotation = {
   id: string;
@@ -1139,6 +1139,19 @@ dragRef.current = null;
 return;
 }
 
+if (tool === "replace") {
+const replacement = window.prompt("Enter replacement text:");
+if (replacement?.trim()) {
+  event.currentTarget.setPointerCapture(event.pointerId);
+  dragRef.current = { startX: point.x, startY: point.y };
+  setDrawingRect(null);
+  setSelectedId(null);
+  // Store the replacement temporarily until the user draws the cover area.
+  window.sessionStorage.setItem("statementai-pdf-replacement", replacement.trim());
+}
+return;
+}
+
 if (tool === "text") {
 const note = window.prompt("Enter your note:");
 
@@ -1216,12 +1229,18 @@ setHistory(old => [...old, annotations]);
 setFuture([]);
 }
 } else if (drawingRect && drawingRect.w > 3 && drawingRect.h > 3) {
+const replacementText = tool === "replace" ? window.sessionStorage.getItem("statementai-pdf-replacement") ?? "" : undefined;
+if (tool === "replace") window.sessionStorage.removeItem("statementai-pdf-replacement");
 saveAnnotations([
 ...annotations,
 {
 id: makeId(),
 page,
 type: tool as Exclude<Tool, "select">,
+text: replacementText,
+color: "#292929",
+fontFamily: "Arial",
+fontSize: 13,
 ...drawingRect,
 pageWidth: viewportSize.width,
 pageHeight: viewportSize.height
@@ -1583,6 +1602,18 @@ async function rotateCurrentPage() {
             context.restore();
           }
 
+          if (annotation.type === "replace" && annotation.text) {
+            context.save();
+            context.fillStyle = "#ffffff";
+            context.fillRect(x, y, w, h);
+            context.fillStyle = annotation.color ?? "#292929";
+            const scale = Math.min(scaleX, scaleY);
+            context.font = `${Math.max(8, (annotation.fontSize ?? 13) * scale)}px ${annotation.fontFamily ?? "Arial"}`;
+            context.textBaseline = "top";
+            context.fillText(annotation.text, x + 5 * scaleX, y + 4 * scaleY, Math.max(10, w - 10 * scaleX));
+            context.restore();
+          }
+
           if (annotation.type === "redaction") {
             context.save();
             context.globalAlpha = 1;
@@ -1683,6 +1714,11 @@ async function rotateCurrentPage() {
       id: "redaction",
       label: "Redaction area",
       icon: <Eraser size={17} />
+    },
+    {
+      id: "replace",
+      label: "Replace text",
+      icon: <Type size={17} />
     }
   ];
     return (
@@ -2022,6 +2058,13 @@ async function rotateCurrentPage() {
                         />
                       )}
 
+                      {item.type === "replace" && (
+                        <g>
+                          <rect x={item.x} y={item.y} width={item.w} height={item.h} fill="#ffffff" stroke="#94a3b8" strokeDasharray="3 2" />
+                          <text x={item.x + 5} y={item.y + Math.min(item.h - 3, (item.fontSize ?? 13) + 5)} fill={item.color ?? "#292929"} fontSize={item.fontSize ?? 13} fontFamily={item.fontFamily ?? "Arial"}>{item.text}</text>
+                        </g>
+                      )}
+
                       {item.type === "redaction" && (
                         <g>
                           <rect
@@ -2270,6 +2313,7 @@ async function rotateCurrentPage() {
             {tool === "text" && "Click the document to add a text note."}
             {tool === "rectangle" && "Drag to draw a rectangle."}
             {tool === "redaction" && "Draw over sensitive content. Inspect the flattened exported copy before sharing."}
+            {tool === "replace" && "Draw over the old text, then enter replacement text. This creates a visual overlay, not an edit to the original text object."}
           </p>
           <div className="panel-divider" />
           <h3>Page annotations</h3>
