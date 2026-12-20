@@ -56,16 +56,6 @@ export const conversionOptions: ConversionOption[] = [
     icon: "file-spreadsheet"
   },
   {
-    id: "pdf-to-images",
-    name: "PDF to Images",
-    description: "Convert each PDF page into PNG or JPG.",
-    category: "image-conversion",
-    inputTypes: ["pdf"],
-    outputType: "png",
-    available: true,
-    icon: "image"
-  },
-  {
     id: "images-to-pdf",
     name: "Images to PDF",
     description: "Combine JPG and PNG files into one PDF.",
