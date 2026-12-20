@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { ArrowLeft, BarChart3, GitCompareArrows, FileSearch, Landmark, UploadCloud, Download, LoaderCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, GitCompareArrows, FileSearch, Landmark, UploadCloud, Download, LoaderCircle, ShieldCheck } from "lucide-react";
 import "./ReleaseCompletionWorkspace.css";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -11,7 +11,7 @@ type ReadPdf = { file: File; pages: PageText[] };
 type Tx = { date: string; description: string; amount: number; category: string; page: number; sourceLine: string };
 
 const datePattern = /\b(?:\d{1,2}[/-]\d{1,2}[/-](?:\d{2,4})|\d{4}[/-]\d{1,2}[/-]\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{2,4})\b/;
-const moneyPattern = /(?:₹|INR\s*)?\s*([+-]?\d{1,3}(?:,\d{3})*(?:\.\d{1,2})|[+-]?\d+\.\d{2})\s*(?:DR|CR)?\b/i;
+const moneyPattern = /(?:₹|INR\s*)\s*([+-]?\d[\d,]*(?:\.\d{1,2})?)|([+-]?\d[\d,]*\.\d{2})/i;
 const categoryFor = (value: string) => {
   const s = value.toLowerCase();
   if (/salary|payroll|interest credited|refund|cash deposit/.test(s)) return "Income";
@@ -55,10 +55,10 @@ function extractTransactions(pages: PageText[]): Tx[] {
   const output: Tx[] = [];
   pages.forEach(({ page, text }) => text.split(/\n|(?<=\s{2,})/).map(line => line.trim()).filter(Boolean).forEach(line => {
     const date = line.match(datePattern);
-    const amount = line.match(moneyPattern);
-    if (!date || !amount) return;
-    const value = Number(amount[1].replace(/,/g, ""));
-    if (!Number.isFinite(value) || value === 0) return;
+    if (!date) return;
+    const amount = line.replace(date[0], " ").match(moneyPattern);
+    if (!amount) return;
+    const value = Number((amount[1] ?? amount[2]).replace(/,/g, ""));
     const description = line.replace(date[0], "").replace(amount[0], "").replace(/\s+/g, " ").trim();
     if (description.length < 2) return;
     output.push({ date: date[0], description, amount: /\bDR\b/i.test(line) ? -Math.abs(value) : value, category: categoryFor(description), page, sourceLine: line });
