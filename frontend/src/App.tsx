@@ -46,6 +46,7 @@ import type { PDFDocument as PDFDocumentType } from "pdf-lib";
 
 const loadPdfLib = () => import("pdf-lib");
 import { detectPdfTextTables, recognizePdfTextBlocks, type RecognizedPdfTextBlock } from "./pdfTextRecognition";
+import { verifyFlattenedRedactionPdf } from "./redactionVerification";
 import {
   clearSavedSession,
   loadSavedSession,
@@ -1895,7 +1896,7 @@ async function rotateCurrentPage() {
 
     if (redactionCount > 0) {
       const confirmed = window.confirm(
-        `You marked ${redactionCount} redaction area(s). Export will permanently burn these black areas into a flattened copy. The exported PDF will not have searchable/selectable text. The original file will remain unchanged. Continue?`
+        `You marked ${redactionCount} redaction area(s). Export will render these areas as black pixels in a flattened copy and check that the page count is preserved and no selectable text remains. This check cannot confirm that every sensitive item is fully covered. Inspect every exported page before sharing. The original file will remain unchanged. Continue?`
       );
       if (!confirmed) return;
     }
@@ -2036,6 +2037,9 @@ async function rotateCurrentPage() {
       }
 
       const result = await output.save();
+      if (redactionCount > 0) {
+        await verifyFlattenedRedactionPdf(result, pdf.numPages, pdfWorker);
+      }
       const blob = new Blob(
         [new Uint8Array(result)],
         { type: "application/pdf" }
@@ -2057,7 +2061,7 @@ async function rotateCurrentPage() {
 
       setExportMessage(
         redactionCount > 0
-          ? "Redacted PDF exported as a flattened copy. The original PDF was not changed. Text in the exported copy is not searchable."
+          ? "Redacted PDF exported and checked: page count preserved and no selectable text layer found. Inspect every page visually to confirm the black areas cover all sensitive content. Original PDF unchanged."
           : "Annotated PDF exported as a flattened copy. The original PDF was not changed. Text in the exported copy is not searchable."
       );
     } catch (error) {
