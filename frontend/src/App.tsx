@@ -570,7 +570,7 @@ useEffect(() => {
                 <div><small>Saved documents</small><strong>{recentDocuments.length}</strong><span>Stored in this browser</span></div>
               </article>
               <article className="dashboard-stat-card">
-                <span className="dashboard-stat-icon storage"><HardDrive size={18} /></span>
+                <span className="dashboard-stat-icon storage"><Files size={18} /></span>
                 <div><small>Browser storage used</small><strong>{storageUsage ? formatBytes(storageUsage.usage) : "Checking…"}</strong><span>{storageUsage ? `of ${formatBytes(storageUsage.quota)} available quota` : "Reading local storage"}</span></div>
               </article>
               <article className="dashboard-stat-card">
