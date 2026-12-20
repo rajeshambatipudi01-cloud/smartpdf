@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowLeft, Download, FileLock2, ShieldCheck, UploadCloud } from "lucide-react";
+import { ArrowLeft, FileLock2, ShieldCheck, UploadCloud } from "lucide-react";
 import createQpdf from "@soulehshaikh99/qpdf-wasm";
 import wasmUrl from "@soulehshaikh99/qpdf-wasm/dist/qpdf.wasm?url";
 
