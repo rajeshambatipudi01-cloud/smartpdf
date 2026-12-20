@@ -695,52 +695,116 @@ async function rotatePdf(
   }
 }
 
+async function verifyConversionOutputs(result: ConversionResult): Promise<ConversionResult> {
+  if (!result.success) return result;
+
+  if (result.files.length === 0) {
+    return failure("The conversion did not create an output file. Please try again.");
+  }
+
+  try {
+    for (const file of result.files) {
+      if (!file.blob || file.blob.size <= 0) {
+        throw new Error(`The output "${file.fileName}" is empty.`);
+      }
+
+      if (!file.fileName.trim()) {
+        throw new Error("A converted file has no filename.");
+      }
+
+      if (file.mimeType === "application/pdf" || file.fileName.toLowerCase().endsWith(".pdf")) {
+        const bytes = new Uint8Array(await file.blob.arrayBuffer());
+        const header = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(bytes.length, 1024)));
+
+        if (!header.includes("%PDF-")) {
+          throw new Error(`The output "${file.fileName}" does not have a valid PDF header.`);
+        }
+
+        const checked = await PDFDocument.load(bytes, {
+          ignoreEncryption: false,
+          throwOnInvalidObject: true
+        });
+
+        if (checked.getPageCount() < 1) {
+          throw new Error(`The output "${file.fileName}" contains no pages.`);
+        }
+      }
+    }
+
+    return result;
+  } catch (error) {
+    return failure(
+      error instanceof Error
+        ? `Output verification failed: ${error.message}`
+        : "Output verification failed. The file was not marked as successful."
+    );
+  }
+}
+
 // MAIN CONVERSION DISPATCHER
 
 export async function runPdfConversion(
   request: ConversionRequest,
   onProgress?: (progress: ConversionProgress) => void
 ): Promise<ConversionResult> {
+  if (!request || !Array.isArray(request.files) || request.files.length === 0) {
+    return failure("Add at least one input file before converting.");
+  }
+
+  let result: ConversionResult;
+
   switch (request.operation) {
     case "pdf-to-txt":
-      return pdfToText(request, onProgress);
+      result = await pdfToText(request, onProgress);
+      break;
 
     case "pdf-to-docx":
-      return pdfToDocx(request, onProgress);
+      result = await pdfToDocx(request, onProgress);
+      break;
 
     case "pdf-to-xlsx":
-      return pdfToXlsx(request, onProgress);
+      result = await pdfToXlsx(request, onProgress);
+      break;
 
     case "pdf-to-images":
-      return pdfToImages(request, onProgress);
+      result = await pdfToImages(request, onProgress);
+      break;
 
     case "docx-to-pdf":
-      return docxToPdf(request);
+      result = await docxToPdf(request);
+      break;
 
     case "xlsx-to-pdf":
-      return xlsxToPdf(request);
+      result = await xlsxToPdf(request);
+      break;
 
     case "images-to-pdf":
-      return imagesToPdf(request);
+      result = await imagesToPdf(request);
+      break;
 
     case "merge-pdf":
-      return mergePdf(request);
+      result = await mergePdf(request);
+      break;
 
     case "split-pdf":
-      return splitPdf(request);
+      result = await splitPdf(request);
+      break;
 
     case "watermark-pdf":
-      return watermarkPdf(request);
+      result = await watermarkPdf(request);
+      break;
 
     case "page-numbers":
-      return addPageNumbers(request);
+      result = await addPageNumbers(request);
+      break;
 
     case "rotate-pdf":
-      return rotatePdf(request);
+      result = await rotatePdf(request);
+      break;
 
     default:
-      return failure(
-        "This conversion is not implemented yet."
-      );
+      return failure("This conversion is not implemented yet.");
   }
+
+  return verifyConversionOutputs(result);
 }
