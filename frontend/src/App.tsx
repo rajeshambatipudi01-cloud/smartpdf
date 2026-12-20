@@ -164,7 +164,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -275,8 +275,19 @@ useEffect(() => {
           </div>
         </details>
 
-        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata"].includes(activeView)}>
-          <summary><FileText size={18} /><span>PDF tools</span></summary>
+        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata","pdf-to-word","pdf-to-excel","pdf-to-text","word-to-pdf","excel-to-pdf","images-to-pdf","pdf-rotate"].includes(activeView)}>
+          <summary><FileText size={18} /><span>PDF & conversion tools</span></summary>
+          <div className="nav-folder-items">
+            <button className={`nav-item ${activeView === "pdf-to-word" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-word")}><FileText size={18} /> PDF to Word</button>
+            <button className={`nav-item ${activeView === "pdf-to-excel" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-excel")}><Files size={18} /> PDF to Excel</button>
+            <button className={`nav-item ${activeView === "pdf-to-text" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-text")}><FileText size={18} /> PDF to Text</button>
+            <button className={`nav-item ${activeView === "word-to-pdf" ? "active" : ""}`} onClick={() => setActiveView("word-to-pdf")}><FileText size={18} /> Word to PDF</button>
+            <button className={`nav-item ${activeView === "excel-to-pdf" ? "active" : ""}`} onClick={() => setActiveView("excel-to-pdf")}><Files size={18} /> Excel to PDF</button>
+            <button className={`nav-item ${activeView === "images-to-pdf" ? "active" : ""}`} onClick={() => setActiveView("images-to-pdf")}><FileImage size={18} /> Images to PDF</button>
+            <button className={`nav-item ${activeView === "pdf-images" ? "active" : ""}`} onClick={() => setActiveView("pdf-images")}><FileImage size={18} /> PDF to Images</button>
+            <button className={`nav-item ${activeView === "pdf-merge" ? "active" : ""}`} onClick={() => setActiveView("pdf-merge")}><Files size={18} /> Merge PDFs</button>
+            <button className={`nav-item ${activeView === "pdf-split" ? "active" : ""}`} onClick={() => setActiveView("pdf-split")}><Scissors size={18} /> Split PDF</button>
+            <button className={`nav-item ${activeView === "pdf-rotate" ? "active" : ""}`} onClick={() => setActiveView("pdf-rotate")}><RotateCw size={18} /> Rotate PDF</button>
           <div className="nav-folder-items">
             <button className={`nav-item ${activeView === "pdf-images" ? "active" : ""}`} onClick={() => setActiveView("pdf-images")}><FileImage size={18} /> PDF to Images</button>
             <button className={`nav-item ${activeView === "pdf-merge" ? "active" : ""}`} onClick={() => setActiveView("pdf-merge")}><Files size={18} /> Merge PDFs</button>
@@ -352,7 +363,21 @@ useEffect(() => {
                     ? "PDF Page Numbers"
                     : activeView === "pdf-metadata"
                       ? "PDF Metadata Editor"
-                      : "Dashboard"}
+                      : activeView === "pdf-to-word"
+                        ? "PDF to Word"
+                        : activeView === "pdf-to-excel"
+                          ? "PDF to Excel"
+                          : activeView === "pdf-to-text"
+                            ? "PDF to Text"
+                            : activeView === "word-to-pdf"
+                              ? "Word to PDF"
+                              : activeView === "excel-to-pdf"
+                                ? "Excel to PDF"
+                                : activeView === "images-to-pdf"
+                                  ? "Images to PDF"
+                                  : activeView === "pdf-rotate"
+                                    ? "Rotate PDF"
+                                    : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -372,7 +397,35 @@ useEffect(() => {
           </div>
         </header>
 
-       {activeView === "pdf-images" ? (
+       {activeView === "pdf-to-word" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF to Word...</div>}>
+            <ConverterWorkspace initialOperation="pdf-to-docx" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-to-excel" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF to Excel...</div>}>
+            <ConverterWorkspace initialOperation="pdf-to-xlsx" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-to-text" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF to Text...</div>}>
+            <ConverterWorkspace initialOperation="pdf-to-txt" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "word-to-pdf" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Word to PDF...</div>}>
+            <ConverterWorkspace initialOperation="docx-to-pdf" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "excel-to-pdf" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Excel to PDF...</div>}>
+            <ConverterWorkspace initialOperation="xlsx-to-pdf" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "images-to-pdf" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Images to PDF...</div>}>
+            <ConverterWorkspace initialOperation="images-to-pdf" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-rotate" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Rotation...</div>}>
+            <ConverterWorkspace initialOperation="rotate-pdf" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-images" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF to Images...</div>}>
             <PDFToImages onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
