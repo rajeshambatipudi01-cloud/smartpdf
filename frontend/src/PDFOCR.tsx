@@ -16,6 +16,8 @@ export default function PDFOCR({ onBack }: Props) {
   const [status, setStatus] = useState("");
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
+  const [language, setLanguage] = useState("eng");
+  const [quality, setQuality] = useState("2");
 
   function chooseFile(next?: File) {
     setError("");
@@ -38,7 +40,7 @@ export default function PDFOCR({ onBack }: Props) {
     try {
       setStatus("Opening PDF...");
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-      worker = await createWorker("eng", 1, {
+      worker = await createWorker(language, 1, {
         logger: event => {
           if (event.status === "recognizing text") {
             setStatus("Recognizing text...");
@@ -49,7 +51,7 @@ export default function PDFOCR({ onBack }: Props) {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
         setStatus(`Recognizing page ${pageNumber} of ${pdf.numPages}...`);
         const page = await pdf.getPage(pageNumber);
-        const viewport = page.getViewport({ scale: 2 });
+        const viewport = page.getViewport({ scale: Number(quality) });
         const canvas = document.createElement("canvas");
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
@@ -92,7 +94,7 @@ export default function PDFOCR({ onBack }: Props) {
         <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 14, background: "#e9eaff", color: "#5145cd" }}><FileSearch size={26} /></span>
         <div>
           <h1 style={{ margin: 0 }}>PDF OCR</h1>
-          <p style={{ margin: "6px 0 0", color: "#778198" }}>Extract text from scanned PDFs using English OCR.</p>
+          <p style={{ margin: "6px 0 0", color: "#778198" }}>Extract text from scanned PDFs with selectable language and render quality.</p>
         </div>
       </header>
       <section style={{ padding: 24, border: "1px solid var(--border, #dce2ec)", borderRadius: 16, background: "var(--card, #fff)", display: "grid", gap: 18 }}>
@@ -102,6 +104,26 @@ export default function PDFOCR({ onBack }: Props) {
           <strong>{file ? file.name : "Choose a scanned PDF"}</strong>
           <span style={{ color: "#78849a" }}>OCR runs locally in your browser</span>
         </button>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
+          <label style={{ display: "grid", gap: 7, fontWeight: 600, fontSize: 14 }}>
+            OCR language
+            <select value={language} onChange={event => setLanguage(event.target.value)} disabled={busy} style={{ minHeight: 42, padding: "8px 10px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 9, background: "var(--card, #fff)", color: "inherit" }}>
+              <option value="eng">English</option>
+              <option value="hin">Hindi</option>
+              <option value="tel">Telugu</option>
+              <option value="eng+hin">English + Hindi</option>
+              <option value="eng+tel">English + Telugu</option>
+            </select>
+          </label>
+          <label style={{ display: "grid", gap: 7, fontWeight: 600, fontSize: 14 }}>
+            OCR quality
+            <select value={quality} onChange={event => setQuality(event.target.value)} disabled={busy} style={{ minHeight: 42, padding: "8px 10px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 9, background: "var(--card, #fff)", color: "inherit" }}>
+              <option value="1.5">Fast (1.5×)</option>
+              <option value="2">Balanced (2×)</option>
+              <option value="3">High detail (3×)</option>
+            </select>
+          </label>
+        </div>
         <button className="converter-run" onClick={runOcr} disabled={!file || busy}>
           {busy ? <LoaderCircle className="spin" size={18} /> : <FileSearch size={18} />}
           {busy ? "Running OCR..." : "Extract text with OCR"}
@@ -118,7 +140,7 @@ export default function PDFOCR({ onBack }: Props) {
           </div>
           <textarea readOnly value={result} rows={16} style={{ width: "100%", boxSizing: "border-box", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", color: "inherit", resize: "vertical", fontFamily: "monospace", lineHeight: 1.5 }} />
         </>}
-        <p style={{ margin: 0, color: "#778198", fontSize: 13, lineHeight: 1.6 }}>OCR is language- and image-quality-dependent. The first run may download the English recognition model. Review extracted text before relying on it; OCR can misread numbers and characters in financial statements.</p>
+        <p style={{ margin: 0, color: "#778198", fontSize: 13, lineHeight: 1.6 }}>OCR is language- and image-quality-dependent. The first run may download the selected language model. Higher quality uses more memory and takes longer. Review extracted text before relying on it; OCR can misread numbers and characters in financial statements.</p>
       </section>
     </main>
   );
