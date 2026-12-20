@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, Download, Music2, Scissors, UploadCloud, Play, Pause, RotateCcw } from "lucide-react";
 import * as lamejs from "lamejs";
 import "./AudioCutter.css";
@@ -121,19 +121,19 @@ export default function AudioCutter({ onBack }: Props) {
     else setEnd(Math.max(safe, Math.min(duration, start + 0.05)));
   }
 
-  function pointerTime(event: React.PointerEvent<HTMLDivElement>) {
+  function pointerTime(event: PointerEvent<HTMLDivElement>) {
     const rect = waveformRef.current?.getBoundingClientRect();
     if (!rect || !duration) return 0;
     return clamp((event.clientX - rect.left) / rect.width, 0, 1) * duration;
   }
-  function onWavePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  function onWavePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (!duration) return;
     const time = pointerTime(event);
     dragTarget.current = Math.abs(time - start) <= Math.abs(time - end) ? "start" : "end";
     event.currentTarget.setPointerCapture(event.pointerId);
     setBoundary(dragTarget.current, time);
   }
-  function onWavePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+  function onWavePointerMove(event: PointerEvent<HTMLDivElement>) {
     if (dragTarget.current) setBoundary(dragTarget.current, pointerTime(event));
   }
   function onWavePointerUp() { dragTarget.current = null; }
