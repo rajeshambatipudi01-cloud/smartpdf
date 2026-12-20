@@ -847,6 +847,7 @@ const [selectedTextBlockId, setSelectedTextBlockId] = useState<string | null>(nu
 const [selectedTextBlockIds, setSelectedTextBlockIds] = useState<string[]>([]);
 const [textBlockFilter, setTextBlockFilter] = useState("");
 const [selectedTextRect, setSelectedTextRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+const [sampledTextColor, setSampledTextColor] = useState("#292929");
 const [recognitionLoading, setRecognitionLoading] = useState(false);
 const [recognitionError, setRecognitionError] = useState("");
 const [searchingPdf, setSearchingPdf] = useState(false);
@@ -881,6 +882,38 @@ const selectedAnnotation = annotations.find(
 );
 const selectedTextBlock = recognizedTextBlocks.find(item => item.id === selectedTextBlockId) ?? null;
 const detectedTextTables = detectPdfTextTables(recognizedTextBlocks);
+function sampleSelectedTextColor() {
+  const canvas = canvasRef.current;
+  if (!canvas || !selectedTextRect || !viewportSize.width || !viewportSize.height) {
+    setExportMessage("Select a text block after the page has rendered.");
+    return;
+  }
+  try {
+    const scaleX = canvas.width / viewportSize.width;
+    const scaleY = canvas.height / viewportSize.height;
+    const left = Math.max(0, Math.floor(selectedTextRect.x * scaleX));
+    const top = Math.max(0, Math.floor(selectedTextRect.y * scaleY));
+    const width = Math.min(canvas.width - left, Math.max(1, Math.ceil(selectedTextRect.w * scaleX)));
+    const height = Math.min(canvas.height - top, Math.max(1, Math.ceil(selectedTextRect.h * scaleY)));
+    const data = canvas.getContext("2d")?.getImageData(left, top, width, height).data;
+    if (!data) throw new Error("Could not read rendered PDF pixels.");
+    const counts = new Map<string, number>();
+    for (let i = 0; i < data.length; i += 4) {
+      const r = Math.min(255, Math.round(data[i] / 16) * 16);
+      const g = Math.min(255, Math.round(data[i + 1] / 16) * 16);
+      const b = Math.min(255, Math.round(data[i + 2] / 16) * 16);
+      if (r > 240 && g > 240 && b > 240) continue;
+      const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+      counts.set(hex, (counts.get(hex) ?? 0) + 1);
+    }
+    const winner = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!winner) throw new Error("No foreground pixels found in the selected region.");
+    setSampledTextColor(winner);
+    setExportMessage("Sampled visible color " + winner + ". This is a rendered-pixel estimate, not original PDF color metadata.");
+  } catch (error) {
+    setExportMessage(error instanceof Error ? error.message : "Color sampling failed.");
+  }
+}
 function exportDetectedPageText() {
   if (!recognizedTextBlocks.length) {
     setExportMessage("No selectable text is available on this page.");
@@ -2303,6 +2336,11 @@ async function rotateCurrentPage() {
               <div><dt>Line ending</dt><dd>{selectedTextBlock.hasEOL ? "End of line" : "Continues"}</dd></div>
             </dl>
             <p className="inspector-note">These are PDF text-extraction estimates. Original font colour and editable text-object data are not currently exposed.</p>
+            <div className="recognized-text-bulk-actions">
+              <button type="button" className="secondary-button" onClick={sampleSelectedTextColor} disabled={!selectedTextRect}>Sample visible color</button>
+              <span className="inspector-note"><span aria-hidden="true" style={{ display: "inline-block", width: 14, height: 14, backgroundColor: sampledTextColor, border: "1px solid currentColor", verticalAlign: "middle", marginRight: 6 }} />{sampledTextColor}</span>
+              <button type="button" className="secondary-button" onClick={() => setSampledTextColor("#292929")}>Reset sample</button>
+            </div>
             <button type="button" className="secondary-button" onClick={() => {
               if (!selectedTextRect || !viewportSize.width || !viewportSize.height) {
                 setExportMessage("Text position is not ready yet. Select the block again after the page finishes rendering.");
