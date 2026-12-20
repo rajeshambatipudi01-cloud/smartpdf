@@ -1,60 +1,80 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Download, Music2, Scissors, UploadCloud } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Download, Music2, Scissors, UploadCloud, Play, Pause, RotateCcw } from "lucide-react";
 import * as lamejs from "lamejs";
+import "./AudioCutter.css";
 
 type Props = { onBack: () => void };
+type Mode = "extract" | "delete";
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const formatTime = (value: number) => {
-  if (!Number.isFinite(value)) return "0:00";
+  if (!Number.isFinite(value)) return "00:00.00";
   const minutes = Math.floor(value / 60);
-  const seconds = Math.floor(value % 60);
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  return `${String(minutes).padStart(2, "0")}:${(value % 60).toFixed(2).padStart(5, "0")}`;
 };
 
-function encodeMp3(buffer: AudioBuffer, start: number, end: number) {
-  const sampleRate = buffer.sampleRate;
-  const first = Math.floor(start * sampleRate);
-  const last = Math.min(buffer.length, Math.floor(end * sampleRate));
+function encodeMp3(buffer: AudioBuffer, start: number, end: number, mode: Mode, fadeIn: boolean, fadeOut: boolean) {
+  const rate = buffer.sampleRate;
+  const first = Math.floor(start * rate);
+  const last = Math.min(buffer.length, Math.floor(end * rate));
   const channels = Math.min(2, buffer.numberOfChannels);
-  const encoder = new lamejs.Mp3Encoder(channels, sampleRate, 128);
   const left = buffer.getChannelData(0);
   const right = channels === 2 ? buffer.getChannelData(1) : undefined;
+  const ranges = mode === "extract" ? [[first, last]] : [[0, first], [last, buffer.length]];
+  const totalSamples = ranges.reduce((sum, range) => sum + Math.max(0, range[1] - range[0]), 0);
+  if (!totalSamples) throw new Error("The selected range leaves no audio to export.");
+  const encoder = new lamejs.Mp3Encoder(channels, rate, 128);
   const chunks: Uint8Array[] = [];
   const frameSize = 1152;
-
-  for (let offset = first; offset < last; offset += frameSize) {
-    const count = Math.min(frameSize, last - offset);
-    const leftPcm = new Int16Array(count);
-    const rightPcm = channels === 2 ? new Int16Array(count) : undefined;
-    for (let i = 0; i < count; i++) {
-      const l = Math.max(-1, Math.min(1, left[offset + i]));
-      leftPcm[i] = l < 0 ? l * 32768 : l * 32767;
-      if (rightPcm && right) {
-        const r = Math.max(-1, Math.min(1, right[offset + i]));
-        rightPcm[i] = r < 0 ? r * 32768 : r * 32767;
+  let outputOffset = 0;
+  const fadeLength = Math.min(Math.floor(rate * 2), Math.floor(totalSamples / 2));
+  for (const [rangeStart, rangeEnd] of ranges) {
+    for (let offset = rangeStart; offset < rangeEnd; offset += frameSize) {
+      const count = Math.min(frameSize, rangeEnd - offset);
+      const lPcm = new Int16Array(count);
+      const rPcm = channels === 2 ? new Int16Array(count) : undefined;
+      for (let i = 0; i < count; i++) {
+        const outputIndex = outputOffset + i;
+        let gain = 1;
+        if (fadeIn && outputIndex < fadeLength) gain *= outputIndex / Math.max(1, fadeLength);
+        const remaining = totalSamples - outputIndex - 1;
+        if (fadeOut && remaining < fadeLength) gain *= remaining / Math.max(1, fadeLength);
+        const l = clamp(left[offset + i] * gain, -1, 1);
+        lPcm[i] = l < 0 ? l * 32768 : l * 32767;
+        if (rPcm && right) {
+          const r = clamp(right[offset + i] * gain, -1, 1);
+          rPcm[i] = r < 0 ? r * 32768 : r * 32767;
+        }
       }
+      const encoded = rPcm ? encoder.encodeBuffer(lPcm, rPcm) : encoder.encodeBuffer(lPcm);
+      if (encoded.length) chunks.push(new Uint8Array(encoded));
+      outputOffset += count;
     }
-    const encoded = channels === 2 && rightPcm
-      ? encoder.encodeBuffer(leftPcm, rightPcm)
-      : encoder.encodeBuffer(leftPcm);
-    if (encoded.length) chunks.push(new Uint8Array(encoded));
   }
-
-  const finalChunk = encoder.flush();
-  if (finalChunk.length) chunks.push(new Uint8Array(finalChunk));
+  const tail = encoder.flush();
+  if (tail.length) chunks.push(new Uint8Array(tail));
   return new Blob(chunks.map(chunk => chunk.slice().buffer as ArrayBuffer), { type: "audio/mpeg" });
 }
 
 export default function AudioCutter({ onBack }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const waveformRef = useRef<HTMLDivElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [url, setUrl] = useState("");
+  const [decoded, setDecoded] = useState<AudioBuffer | null>(null);
   const [duration, setDuration] = useState(0);
   const [start, setStart] = useState(0);
   const [end, setEnd] = useState(0);
+  const [mode, setMode] = useState<Mode>("extract");
+  const [fadeIn, setFadeIn] = useState(false);
+  const [fadeOut, setFadeOut] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [peaks, setPeaks] = useState<number[]>([]);
+  const dragTarget = useRef<"start" | "end" | null>(null);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
@@ -67,65 +87,133 @@ export default function AudioCutter({ onBack }: Props) {
     }
     const nextUrl = URL.createObjectURL(next);
     setFile(next); setUrl(nextUrl); setDuration(0); setStart(0); setEnd(0);
-  }
-
-  function ready() {
-    const value = audioRef.current?.duration ?? 0;
-    if (Number.isFinite(value) && value > 0) {
-      setDuration(value); setEnd(value);
-    } else setError("This audio format could not be decoded by your browser.");
-  }
-
-  async function exportClip() {
-    if (!file || end <= start) { setError("Choose a valid start and end time."); return; }
-    setBusy(true); setError(""); setMessage("");
-    let context: AudioContext | undefined;
+    setDecoded(null); setPeaks([]); setCurrentTime(0);
     try {
-      context = new AudioContext();
-      const decoded = await context.decodeAudioData(await file.arrayBuffer());
-      const blob = encodeMp3(decoded, start, end);
-      const downloadUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = downloadUrl;
-      anchor.download = `${file.name.replace(/\.[^.]+$/, "")}-trimmed.mp3`;
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
-      setMessage("Trimmed MP3 downloaded. The source file was not changed.");
+      const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) throw new Error("Web Audio is not supported in this browser.");
+      const context = new AudioContextClass();
+      try {
+        const buffer = await context.decodeAudioData(await next.arrayBuffer());
+        setDecoded(buffer);
+        setDuration(buffer.duration);
+        setEnd(buffer.duration);
+        const data = buffer.getChannelData(0);
+        const bucketCount = 120;
+        const bucketSize = Math.max(1, Math.floor(data.length / bucketCount));
+        const values = Array.from({ length: bucketCount }, (_, index) => {
+          let peak = 0;
+          const from = index * bucketSize;
+          const to = Math.min(data.length, from + bucketSize);
+          for (let i = from; i < to; i += 8) peak = Math.max(peak, Math.abs(data[i]));
+          return Math.max(0.06, peak);
+        });
+        setPeaks(values);
+      } finally { await context.close(); }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not trim this audio file.");
-    } finally {
-      await context?.close();
-      setBusy(false);
+      setError(err instanceof Error ? err.message : "This audio could not be decoded by your browser.");
+      setFile(null); setUrl("");
     }
   }
 
+  function setBoundary(which: "start" | "end", value: number) {
+    const safe = clamp(value, 0, duration);
+    if (which === "start") setStart(Math.min(safe, Math.max(0, end - 0.05)));
+    else setEnd(Math.max(safe, Math.min(duration, start + 0.05)));
+  }
+
+  function pointerTime(event: React.PointerEvent<HTMLDivElement>) {
+    const rect = waveformRef.current?.getBoundingClientRect();
+    if (!rect || !duration) return 0;
+    return clamp((event.clientX - rect.left) / rect.width, 0, 1) * duration;
+  }
+  function onWavePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (!duration) return;
+    const time = pointerTime(event);
+    dragTarget.current = Math.abs(time - start) <= Math.abs(time - end) ? "start" : "end";
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setBoundary(dragTarget.current, time);
+  }
+  function onWavePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (dragTarget.current) setBoundary(dragTarget.current, pointerTime(event));
+  }
+  function onWavePointerUp() { dragTarget.current = null; }
+
+  async function exportClip() {
+    if (!decoded || end <= start) { setError("Choose a valid start and end time."); return; }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const blob = encodeMp3(decoded, start, end, mode, fadeIn, fadeOut);
+      const downloadUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = downloadUrl;
+      anchor.download = `${file?.name.replace(/\.[^.]+$/, "") || "audio"}-${mode === "extract" ? "clip" : "edited"}.mp3`;
+      document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 3000);
+      setMessage(`MP3 exported successfully. ${mode === "extract" ? "Selected audio extracted." : "Selected audio removed."} Original file unchanged.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not export this audio.");
+    } finally { setBusy(false); }
+  }
+
   const selected = Math.max(0, end - start);
-  return <main style={{ maxWidth: 900, margin: "0 auto", padding: "28px 24px", color: "var(--text, #172033)" }}>
-    <button className="converter-back" onClick={onBack}><ArrowLeft size={18} /> Dashboard</button>
-    <header style={{ display: "flex", alignItems: "center", gap: 14, margin: "24px 0" }}>
-      <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 14, background: "#e9eaff", color: "#5145cd" }}><Scissors size={26} /></span>
-      <div><h1 style={{ margin: 0 }}>MP3 Cutter</h1><p style={{ margin: "6px 0 0", color: "#778198" }}>Trim an audio section by choosing start and end times.</p></div>
+  const outputDuration = mode === "extract" ? selected : Math.max(0, duration - selected);
+  const selectionLeft = duration ? (start / duration) * 100 : 0;
+  const selectionWidth = duration ? (selected / duration) * 100 : 0;
+  const bars = useMemo(() => peaks.map((peak, index) => <span key={index} style={{ height: `${Math.max(7, peak * 100)}%` }} />), [peaks]);
+
+  return <main className="audio-cutter-page">
+    <button className="converter-back audio-back" onClick={onBack}><ArrowLeft size={18} /> Dashboard</button>
+    <header className="audio-heading">
+      <span className="audio-heading-icon"><Scissors size={25} /></span>
+      <div><h1>MP3 Cutter</h1><p>Trim, extract or remove an audio section with precision.</p></div>
     </header>
-    <section style={{ padding: 24, border: "1px solid var(--border, #dce2ec)", borderRadius: 16, background: "var(--card, #fff)" }}>
+    <section className="audio-editor-card">
       <input ref={inputRef} hidden type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.webm,audio/*" onChange={event => { void loadAudio(event.target.files?.[0]); event.target.value = ""; }} />
-      <button type="button" onClick={() => inputRef.current?.click()} style={{ width: "100%", minHeight: 115, border: "2px dashed #b9c4d8", borderRadius: 14, background: "#f8faff", color: "#334155", cursor: "pointer", display: "grid", placeContent: "center", gap: 8 }}>
-        <UploadCloud size={29} /><strong>{file ? file.name : "Choose an audio file"}</strong><span style={{ color: "#78849a" }}>MP3, WAV, M4A, AAC, OGG or WebM</span>
+      <button type="button" className="audio-dropzone" onClick={() => inputRef.current?.click()}>
+        <UploadCloud size={25} /><strong>{file ? file.name : "Choose an audio file"}</strong><span>MP3, WAV, M4A, AAC, OGG or WebM</span>
       </button>
-      {file && <>
-        <audio ref={audioRef} src={url} controls onLoadedMetadata={ready} style={{ width: "100%", marginTop: 22 }} />
-        {duration > 0 && <div style={{ marginTop: 24, display: "grid", gap: 18 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong><Music2 size={17} /> Select clip</strong><span>{formatTime(selected)} selected / {formatTime(duration)} total</span></div>
-          <label style={{ display: "grid", gap: 8 }}>Start: {formatTime(start)}<input type="range" min="0" max={duration} step="0.01" value={start} onChange={event => setStart(Math.min(Number(event.target.value), end - 0.01))} /></label>
-          <label style={{ display: "grid", gap: 8 }}>End: {formatTime(end)}<input type="range" min="0" max={duration} step="0.01" value={end} onChange={event => setEnd(Math.max(Number(event.target.value), start + 0.01))} /></label>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <button className="secondary-button" onClick={() => { setStart(0); setEnd(duration); }}>Reset selection</button>
-            <button className="converter-run" onClick={exportClip} disabled={busy || end <= start}><Download size={18} /> {busy ? "Processing..." : "Export trimmed audio (MP3)"}</button>
+      {decoded && <>
+        <div className="audio-wave-wrap">
+          <div className="audio-waveform" ref={waveformRef} onPointerDown={onWavePointerDown} onPointerMove={onWavePointerMove} onPointerUp={onWavePointerUp} onPointerCancel={onWavePointerUp}>
+            <div className="audio-wave-bars">{bars}</div>
+            <div className="audio-wave-dim" style={{ left: 0, width: `${selectionLeft}%` }} />
+            <div className="audio-wave-dim" style={{ left: `${selectionLeft + selectionWidth}%`, right: 0 }} />
+            <div className="audio-wave-selection" style={{ left: `${selectionLeft}%`, width: `${selectionWidth}%` }} />
+            <span className="audio-wave-handle start" style={{ left: `${selectionLeft}%` }} />
+            <span className="audio-wave-handle end" style={{ left: `${selectionLeft + selectionWidth}%` }} />
+            <span className="audio-playhead" style={{ left: `${duration ? currentTime / duration * 100 : 0}%` }} />
           </div>
-        </div>}
+          <div className="audio-time-row"><span>{formatTime(0)}</span><span>{formatTime(duration)}</span></div>
+        </div>
+        <div className="audio-player-row">
+          <button className="audio-play-button" onClick={() => { const audio = audioRef.current; if (!audio) return; if (audio.paused) void audio.play(); else audio.pause(); }} aria-label={playing ? "Pause audio" : "Play audio"}>{playing ? <Pause /> : <Play />}</button>
+          <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
+          <audio ref={audioRef} src={url} onTimeUpdate={event => setCurrentTime(event.currentTarget.currentTime)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
+        </div>
+        <div className="audio-mode-row">
+          <button className={mode === "extract" ? "audio-mode active" : "audio-mode"} onClick={() => setMode("extract")}><span />Extract selected</button>
+          <button className={mode === "delete" ? "audio-mode active" : "audio-mode"} onClick={() => setMode("delete")}><span />Delete selected</button>
+        </div>
+        <div className="audio-time-controls">
+          <div className="audio-section-label">Cut from</div>
+          <label>Start time<input type="number" min="0" max={duration} step="0.01" value={start.toFixed(2)} onChange={event => setBoundary("start", Number(event.target.value))} /></label>
+          <span className="audio-to">to</span>
+          <label>End time<input type="number" min="0" max={duration} step="0.01" value={end.toFixed(2)} onChange={event => setBoundary("end", Number(event.target.value))} /></label>
+          <div className="audio-range-row">
+            <label>Start <input type="range" min="0" max={duration} step="0.01" value={start} onChange={event => setBoundary("start", Number(event.target.value))} /></label>
+            <label>End <input type="range" min="0" max={duration} step="0.01" value={end} onChange={event => setBoundary("end", Number(event.target.value))} /></label>
+          </div>
+        </div>
+        <div className="audio-effects-row">
+          <label><input type="checkbox" checked={fadeIn} onChange={event => setFadeIn(event.target.checked)} />Fade in</label>
+          <label><input type="checkbox" checked={fadeOut} onChange={event => setFadeOut(event.target.checked)} />Fade out</label>
+        </div>
+        <div className="audio-output-row"><span>Final output</span><strong>{formatTime(outputDuration)}</strong><button className="audio-reset" onClick={() => { setStart(0); setEnd(duration); setMode("extract"); setFadeIn(false); setFadeOut(false); }}><RotateCcw size={15} /> Reset</button></div>
+        <button className="audio-export-button" onClick={() => void exportClip()} disabled={busy || outputDuration <= 0}><Download size={18} />{busy ? "Processing audio..." : "Export MP3"}</button>
       </>}
-      {error && <p role="alert" style={{ color: "#dc2626" }}>{error}</p>}
-      {message && <p role="status" style={{ color: "#15803d" }}>{message}</p>}
-      <p style={{ marginTop: 20, color: "#778198", fontSize: 13 }}>Processing and MP3 encoding happen locally in your browser. The original audio file is not changed.</p>
+      {error && <p className="audio-feedback error" role="alert">{error}</p>}
+      {message && <p className="audio-feedback success" role="status">{message}</p>}
+      <p className="audio-privacy-note"><Music2 size={14} /> Audio is decoded and encoded locally in your browser. Your original file is not modified.</p>
     </section>
   </main>;
 }
