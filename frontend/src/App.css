@@ -4020,3 +4020,129 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
   box-shadow: 0 0 0 1000px #121d30 inset !important;
   caret-color: #edf3fc;
 }
+
+
+/* Shared dark premium styling for every ConverterWorkspace operation. */
+.app-shell .dashboard-main .converter-page {
+  min-height: calc(100vh - 76px);
+  margin: 0 -42px -45px;
+  padding: 0 42px 48px;
+  background: #0d1020 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-header {
+  background: #101629 !important;
+  border-bottom: 1px solid #26334b !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-heading h1,
+.app-shell .dashboard-main .converter-page .converter-work-heading h2,
+.app-shell .dashboard-main .converter-page .converter-intro h2,
+.app-shell .dashboard-main .converter-page .converter-card strong,
+.app-shell .dashboard-main .converter-page .sa-manager-heading h3,
+.app-shell .dashboard-main .converter-page .converter-results h3 {
+  color: #f1f5fc !important;
+}
+.app-shell .dashboard-main .converter-page .converter-heading p,
+.app-shell .dashboard-main .converter-page .converter-work-heading p,
+.app-shell .dashboard-main .converter-page .converter-intro p,
+.app-shell .dashboard-main .converter-page .converter-card > span:not(.converter-card-icon),
+.app-shell .dashboard-main .converter-page .converter-privacy-note,
+.app-shell .dashboard-main .converter-page .sa-muted {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-back,
+.app-shell .dashboard-main .converter-page .converter-reset {
+  background: #17243a !important;
+  border: 1px solid #344761 !important;
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-back:hover,
+.app-shell .dashboard-main .converter-page .converter-reset:hover {
+  background: #203653 !important;
+  border-color: #628cf0 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-work-area,
+.app-shell .dashboard-main .converter-page .converter-card,
+.app-shell .dashboard-main .converter-page .sa-file-manager,
+.app-shell .dashboard-main .converter-page .converter-results,
+.app-shell .dashboard-main .converter-page .converter-option,
+.app-shell .dashboard-main .converter-page .converter-progress {
+  background: #121d30 !important;
+  border-color: #293851 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-dropzone {
+  background: #15243a !important;
+  border: 1px dashed #52709a !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-dropzone:hover,
+.app-shell .dashboard-main .converter-page .converter-dropzone.dragging {
+  background: #1a2d49 !important;
+  border-color: #7ca7f8 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-upload-icon {
+  background: #203858 !important;
+  color: #9fc4ff !important;
+}
+.app-shell .dashboard-main .converter-page .converter-dropzone > span:not(.converter-upload-icon):not(.converter-browse) {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-browse {
+  background: #315de8 !important;
+  color: #fff !important;
+}
+.app-shell .dashboard-main .converter-page .converter-option label,
+.app-shell .dashboard-main .converter-page .converter-option span,
+.app-shell .dashboard-main .converter-page .sa-file-details strong,
+.app-shell .dashboard-main .converter-page .converter-file strong {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .converter-page input:not([type="file"]):not([type="range"]):not([type="color"]),
+.app-shell .dashboard-main .converter-page select,
+.app-shell .dashboard-main .converter-page textarea,
+.app-shell .dashboard-main .converter-page .sa-manager-tools button,
+.app-shell .dashboard-main .converter-page .sa-manager-tools select,
+.app-shell .dashboard-main .converter-page .sa-manager-heading button,
+.app-shell .dashboard-main .converter-page .sa-bulk-tools button {
+  background: #0d1728 !important;
+  border-color: #344761 !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main .converter-page input::placeholder,
+.app-shell .dashboard-main .converter-page textarea::placeholder {
+  color: #8293ad !important;
+}
+.app-shell .dashboard-main .converter-page .sa-file-card,
+.app-shell .dashboard-main .converter-page .converter-file {
+  background: #152238 !important;
+  border-color: #344761 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .converter-page .sa-file-preview {
+  background: #203858 !important;
+  color: #b8d2ff !important;
+}
+.app-shell .dashboard-main .converter-page .converter-alert.error {
+  background: #3a1d2a !important;
+  border-color: #7f3947 !important;
+  color: #ffc2cb !important;
+}
+.app-shell .dashboard-main .converter-page .converter-alert.success {
+  background: #12352f !important;
+  border-color: #276b5b !important;
+  color: #a7f3d0 !important;
+}
+.app-shell .dashboard-main .converter-page .converter-run,
+.app-shell .dashboard-main .converter-page .converter-download-all {
+  color: #fff !important;
+}
+@media (max-width: 700px) {
+  .app-shell .dashboard-main .converter-page {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
