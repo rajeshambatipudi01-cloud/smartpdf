@@ -566,61 +566,6 @@ useEffect(() => {
               <span className="upload-hint">Supported format: PDF</span>
             </section>
 
-            <section className="quick-section">
-              <div className="section-heading">
-                <div>
-                  <h2>Explore your workspace</h2>
-                  <p>Choose what you want to do next.</p>
-                </div>
-              </div>
-
-              <div className="quick-grid dashboard-quick-grid">
-                <button
-                  type="button"
-                  className="quick-card dashboard-action-card"
-                  onClick={() => inputRef.current?.click()}
-                >
-                  <div className="quick-icon blue"><FileText size={21} /></div>
-                  <strong>View PDF</strong>
-                  <span>Open and navigate PDF documents.</span>
-                  <ArrowUpRight size={18} />
-                </button>
-
-                <button
-                  type="button"
-                  className="quick-card dashboard-action-card"
-                  onClick={() => inputRef.current?.click()}
-                >
-                  <div className="quick-icon purple"><Highlighter size={21} /></div>
-                  <strong>PDF Editor</strong>
-                  <span>Highlight, annotate and add notes.</span>
-                  <ArrowUpRight size={18} />
-                </button>
-
-                <button
-                  type="button"
-                  className="quick-card dashboard-action-card"
-                  onClick={() => setActiveView("converter")}
-                >
-                  <div className="quick-icon orange"><FileUp size={21} /></div>
-                  <strong>Convert Documents</strong>
-                  <span>Convert documents between formats.</span>
-                  <ArrowUpRight size={18} />
-                </button>
-
-                <button
-                  type="button"
-                  className="quick-card dashboard-action-card"
-                  onClick={() => setActiveView("privacy")}
-                >
-                  <div className="quick-icon green"><ShieldCheck size={21} /></div>
-                  <strong>Image Converter</strong>
-                  <span>Convert JPG, PNG, HEIC and WEBP images.</span>
-                  <ArrowUpRight size={18} />
-                </button>
-              </div>
-            </section>
-
             <section className="recent-section">
               <div className="section-heading">
                 <div>
