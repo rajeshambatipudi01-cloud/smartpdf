@@ -83,6 +83,8 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
   const [results, setResults] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState({ done: 0, total: 0, current: "" });
+  const cancelRequested = useRef(false);
 
   useEffect(() => () => results.forEach(item => URL.revokeObjectURL(item.url)), [results]);
 
@@ -96,11 +98,15 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
     const amount = Number(target);
     if (!files.length) { setError("Choose at least one image."); return; }
     if (!Number.isFinite(amount) || amount <= 0) { setError("Enter a target size greater than zero."); return; }
+    cancelRequested.current = false;
     setBusy(true); setError("");
+    setProgress({ done: 0, total: files.length, current: files[0]?.name || "" });
     const next: Result[] = [];
     try {
       const targetBytes = bytesFor(amount, unit);
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
+        if (cancelRequested.current) break;
+        setProgress({ done: index, total: files.length, current: file.name });
         const image = await loadImage(file);
         const output = await compressToTarget(image, targetBytes);
         next.push({
@@ -113,12 +119,14 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
           height: output.height,
           metTarget: output.metTarget
         });
+        setProgress({ done: index + 1, total: files.length, current: file.name });
+        if (cancelRequested.current) break;
       }
       setResults(next);
     } catch (cause) {
       next.forEach(item => URL.revokeObjectURL(item.url));
       setError(cause instanceof Error ? cause.message : "Compression failed.");
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setProgress(current => ({ ...current, current: "" })); }
   };
 
   const download = (item: Result) => {
@@ -137,7 +145,14 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
         <p>Images are processed locally in your browser. Output is JPEG.</p>
         <input ref={inputRef} type="file" accept="image/*,.heic,.heif" multiple hidden
           onChange={event => chooseFiles(Array.from(event.target.files || []))} />
-        <button className="secondary-button" onClick={() => inputRef.current?.click()}><ImagePlus size={16} /> Select images</button>
+        <div
+          onDragOver={event => { event.preventDefault(); }}
+          onDrop={event => { event.preventDefault(); if (!busy) chooseFiles(Array.from(event.dataTransfer.files)); }}
+          style={{ border: "1.5px dashed var(--border, #cbd5e1)", borderRadius: 12, padding: 18, textAlign: "center", margin: "12px 0" }}
+        >
+          <p style={{ marginTop: 0 }}>Drag and drop images here</p>
+          <button className="secondary-button" type="button" disabled={busy} onClick={() => inputRef.current?.click()}><ImagePlus size={16} /> Select images</button>
+        </div>
         <p>{files.length} image(s) selected</p>
         {files.map(file => <div key={`${file.name}-${file.lastModified}`}>{file.name} — {formatBytes(file.size)}</div>)}
         <div className="image-converter-options" style={{ marginTop: 20 }}>
@@ -156,6 +171,13 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
         <button className="primary-button" disabled={busy || !files.length} onClick={compress} style={{ marginTop: 18 }}>
           {busy ? "Compressing…" : "Compress images"}
         </button>
+        {busy && <>
+          <div role="status" aria-live="polite" style={{ marginTop: 14, fontSize: 13 }}>
+            {progress.current ? `Processing ${progress.current}` : "Preparing images"} — {progress.done} of {progress.total} complete
+          </div>
+          <progress value={progress.done} max={Math.max(progress.total, 1)} style={{ width: "100%", marginTop: 8 }} />
+          <button type="button" className="secondary-button" onClick={() => { cancelRequested.current = true; }} style={{ marginTop: 8 }}>Stop after current image</button>
+        </>}
         <button className="secondary-button" onClick={() => { chooseFiles([]); if (inputRef.current) inputRef.current.value = ""; }} style={{ marginLeft: 8 }}><RefreshCw size={15} /> Reset</button>
         {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
         {results.length > 0 && <div style={{ marginTop: 26 }}>
