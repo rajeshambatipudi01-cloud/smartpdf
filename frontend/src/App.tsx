@@ -348,7 +348,8 @@ useEffect(() => {
               : activeView === "excel-to-pdf" ? "Excel to PDF"
               : activeView === "images-to-pdf" ? "Images to PDF"
               : activeView === "pdf-rotate" ? "Rotate PDF"
-              : activeView === "pdf-protect" ? "Protect PDF"\n              : activeView === "pdf-unlock" ? "Unlock PDF"
+              : activeView === "pdf-protect" ? "Protect PDF"
+              : activeView === "pdf-unlock" ? "Unlock PDF"
               : activeView === "audio-cutter" ? "MP3 Cutter"
               : "Dashboard"}
           </div>
@@ -426,7 +427,11 @@ useEffect(() => {
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Metadata Editor...</div>}>
             <PDFMetadataEditor onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-        ) : activeView === "pdf-unlock" ? (\n          <React.Suspense fallback={<div className="loading-screen">Loading PDF Unlock...</div>}>\n            <PDFUnlock onBack={() => setActiveView("dashboard")} />\n          </React.Suspense>\n        ) : activeView === "pdf-protect" ? (
+        ) : activeView === "pdf-unlock" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Unlock...</div>}>
+            <PDFUnlock onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-protect" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Protection...</div>}>
             <PDFProtect onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
