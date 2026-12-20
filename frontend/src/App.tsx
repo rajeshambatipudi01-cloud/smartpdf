@@ -314,6 +314,10 @@ useEffect(() => {
               : activeView === "pdf-protect" ? "Protect PDF"
               : activeView === "pdf-unlock" ? "Unlock PDF"
               : activeView === "audio-cutter" ? "MP3 Cutter"
+              : activeView === "image-library" ? "Image tools"
+              : activeView === "pdf-library" ? "PDF & conversion tools"
+              : activeView === "audio-library" ? "Audio tools"
+              : activeView === "document-library" ? "Document tools"
               : "Dashboard"}
           </div>
 
