@@ -4367,3 +4367,141 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
     height: 150px !important;
   }
 }
+
+
+/* StatementAI PDF Editor: cohesive dark editing workspace. */
+.app-shell .dashboard-main .workspace {
+  background: #0b1120 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .workspace .workspace-topbar,
+.app-shell .dashboard-main .workspace .editor-toolbar {
+  background: #111b2e !important;
+  border-color: #2a3952 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .workspace .workspace-brand strong,
+.app-shell .dashboard-main .workspace .document-title,
+.app-shell .dashboard-main .workspace .workspace-brand span {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .workspace .workspace-actions .secondary-button,
+.app-shell .dashboard-main .workspace .workspace-brand .icon-button,
+.app-shell .dashboard-main .workspace .tool-button,
+.app-shell .dashboard-main .workspace .document-controls .icon-button,
+.app-shell .dashboard-main .workspace .page-thumbnail-actions .icon-button,
+.app-shell .dashboard-main .workspace .properties-panel button {
+  background: #1a2940 !important;
+  border: 1px solid #344761 !important;
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main .workspace .workspace-actions .secondary-button:hover,
+.app-shell .dashboard-main .workspace .tool-button:hover,
+.app-shell .dashboard-main .workspace .document-controls .icon-button:hover,
+.app-shell .dashboard-main .workspace .page-thumbnail-actions .icon-button:hover {
+  background: #243a59 !important;
+  border-color: #6e98e8 !important;
+}
+.app-shell .dashboard-main .workspace .tool-button.selected {
+  background: #294b83 !important;
+  border-color: #7ca7f8 !important;
+  color: #fff !important;
+}
+.app-shell .dashboard-main .workspace .tool-button.danger,
+.app-shell .dashboard-main .workspace .icon-button.danger {
+  color: #ff9aa8 !important;
+}
+.app-shell .dashboard-main .workspace .editor-content {
+  background: #0d1424 !important;
+}
+.app-shell .dashboard-main .workspace .page-thumbnails-panel,
+.app-shell .dashboard-main .workspace .properties-panel {
+  background: #111b2e !important;
+  border-color: #293851 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .workspace .canva-sidebar-tabs {
+  background: #0d1728 !important;
+  border-color: #293851 !important;
+}
+.app-shell .dashboard-main .workspace .canva-sidebar-tab {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main .workspace .canva-sidebar-tab.active {
+  color: #fff !important;
+  background: #203858 !important;
+  border-color: #527fc4 !important;
+}
+.app-shell .dashboard-main .workspace .canva-sidebar-content,
+.app-shell .dashboard-main .workspace .canva-panel-section,
+.app-shell .dashboard-main .workspace .canva-panel-section h3,
+.app-shell .dashboard-main .workspace .properties-panel h3,
+.app-shell .dashboard-main .workspace .properties-panel strong {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .workspace .canva-panel-section p,
+.app-shell .dashboard-main .workspace .tool-help,
+.app-shell .dashboard-main .workspace .properties-panel .file-info span,
+.app-shell .dashboard-main .workspace .annotation-count {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main .workspace .page-thumbnail-wrap {
+  background: #152238 !important;
+  border-color: #344761 !important;
+}
+.app-shell .dashboard-main .workspace .page-thumbnail-wrap.active {
+  background: #203858 !important;
+  border-color: #7ca7f8 !important;
+}
+.app-shell .dashboard-main .workspace .thumbnail-preview {
+  background: #0d1728 !important;
+  border-color: #344761 !important;
+}
+.app-shell .dashboard-main .workspace .thumbnail-page-number {
+  color: #c8d5e8 !important;
+}
+.app-shell .dashboard-main .workspace .document-area {
+  background: #0d1424 !important;
+}
+.app-shell .dashboard-main .workspace .document-controls {
+  background: #111b2e !important;
+  border-color: #293851 !important;
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main .workspace .canvas-scroll {
+  background: #0b1120 !important;
+}
+.app-shell .dashboard-main .workspace .pdf-page {
+  box-shadow: 0 12px 40px rgba(0,0,0,.45) !important;
+}
+.app-shell .dashboard-main .workspace .properties-panel input:not([type="color"]),
+.app-shell .dashboard-main .workspace .properties-panel select,
+.app-shell .dashboard-main .workspace .properties-panel textarea {
+  background: #0d1728 !important;
+  border-color: #344761 !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main .workspace .properties-panel label {
+  color: #c8d5e8 !important;
+}
+.app-shell .dashboard-main .workspace .panel-divider {
+  border-color: #2a3952 !important;
+}
+.app-shell .dashboard-main .workspace .privacy-warning {
+  background: #382b19 !important;
+  border-color: #725323 !important;
+  color: #f4d79b !important;
+}
+.app-shell .dashboard-main .workspace .export-message {
+  background: #12352f !important;
+  border-color: #276b5b !important;
+  color: #a7f3d0 !important;
+}
+@media (max-width: 760px) {
+  .app-shell .dashboard-main .workspace .workspace-topbar {
+    gap: 10px;
+  }
+  .app-shell .dashboard-main .workspace .workspace-actions {
+    flex-wrap: wrap;
+  }
+}
