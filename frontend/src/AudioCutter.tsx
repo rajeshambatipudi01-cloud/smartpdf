@@ -10,34 +10,6 @@ const formatTime = (value: number) => {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 };
 
-function encodeWav(buffer: AudioBuffer, start: number, end: number) {
-  const rate = buffer.sampleRate;
-  const first = Math.floor(start * rate);
-  const last = Math.min(buffer.length, Math.floor(end * rate));
-  const frames = Math.max(0, last - first);
-  const channels = buffer.numberOfChannels;
-  const bytes = new ArrayBuffer(44 + frames * channels * 2);
-  const view = new DataView(bytes);
-  const write = (offset: number, value: string) => {
-    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
-  };
-  write(0, "RIFF"); view.setUint32(4, 36 + frames * channels * 2, true);
-  write(8, "WAVE"); write(12, "fmt "); view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); view.setUint16(22, channels, true);
-  view.setUint32(24, rate, true); view.setUint32(28, rate * channels * 2, true);
-  view.setUint16(32, channels * 2, true); view.setUint16(34, 16, true);
-  write(36, "data"); view.setUint32(40, frames * channels * 2, true);
-  let offset = 44;
-  for (let frame = 0; frame < frames; frame++) {
-    for (let channel = 0; channel < channels; channel++) {
-      const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[first + frame]));
-      view.setInt16(offset, sample < 0 ? sample * 32768 : sample * 32767, true);
-      offset += 2;
-    }
-  }
-  return new Blob([bytes], { type: "audio/wav" });
-}
-
 function encodeMp3(buffer: AudioBuffer, start: number, end: number) {
   const sampleRate = buffer.sampleRate;
   const first = Math.floor(start * sampleRate);
@@ -69,7 +41,7 @@ function encodeMp3(buffer: AudioBuffer, start: number, end: number) {
 
   const finalChunk = encoder.flush();
   if (finalChunk.length) chunks.push(new Uint8Array(finalChunk));
-  return new Blob(chunks, { type: "audio/mpeg" });
+  return new Blob(chunks.map(chunk => chunk.slice().buffer as ArrayBuffer), { type: "audio/mpeg" });
 }
 
 export default function AudioCutter({ onBack }: Props) {
