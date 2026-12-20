@@ -3988,3 +3988,35 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
   .app-shell .dashboard-main .document-analysis-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-shell .dashboard-main .document-analysis-metadata dl { grid-template-columns: 1fr; }
 }
+
+
+/* Header search: prevent global/native input styles from painting a white field. */
+.app-shell .dashboard-main .topbar .topbar-search input,
+.app-shell .dashboard-main .topbar .topbar-search input[type="search"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #edf3fc !important;
+  -webkit-text-fill-color: #edf3fc !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  color-scheme: dark;
+}
+.app-shell .dashboard-main .topbar .topbar-search input::placeholder {
+  color: #8293ad !important;
+  -webkit-text-fill-color: #8293ad !important;
+  opacity: 1;
+}
+.app-shell .dashboard-main .topbar .topbar-search input::-webkit-search-cancel-button {
+  filter: invert(.8);
+}
+.app-shell .dashboard-main .topbar .topbar-search input:-webkit-autofill,
+.app-shell .dashboard-main .topbar .topbar-search input:-webkit-autofill:hover,
+.app-shell .dashboard-main .topbar .topbar-search input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #edf3fc !important;
+  -webkit-box-shadow: 0 0 0 1000px #121d30 inset !important;
+  box-shadow: 0 0 0 1000px #121d30 inset !important;
+  caret-color: #edf3fc;
+}
