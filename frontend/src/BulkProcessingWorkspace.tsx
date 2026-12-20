@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, FileArchive, FileText, LockKeyhole, Upload, X } from "lucide-react";
+import { ArrowLeft, FileText, LockKeyhole, Upload, X } from "lucide-react";
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import JSZip from "jszip";
@@ -17,7 +17,6 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   const [selected, setSelected] = useState<string[]>([]);
   const [exporting, setExporting] = useState(false);
   const done = items.filter(item => item.status === "done" && selected.includes(item.id));
-  const selectedCount = selected.length;
   const totalBytes = useMemo(() => items.reduce((sum, item) => sum + item.file.size, 0), [items]);
 
   function addFiles(files: FileList | File[]) {
@@ -42,6 +41,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         const bytes = await item.file.arrayBuffer();
         const task = pdfjsLib.getDocument({ data: new Uint8Array(bytes) });
         const doc = await task.promise;
+        const pageCount = doc.numPages;
         const pages: string[] = [];
         for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
           const page = await doc.getPage(pageNumber);
@@ -50,8 +50,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
           pages.push("--- Page " + pageNumber + " ---\n" + lines.join(" "));
         }
         const text = pages.join("\n\n");
-        await doc.destroy();
-        setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: doc.numPages, text } : entry));
+        setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text } : entry));
       } catch (error) {
         const message = error instanceof Error ? error.message : "Could not read this PDF.";
         setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
