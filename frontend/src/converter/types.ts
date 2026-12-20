@@ -37,6 +37,7 @@ export interface ConversionRequest {
     pageNumbers?: number[];
     rotation?: number;
     imageFormat?: "png" | "jpeg";
+    imageScale?: number;
     watermarkText?: string;
     watermarkFontSize?: number;
     watermarkOpacity?: number;
