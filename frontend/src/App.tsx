@@ -2035,10 +2035,6 @@ async function rotateCurrentPage() {
     <div className="panel-divider" />
     <h3>Text Properties</h3>
     <div className="text-properties-form">
-  {/* Keep your existing Text content, Font family,
-      Font size, Text color, Bold, Italic and Alignment controls here */}
-</div>
-
     <label>Text content</label>
     <textarea
       value={selectedAnnotation.text ?? ""}
@@ -2152,6 +2148,7 @@ async function rotateCurrentPage() {
       <option value="center">Center</option>
       <option value="right">Right</option>
     </select>
+    </div>
   </>
 )} 
           <div className="panel-divider" />
