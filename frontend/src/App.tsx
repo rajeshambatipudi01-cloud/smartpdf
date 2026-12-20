@@ -42,7 +42,9 @@ import {
 
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { PDFDocument, degrees } from "pdf-lib";
+import type { PDFDocument as PDFDocumentType } from "pdf-lib";
+
+const loadPdfLib = () => import("pdf-lib");
 import { detectPdfTextTables, recognizePdfTextBlocks, type RecognizedPdfTextBlock } from "./pdfTextRecognition";
 import {
   clearSavedSession,
@@ -1619,7 +1621,7 @@ setSelectedId(null);
 }
 
 // Save a changed PDF as the new working document and reload the viewer.
-async function applyPdfPageChange(nextPdf: PDFDocument, successMessage: string) {
+async function applyPdfPageChange(nextPdf: PDFDocumentType, successMessage: string) {
   const savedBytes = await nextPdf.save();
   const nextFile = new File(
     [new Uint8Array(savedBytes)],
@@ -1639,11 +1641,11 @@ async function movePage(direction: -1 | 1, pageNumber: number = page) {
 
   try {
     setBusy(true);
-    const source = await PDFDocument.load(await workingFile.arrayBuffer());
+    const source = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
     const order = Array.from({ length: pageCount }, (_, index) => index);
     [order[fromIndex], order[toIndex]] = [order[toIndex], order[fromIndex]];
 
-    const reordered = await PDFDocument.create();
+    const reordered = await (await loadPdfLib()).PDFDocument.create();
     const copiedPages = await reordered.copyPages(source, order);
     copiedPages.forEach(item => reordered.addPage(item));
     await applyPdfPageChange(reordered, `Page ${fromIndex + 1} moved ${direction < 0 ? "up" : "down"}.`);
@@ -1672,12 +1674,12 @@ async function reorderPage(fromPageNumber: number, toPageNumber: number) {
 
   try {
     setBusy(true);
-    const source = await PDFDocument.load(await workingFile.arrayBuffer());
+    const source = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
     const order = Array.from({ length: pageCount }, (_, index) => index);
     const [movedIndex] = order.splice(fromIndex, 1);
     order.splice(toIndex, 0, movedIndex);
 
-    const output = await PDFDocument.create();
+    const output = await (await loadPdfLib()).PDFDocument.create();
     const copiedPages = await output.copyPages(source, order);
     copiedPages.forEach(item => output.addPage(item));
     await applyPdfPageChange(output, `Page ${fromPageNumber} moved to position ${toPageNumber}.`);
@@ -1706,10 +1708,10 @@ async function deleteCurrentPage() {
 
   try {
     setBusy(true);
-    const source = await PDFDocument.load(await workingFile.arrayBuffer());
+    const source = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
     const removedIndex = page - 1;
     const order = Array.from({ length: pageCount }, (_, index) => index).filter(index => index !== removedIndex);
-    const output = await PDFDocument.create();
+    const output = await (await loadPdfLib()).PDFDocument.create();
     const copiedPages = await output.copyPages(source, order);
     copiedPages.forEach(item => output.addPage(item));
     await applyPdfPageChange(output, `Page ${page} deleted from the working PDF.`);
@@ -1733,9 +1735,9 @@ async function rotateCurrentPageFor(pageNumber: number) {
   if (busy) return;
   try {
     setBusy(true);
-    const source = await PDFDocument.load(await workingFile.arrayBuffer());
+    const source = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
     const targetPage = source.getPage(pageNumber - 1);
-    targetPage.setRotation(degrees((targetPage.getRotation().angle + 90) % 360));
+    targetPage.setRotation((await loadPdfLib()).degrees((targetPage.getRotation().angle + 90) % 360));
     await applyPdfPageChange(source, `Page ${pageNumber} rotated 90° clockwise.`);
   } catch (error) {
     console.error("Page rotation failed:", error);
@@ -1751,9 +1753,9 @@ async function deletePageNumber(pageNumber: number) {
   if (!window.confirm(`Delete page ${pageNumber} from this working PDF? This change will be included in the next export.`)) return;
   try {
     setBusy(true);
-    const source = await PDFDocument.load(await workingFile.arrayBuffer());
+    const source = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
     const order = Array.from({ length: pageCount }, (_, index) => index).filter(index => index !== pageNumber - 1);
-    const output = await PDFDocument.create();
+    const output = await (await loadPdfLib()).PDFDocument.create();
     const copiedPages = await output.copyPages(source, order);
     copiedPages.forEach(item => output.addPage(item));
     await applyPdfPageChange(output, `Page ${pageNumber} deleted from the working PDF.`);
@@ -1773,10 +1775,10 @@ async function rotateCurrentPage() {
   if (busy || !pageCount) return;
   try {
     setBusy(true);
-    const source = await PDFDocument.load(await workingFile.arrayBuffer());
+    const source = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
     const targetPage = source.getPage(page - 1);
     const currentAngle = targetPage.getRotation().angle;
-    targetPage.setRotation(degrees((currentAngle + 90) % 360));
+    targetPage.setRotation((await loadPdfLib()).degrees((currentAngle + 90) % 360));
     await applyPdfPageChange(source, `Page ${page} rotated 90° clockwise.`);
   } catch (error) {
     console.error("Page rotation failed:", error);
@@ -1787,7 +1789,7 @@ async function rotateCurrentPage() {
 }
   async function addBlankPage() {
     if (busy) return;
-    try { setBusy(true); const doc = await PDFDocument.load(await workingFile.arrayBuffer());
+    try { setBusy(true); const doc = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
       const current = doc.getPage(Math.max(0, page - 1)); const size = current.getSize();
       doc.insertPage(page, [size.width, size.height]);
       await applyPdfPageChange(doc, "Blank page added after the current page."); setPage(page + 1);
@@ -1796,7 +1798,7 @@ async function rotateCurrentPage() {
 
   async function addPageNumbers() {
     if (busy || !pageCount) return;
-    try { setBusy(true); const doc = await PDFDocument.load(await workingFile.arrayBuffer());
+    try { setBusy(true); const doc = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
       const font = await doc.embedFont("Helvetica");
       doc.getPages().forEach((item, index) => { const size = item.getSize(); item.drawText(`${index + 1} / ${pageCount}`, { x: size.width - 72, y: 18, size: 9, font }); });
       await applyPdfPageChange(doc, "Page numbers added to the working PDF.");
@@ -1806,19 +1808,19 @@ async function rotateCurrentPage() {
   async function addWatermark() {
     const label = window.prompt("Watermark text (for example: CONFIDENTIAL):");
     if (!label?.trim() || busy || !pageCount) return;
-    try { setBusy(true); const doc = await PDFDocument.load(await workingFile.arrayBuffer());
+    try { setBusy(true); const doc = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
       const font = await doc.embedFont("Helvetica-Bold");
-      doc.getPages().forEach(item => { const size = item.getSize(); item.drawText(label.trim(), { x: size.width * 0.18, y: size.height * 0.48, size: Math.min(42, size.width / 12), font, opacity: 0.18, rotate: degrees(-32) }); });
+      doc.getPages().forEach(item => { const size = item.getSize(); item.drawText(label.trim(), { x: size.width * 0.18, y: size.height * 0.48, size: Math.min(42, size.width / 12), font, opacity: 0.18, rotate: (await loadPdfLib()).degrees(-32) }); });
       await applyPdfPageChange(doc, "Watermark added to the working PDF.");
     } catch (error) { setExportMessage(error instanceof Error ? error.message : "Could not add watermark."); } finally { setBusy(false); }
   }
 
   async function mergeSelectedFiles(files: FileList | null) {
     if (!files?.length || busy) return;
-    try { setBusy(true); const output = await PDFDocument.load(await workingFile.arrayBuffer());
+    try { setBusy(true); const output = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
       for (const item of Array.from(files)) {
         if (item.type !== "application/pdf" && !item.name.toLowerCase().endsWith(".pdf")) continue;
-        const other = await PDFDocument.load(await item.arrayBuffer());
+        const other = await (await loadPdfLib()).PDFDocument.load(await item.arrayBuffer());
         const copied = await output.copyPages(other, other.getPageIndices()); copied.forEach(itemPage => output.addPage(itemPage));
       }
       await applyPdfPageChange(output, "Selected PDF files merged after the current document.");
@@ -1837,7 +1839,7 @@ async function rotateCurrentPage() {
     if (margin === 0) return;
     try {
       setBusy(true);
-      const doc = await PDFDocument.load(await workingFile.arrayBuffer());
+      const doc = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
       const target = doc.getPage(page - 1);
       const size = target.getSize();
       const x = size.width * margin / 100;
@@ -1857,7 +1859,7 @@ async function rotateCurrentPage() {
     }
     try {
       setBusy(true);
-      const doc = await PDFDocument.load(await workingFile.arrayBuffer());
+      const doc = await (await loadPdfLib()).PDFDocument.load(await workingFile.arrayBuffer());
       const bytes = new Uint8Array(await file.arrayBuffer());
       const image = file.type === "image/png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
       const target = doc.getPage(page - 1);
@@ -1899,7 +1901,7 @@ async function rotateCurrentPage() {
       setBusy(true);
       setExportMessage("");
 
-      const output = await PDFDocument.create();
+      const output = await (await loadPdfLib()).PDFDocument.create();
       const renderScale = 1.75;
 
       // Process one page at a time to limit memory use.
