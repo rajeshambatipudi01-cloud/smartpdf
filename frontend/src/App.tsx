@@ -88,6 +88,9 @@ const PDFProtect = React.lazy(
 const PDFUnlock = React.lazy(
   () => import("./PDFUnlock")
 );
+const PDFOCR = React.lazy(
+  () => import("./PDFOCR")
+);
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -170,7 +173,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -281,7 +284,7 @@ useEffect(() => {
           </div>
         </details>
 
-        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata","pdf-to-word","pdf-to-excel","pdf-to-text","word-to-pdf","excel-to-pdf","images-to-pdf","pdf-rotate","pdf-protect","pdf-unlock"].includes(activeView)}>
+        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata","pdf-to-word","pdf-to-excel","pdf-to-text","word-to-pdf","excel-to-pdf","images-to-pdf","pdf-rotate","pdf-protect","pdf-unlock","pdf-ocr"].includes(activeView)}>
           <summary><FileText size={18} /><span>PDF & conversion tools</span></summary>
           <div className="nav-folder-items">
             <button className={`nav-item ${activeView === "pdf-to-word" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-word")}><FileText size={18} /> PDF to Word</button>
@@ -300,6 +303,7 @@ useEffect(() => {
             <button className={`nav-item ${activeView === "pdf-metadata" ? "active" : ""}`} onClick={() => setActiveView("pdf-metadata")}><FilePenLine size={18} /> Metadata Editor</button>
             <button className={`nav-item ${activeView === "pdf-protect" ? "active" : ""}`} onClick={() => setActiveView("pdf-protect")}><ShieldCheck size={18} /> Protect PDF</button>
             <button className={`nav-item ${activeView === "pdf-unlock" ? "active" : ""}`} onClick={() => setActiveView("pdf-unlock")}><ShieldCheck size={18} /> Unlock PDF</button>
+            <button className={`nav-item ${activeView === "pdf-ocr" ? "active" : ""}`} onClick={() => setActiveView("pdf-ocr")}><ScanText size={18} /> PDF OCR</button>
           </div>
         </details>
 
@@ -435,7 +439,7 @@ useEffect(() => {
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Unlock...</div>}>
             <PDFUnlock onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-        ) : activeView === "pdf-protect" ? (
+        ) : activeView === "pdf-ocr" ? (\n          <React.Suspense fallback={<div className="loading-screen">Loading PDF OCR...</div>}>\n            <PDFOCR onBack={() => setActiveView("dashboard")} />\n          </React.Suspense>\n        ) : activeView === "pdf-protect" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Protection...</div>}>
             <PDFProtect onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
