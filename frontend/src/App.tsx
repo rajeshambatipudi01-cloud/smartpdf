@@ -2098,7 +2098,16 @@ async function rotateCurrentPage() {
                       {item.type === "replace" && (
                         <g>
                           <rect x={item.x} y={item.y} width={item.w} height={item.h} fill="#ffffff" stroke="#94a3b8" strokeDasharray="3 2" />
-                          <text x={item.x + 5} y={item.y + Math.min(item.h - 3, (item.fontSize ?? 13) + 5)} fill={item.color ?? "#292929"} fontSize={item.fontSize ?? 13} fontFamily={item.fontFamily ?? "Arial"}>{item.text}</text>
+                          <text
+                            x={item.textAlign === "center" ? item.x + item.w / 2 : item.textAlign === "right" ? item.x + item.w - 5 : item.x + 5}
+                            y={item.y + Math.min(item.h - 3, (item.fontSize ?? 13) + 5)}
+                            fill={item.color ?? "#292929"}
+                            fontSize={item.fontSize ?? 13}
+                            fontFamily={item.fontFamily ?? "Arial"}
+                            fontWeight={item.bold ? "bold" : "normal"}
+                            fontStyle={item.italic ? "italic" : "normal"}
+                            textAnchor={item.textAlign === "center" ? "middle" : item.textAlign === "right" ? "end" : "start"}
+                          >{item.text}</text>
                         </g>
                       )}
 
@@ -2220,10 +2229,10 @@ async function rotateCurrentPage() {
         <aside className="properties-panel">
           <h3>Document</h3>
           <div className="file-info"><FileText size={22} /><strong>{workingFile.name}</strong><span>{pageCount} pages</span></div>
-         {selectedAnnotation?.type === "text" && (
+         {(selectedAnnotation?.type === "text" || selectedAnnotation?.type === "replace") && (
   <>
     <div className="panel-divider" />
-    <h3>Text Properties</h3>
+    <h3>{selectedAnnotation.type === "replace" ? "Replacement Text Properties" : "Text Properties"}</h3>
     <div className="text-properties-form">
     <label>Text content</label>
     <textarea
