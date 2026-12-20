@@ -44,8 +44,41 @@ function createPdfBlob(bytes: Uint8Array): Blob {
 }
 
 async function readPdf(file: File): Promise<PDFDocument> {
+  if (!file || file.size === 0) {
+    throw new Error("The selected PDF is empty. Choose a valid PDF file.");
+  }
+
   const bytes = new Uint8Array(await file.arrayBuffer());
-  return PDFDocument.load(bytes);
+  const headerWindow = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(bytes.length, 1024)));
+
+  if (!headerWindow.includes("%PDF-")) {
+    throw new Error("This file does not contain a valid PDF header. Check the file and try again.");
+  }
+
+  try {
+    const document = await PDFDocument.load(bytes, {
+      ignoreEncryption: false,
+      throwOnInvalidObject: true
+    });
+
+    if (document.getPageCount() < 1) {
+      throw new Error("The PDF contains no pages.");
+    }
+
+    return document;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+
+    if (/encrypt|password|decrypt/i.test(message)) {
+      throw new Error("This PDF appears to be password-protected. Unlock it with the correct password before processing.");
+    }
+
+    if (error instanceof Error && /no pages/i.test(error.message)) {
+      throw error;
+    }
+
+    throw new Error("The PDF could not be read. It may be damaged, unsupported, or password-protected.");
+  }
 }
 
 async function extractPdfPages(
