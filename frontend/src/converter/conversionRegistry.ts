@@ -96,6 +96,16 @@ export const conversionOptions: ConversionOption[] = [
     icon: "scissors"
   },
   {
+    id: "watermark-pdf",
+    name: "PDF Watermark",
+    description: "Add a customizable text watermark to every page.",
+    category: "pdf-management",
+    inputTypes: ["pdf"],
+    outputType: "pdf",
+    available: true,
+    icon: "stamp"
+  },
+  {
     id: "rotate-pdf",
     name: "Rotate PDF",
     description: "Rotate all pages by 90, 180 or 270 degrees.",
