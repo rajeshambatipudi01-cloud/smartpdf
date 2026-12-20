@@ -86,6 +86,9 @@ const PDFUnlock = React.lazy(
 const PDFOCR = React.lazy(
   () => import("./PDFOCR")
 );
+const DocumentAnalysis = React.lazy(
+  () => import("./DocumentAnalysis")
+);
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
