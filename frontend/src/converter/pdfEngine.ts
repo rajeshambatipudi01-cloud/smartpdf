@@ -1,7 +1,7 @@
 
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { PDFDocument, degrees } from "pdf-lib";
+import { PDFDocument, degrees, rgb } from "pdf-lib";
 
 import {
   createConvertedFile,
@@ -528,7 +528,64 @@ async function splitPdf(
   }
 }
 
-// 8. ROTATE PDF
+// 8. PDF WATERMARK
+
+async function watermarkPdf(
+  request: ConversionRequest
+): Promise<ConversionResult> {
+  const file = request.files[0];
+  const text = request.options?.watermarkText?.trim();
+
+  if (!file) return failure("Select a PDF file.");
+  if (!text) return failure("Enter watermark text.");
+
+  try {
+    const pdf = await readPdf(file);
+    const font = await pdf.embedFont("Helvetica");
+    const fontSize = Math.min(200, Math.max(8, request.options?.watermarkFontSize ?? 42));
+    const opacity = Math.min(1, Math.max(0.05, request.options?.watermarkOpacity ?? 0.2));
+    const rotation = request.options?.watermarkRotation ?? -45;
+    const position = request.options?.watermarkPosition ?? "center";
+    const hex = (request.options?.watermarkColor ?? "#777777").replace("#", "");
+    const colorValue = /^[0-9a-fA-F]{6}$/.test(hex) ? hex : "777777";
+    const color = {
+      r: parseInt(colorValue.slice(0, 2), 16) / 255,
+      g: parseInt(colorValue.slice(2, 4), 16) / 255,
+      b: parseInt(colorValue.slice(4, 6), 16) / 255
+    };
+
+    for (const page of pdf.getPages()) {
+      const { width, height } = page.getSize();
+      const textWidth = font.widthOfTextAtSize(text, fontSize);
+      const x = Math.max(12, (width - textWidth) / 2);
+      const y = position === "top"
+        ? height - fontSize * 2
+        : position === "bottom"
+          ? fontSize * 2
+          : Math.max(fontSize, (height - fontSize) / 2);
+
+      page.drawText(text, {
+        x,
+        y,
+        size: fontSize,
+        font,
+        color: rgb(color.r, color.g, color.b),
+        opacity,
+        rotate: degrees(rotation)
+      });
+    }
+
+    const bytes = await pdf.save();
+    return success(
+      [createConvertedFile(createPdfBlob(bytes), `${removeExtension(file.name)}-watermarked.pdf`, "application/pdf")],
+      "Watermark added to every PDF page."
+    );
+  } catch (error) {
+    return failure(error instanceof Error ? error.message : "PDF watermark failed.");
+  }
+}
+
+// 9. ROTATE PDF
 
 async function rotatePdf(
   request: ConversionRequest
@@ -605,6 +662,9 @@ export async function runPdfConversion(
 
     case "split-pdf":
       return splitPdf(request);
+
+    case "watermark-pdf":
+      return watermarkPdf(request);
 
     case "rotate-pdf":
       return rotatePdf(request);
