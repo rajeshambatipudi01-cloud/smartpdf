@@ -2706,3 +2706,57 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* SmartPDF tool library: distinct icon colors across every category. */
+.sidebar .nav-folder > summary svg {
+  flex: 0 0 auto;
+  color: var(--folder-color, #64748b);
+}
+.sidebar .nav-folder:nth-of-type(1) { --folder-color: #0ea5e9; }
+.sidebar .nav-folder:nth-of-type(2) { --folder-color: #6366f1; }
+.sidebar .nav-folder:nth-of-type(3) { --folder-color: #f97316; }
+.sidebar .nav-folder:nth-of-type(4) { --folder-color: #10b981; }
+
+.sidebar .nav-folder-items .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border-radius: 9px;
+}
+.sidebar .nav-folder-items .nav-item svg {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  padding: 3px;
+  box-sizing: content-box;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--tool-color, #64748b) 12%, transparent);
+  color: var(--tool-color, #64748b);
+}
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 1) { --tool-color: #2563eb; }
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 2) { --tool-color: #16a34a; }
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 3) { --tool-color: #d97706; }
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 4) { --tool-color: #9333ea; }
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 5) { --tool-color: #e11d48; }
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 6) { --tool-color: #0891b2; }
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 7) { --tool-color: #4f46e5; }
+.sidebar .nav-folder-items .nav-item:nth-child(8n + 8) { --tool-color: #0f766e; }
+.sidebar .nav-folder-items .nav-item.active {
+  background: var(--sa-accent-soft, #edf2ff);
+  color: var(--sa-text, #172033);
+  font-weight: 650;
+}
+.sidebar .nav-folder-items .nav-item.active svg {
+  background: color-mix(in srgb, var(--tool-color, #315de8) 18%, transparent);
+}
+.sidebar .nav-folder > summary:hover,
+.sidebar .nav-folder-items .nav-item:hover:not(:disabled) {
+  transform: translateX(2px);
+}
+.sidebar .nav-folder-items .nav-item:disabled { opacity: .55; }
+@media (max-width: 600px) {
+  .sidebar { max-height: 100dvh; }
+  .sidebar .nav-folder-items { padding-left: 8px; }
+}
