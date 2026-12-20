@@ -2929,3 +2929,26 @@ html[data-statement-theme] .tool-library-heading h1 { color:var(--sa-text); }
 .theme-midnight .theme-swatch { background:linear-gradient(135deg,#151326 50%,#a78bfa 50%); }
 .theme-sand .theme-swatch { background:linear-gradient(135deg,#453827 50%,#d6a45d 50%); }
 .theme-graphite .theme-swatch { background:linear-gradient(135deg,#20242b 50%,#38bdf8 50%); }
+
+
+/* Stronger palette separation: each theme now has a distinct canvas, surface and accent. */
+:root[data-statement-theme="ocean"] { --sa-bg:#e8f1ff; --sa-card:#f8fbff; --sa-sidebar:#dceaff; --sa-accent:#155eef; --sa-accent-soft:#cfe0ff; }
+:root[data-statement-theme="aurora"] { --sa-bg:#e2fff5; --sa-card:#f5fffb; --sa-sidebar:#d0f8e9; --sa-accent:#00856a; --sa-accent-soft:#bdf2df; }
+:root[data-statement-theme="sunset"] { --sa-bg:#fff0e2; --sa-card:#fffaf5; --sa-sidebar:#ffe2ca; --sa-accent:#dc4f20; --sa-accent-soft:#ffd7bd; }
+:root[data-statement-theme="rose"] { --sa-bg:#ffeaf2; --sa-card:#fff8fb; --sa-sidebar:#fbd6e5; --sa-accent:#c2185b; --sa-accent-soft:#f8c5da; }
+:root[data-statement-theme="slate"] { --sa-bg:#101827; --sa-card:#1b293b; --sa-sidebar:#0b1220; --sa-accent:#38bdf8; --sa-accent-soft:#203e58; }
+:root[data-statement-theme="lavender"] { --sa-bg:#f0eaff; --sa-card:#fbf9ff; --sa-sidebar:#e4d9ff; --sa-accent:#7541d8; --sa-accent-soft:#dfd0ff; }
+:root[data-statement-theme="forest"] { --sa-bg:#e5f5e8; --sa-card:#f7fff8; --sa-sidebar:#d0ebd5; --sa-accent:#176b3a; --sa-accent-soft:#c5e8ce; }
+:root[data-statement-theme="midnight"] { --sa-bg:#17112b; --sa-card:#251b40; --sa-sidebar:#100b20; --sa-accent:#c084fc; --sa-accent-soft:#3c285a; }
+:root[data-statement-theme="sand"] { --sa-bg:#fff2d6; --sa-card:#fffaf0; --sa-sidebar:#f5e2b9; --sa-accent:#9a5b08; --sa-accent-soft:#f3dfb5; }
+:root[data-statement-theme="graphite"] { --sa-bg:#20252d; --sa-card:#303944; --sa-sidebar:#171c23; --sa-accent:#22d3ee; --sa-accent-soft:#21434b; }
+.theme-ocean .theme-swatch { background:linear-gradient(135deg,#155eef 50%,#8db8ff 50%); }
+.theme-aurora .theme-swatch { background:linear-gradient(135deg,#00856a 50%,#70e4bd 50%); }
+.theme-sunset .theme-swatch { background:linear-gradient(135deg,#dc4f20 50%,#ffb36b 50%); }
+.theme-rose .theme-swatch { background:linear-gradient(135deg,#c2185b 50%,#ff91bd 50%); }
+.theme-slate .theme-swatch { background:linear-gradient(135deg,#101827 50%,#38bdf8 50%); }
+.theme-lavender .theme-swatch { background:linear-gradient(135deg,#7541d8 50%,#c4a8ff 50%); }
+.theme-forest .theme-swatch { background:linear-gradient(135deg,#176b3a 50%,#7bd58e 50%); }
+.theme-midnight .theme-swatch { background:linear-gradient(135deg,#17112b 50%,#c084fc 50%); }
+.theme-sand .theme-swatch { background:linear-gradient(135deg,#9a5b08 50%,#f2c66d 50%); }
+.theme-graphite .theme-swatch { background:linear-gradient(135deg,#20252d 50%,#22d3ee 50%); }
