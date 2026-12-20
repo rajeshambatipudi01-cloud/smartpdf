@@ -3341,3 +3341,49 @@ html[data-statement-theme] .dashboard-main .empty-state strong {
   .dashboard-overview-stats { grid-template-columns: 1fr; }
   .dashboard-stat-card { padding:12px 14px; }
 }
+
+
+/* Compact document search in the dashboard header */
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(430px, 48vw);
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #344661;
+  border-radius: 11px;
+  background: #121d30;
+  color: #8ea5c5;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.topbar-search:focus-within {
+  border-color: #628cf0;
+  box-shadow: 0 0 0 3px rgba(76, 125, 232, .14);
+}
+.topbar-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #edf3fc;
+  font: inherit;
+  font-size: 12px;
+}
+.topbar-search input::placeholder { color: #8293ad; }
+.topbar-search button {
+  border: 0;
+  background: transparent;
+  color: #9db0ca;
+  font-size: 19px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+@media (max-width: 600px) {
+  .topbar-search { width: min(100%, 230px); }
+  .topbar { gap: 10px; }
+  .top-actions { gap: 8px; }
+  .top-actions .secondary-button { padding: 9px; font-size: 0; }
+  .top-actions .secondary-button svg { margin: 0; }
+}
