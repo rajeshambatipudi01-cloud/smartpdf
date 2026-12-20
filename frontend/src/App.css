@@ -4205,3 +4205,100 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
 .app-shell .dashboard-main main[style*="max-width: 900px"] [role="status"] {
   color: #7ee2bd !important;
 }
+
+
+/* Cover the wider OCR workspace as well as other standalone utility screens. */
+.app-shell .dashboard-main main[style*="max-width: 980px"] {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] > header h1 {
+  color: #f1f5fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] > header p,
+.app-shell .dashboard-main main[style*="max-width: 980px"] > p {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] > section {
+  background: #121d30 !important;
+  border: 1px solid #293851 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] > section > button[type="button"] {
+  background: #15243a !important;
+  border: 1.5px dashed #52709a !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] > section > button[type="button"] span {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] label {
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] input:not([type="file"]):not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.app-shell .dashboard-main main[style*="max-width: 980px"] select,
+.app-shell .dashboard-main main[style*="max-width: 980px"] textarea {
+  background: #0d1728 !important;
+  border: 1px solid #344761 !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 980px"] input::placeholder,
+.app-shell .dashboard-main main[style*="max-width: 980px"] textarea::placeholder {
+  color: #8293ad !important;
+}
+
+/* Image Converter page and its settings/results cards. */
+.app-shell .dashboard-main .image-converter-page {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .image-converter-page .section-heading h1,
+.app-shell .dashboard-main .image-converter-page .image-converter-card h3 {
+  color: #f1f5fc !important;
+}
+.app-shell .dashboard-main .image-converter-page .section-heading p,
+.app-shell .dashboard-main .image-converter-page .image-converter-card > p,
+.app-shell .dashboard-main .image-converter-page .image-converter-card small {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main .image-converter-page .image-converter-card {
+  background: #121d30 !important;
+  border: 1px solid #293851 !important;
+  border-radius: 16px;
+  padding: 24px;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .image-converter-page .image-converter-card > div:not(.image-converter-options) {
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main .image-converter-page .image-converter-options {
+  background: #152238 !important;
+  border: 1px solid #344761 !important;
+  border-radius: 12px;
+  padding: 16px;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .image-converter-page .image-converter-field {
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main .image-converter-page .image-converter-field select,
+.app-shell .dashboard-main .image-converter-page .image-converter-field input[type="number"] {
+  background: #0d1728 !important;
+  border: 1px solid #344761 !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main .image-converter-page .image-converter-card [style*="border: 1px solid var(--border"] {
+  background: #152238 !important;
+  border-color: #344761 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main .image-converter-page .image-converter-card a {
+  color: #9fc4ff !important;
+}
+@media (max-width: 700px) {
+  .app-shell .dashboard-main .image-converter-page .image-converter-card {
+    padding: 16px;
+  }
+  .app-shell .dashboard-main .image-converter-page .image-converter-action {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+}
