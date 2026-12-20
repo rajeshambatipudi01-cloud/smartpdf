@@ -22,11 +22,17 @@ export default function PDFOCR({ onBack }: Props) {
   const [error, setError] = useState("");
   const [language, setLanguage] = useState("eng");
   const [quality, setQuality] = useState("2");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pageFilter, setPageFilter] = useState("all");
+  const [lowConfidenceOnly, setLowConfidenceOnly] = useState(false);
 
   function chooseFile(next?: File) {
     setError("");
     setResult("");
     setOcrPages([]);
+    setSearchQuery("");
+    setPageFilter("all");
+    setLowConfidenceOnly(false);
     if (!next) return;
     if (next.type !== "application/pdf" && !next.name.toLowerCase().endsWith(".pdf")) {
       setError("Choose a valid PDF file.");
@@ -326,7 +332,57 @@ export default function PDFOCR({ onBack }: Props) {
             </div>
           </div>
           {language !== "eng" && <p style={{ margin: 0, color: "#9a6700", fontSize: 13 }}>Searchable PDF export currently supports English only. Hindi and Telugu OCR text can still be downloaded as TXT.</p>}
-          <textarea readOnly value={result} rows={16} style={{ width: "100%", boxSizing: "border-box", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", color: "inherit", resize: "vertical", fontFamily: "monospace", lineHeight: 1.5 }} />
+          <section aria-label="Search and filter OCR text" style={{ display: "grid", gap: 10, padding: 14, border: "1px solid var(--border, #dce2ec)", borderRadius: 12 }}>
+            <strong>Search & filter extracted text</strong>
+            <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search words or phrases..." aria-label="Search OCR text" style={{ minHeight: 40, padding: "8px 11px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 8, background: "var(--card, #fff)", color: "inherit" }} />
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13 }}>
+                Page
+                <select value={pageFilter} onChange={event => setPageFilter(event.target.value)} style={{ minHeight: 34, padding: "5px 8px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 7, background: "var(--card, #fff)", color: "inherit" }}>
+                  <option value="all">All pages</option>
+                  {ocrPages.map((_, index) => <option key={index} value={String(index + 1)}>Page {index + 1}</option>)}
+                </select>
+              </label>
+              <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13 }}>
+                <input type="checkbox" checked={lowConfidenceOnly} onChange={event => setLowConfidenceOnly(event.target.checked)} />
+                Show low-confidence words only (&lt;70%)
+              </label>
+              <button type="button" className="secondary-button" onClick={() => { setSearchQuery(""); setPageFilter("all"); setLowConfidenceOnly(false); }}>Clear filters</button>
+            </div>
+            {lowConfidenceOnly ? (() => {
+              const words = ocrPages.flatMap((page, index) => page.words
+                .filter(word => word.confidence < 70 && (pageFilter === "all" || pageFilter === String(index + 1)) && (!searchQuery || word.text.toLowerCase().includes(searchQuery.toLowerCase())))
+                .map((word, wordIndex) => ({ ...word, pageNumber: index + 1, key: `${index}-${wordIndex}` })));
+              return <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <span style={{ width: "100%", color: "#64748b", fontSize: 12 }}>{words.length} matching low-confidence words</span>
+                {words.map(word => <span key={word.key} title={`Page ${word.pageNumber}; confidence ${word.confidence.toFixed(1)}%`} style={{ padding: "6px 9px", borderRadius: 7, background: "#fef3c7", color: "#78350f", border: "1px solid #f2c879", fontSize: 13 }}>{word.text} · P{word.pageNumber} · {word.confidence.toFixed(0)}%</span>)}
+                {!words.length && <span style={{ color: "#64748b", fontSize: 13 }}>No matching low-confidence words.</span>}
+              </div>;
+            })() : (() => {
+              const lines = result.split("\\n");
+              let currentPage = 1;
+              const filtered = lines.flatMap((line, index) => {
+                const header = line.match(/^--- Page (\\d+) ---$/);
+                if (header) {
+                  currentPage = Number(header[1]);
+                  return pageFilter === "all" || pageFilter === String(currentPage) ? [{ line, page: currentPage, index, header: true }] : [];
+                }
+                if (pageFilter !== "all" && pageFilter !== String(currentPage)) return [];
+                if (searchQuery && !line.toLowerCase().includes(searchQuery.toLowerCase())) return [];
+                if (!line.trim()) return [];
+                return [{ line, page: currentPage, index, header: false }];
+              });
+              const escaped = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\\\          <textarea readOnly value={result} rows={16} style={{ width: "100%", boxSizing: "border-box", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", color: "inherit", resize: "vertical", fontFamily: "monospace", lineHeight: 1.5 }} />");
+              const matcher = searchQuery ? new RegExp(`(${escaped})`, "ig") : null;
+              return <div style={{ maxHeight: 420, overflow: "auto", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", fontFamily: "monospace", lineHeight: 1.7 }}>
+                <p style={{ margin: "0 0 10px", color: "#64748b", fontSize: 12 }}>{filtered.filter(item => !item.header).length} matching text lines</p>
+                {filtered.map(item => <div key={item.index} style={{ margin: "4px 0", fontWeight: item.header ? 700 : 400, color: item.header ? "#5145cd" : "inherit" }}>
+                  {matcher && !item.header ? item.line.split(matcher).map((part, partIndex) => part.toLowerCase() === searchQuery.toLowerCase() ? <mark key={partIndex} style={{ background: "#fde68a", color: "#713f12", borderRadius: 2 }}>{part}</mark> : part) : item.line}
+                </div>)}
+                {!filtered.length && <span style={{ color: "#64748b", fontSize: 13 }}>No matching OCR text found.</span>}
+              </div>;
+            })()}
+          </section>
         </>}
         <p style={{ margin: 0, color: "#778198", fontSize: 13, lineHeight: 1.6 }}>OCR is language- and image-quality-dependent. The first run may download the selected language model. Higher quality uses more memory and takes longer. Review extracted text before relying on it; OCR can misread numbers and characters in financial statements. Searchable PDF uses an invisible English text layer over the original scanned pages; verify search and text alignment in your PDF viewer.</p>
       </section>
