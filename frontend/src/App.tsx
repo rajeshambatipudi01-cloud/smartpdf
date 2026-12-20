@@ -72,6 +72,9 @@ const ImageCompressor = React.lazy(
 const PDFToImages = React.lazy(
   () => import("./PDFToImages")
 );
+const PDFPageOrganizer = React.lazy(
+  () => import("./PDFPageOrganizer")
+);
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -154,7 +157,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -295,6 +298,11 @@ useEffect(() => {
           PDF Watermark
         </button>
 
+        <button className={`nav-item ${activeView === "pdf-organizer" ? "active" : ""}`} onClick={() => setActiveView("pdf-organizer")}>
+          <Files size={18} />
+          PDF Page Organizer
+        </button>
+
         <button className="nav-item">
           <ScanText size={18} />
           Document analysis
@@ -350,7 +358,9 @@ useEffect(() => {
               ? "Split PDF"
               : activeView === "pdf-watermark"
                 ? "PDF Watermark"
-                : "Dashboard"}
+                : activeView === "pdf-organizer"
+                  ? "PDF Page Organizer"
+                  : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -385,6 +395,10 @@ useEffect(() => {
         ) : activeView === "pdf-watermark" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Watermark...</div>}>
             <ConverterWorkspace initialOperation="watermark-pdf" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-organizer" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Page Organizer...</div>}>
+            <PDFPageOrganizer onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
