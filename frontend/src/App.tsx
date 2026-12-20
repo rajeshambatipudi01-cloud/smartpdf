@@ -867,6 +867,7 @@ const pageAnnotations = annotations.filter(item => item.page === page);
 const selectedAnnotation = annotations.find(
   item => item.id === selectedId
 );
+const selectedTextBlock = recognizedTextBlocks.find(item => item.id === selectedTextBlockId) ?? null;
 // Persist annotation changes locally.
 useEffect(() => {
 const timer = window.setTimeout(() => {
@@ -1964,7 +1965,7 @@ async function rotateCurrentPage() {
             <button
               type="button"
               key={block.id}
-              onClick={() => { setSelectedTextBlockId(block.id); setExportMessage("Selected text block for inspection. Original PDF text editing is not enabled yet."); }}
+              onClick={() => { setSelectedTextBlockId(block.id); setExportMessage(""); }}
               aria-pressed={selectedTextBlockId === block.id}
               className={`recognized-text-item ${selectedTextBlockId === block.id ? "selected" : ""}`}
               title={block.text}
@@ -1975,6 +1976,31 @@ async function rotateCurrentPage() {
             </button>
           ))}
         </div>
+        {selectedTextBlock && (
+          <section className="recognized-text-inspector" aria-label="Selected text properties">
+            <div className="inspector-heading">
+              <h4>Selected text properties</h4>
+              <button type="button" className="icon-button" onClick={() => setSelectedTextBlockId(null)} title="Clear text selection" aria-label="Clear text selection"><X size={15} /></button>
+            </div>
+            <div className="recognized-text-value">{selectedTextBlock.text}</div>
+            <dl className="recognized-text-properties">
+              <div><dt>Font family</dt><dd>{selectedTextBlock.fontFamily || "Unknown"}</dd></div>
+              <div><dt>Font size</dt><dd>{selectedTextBlock.fontSize.toFixed(2)} pt (approx.)</dd></div>
+              <div><dt>Text width</dt><dd>{selectedTextBlock.width.toFixed(2)} pt</dd></div>
+              <div><dt>Text height</dt><dd>{selectedTextBlock.height.toFixed(2)} pt</dd></div>
+              <div><dt>PDF X position</dt><dd>{selectedTextBlock.x.toFixed(2)} pt</dd></div>
+              <div><dt>PDF Y position</dt><dd>{selectedTextBlock.y.toFixed(2)} pt</dd></div>
+              <div><dt>Line ending</dt><dd>{selectedTextBlock.hasEOL ? "End of line" : "Continues"}</dd></div>
+            </dl>
+            <p className="inspector-note">These are PDF text-extraction estimates. Original font colour and editable text-object data are not currently exposed.</p>
+            <button type="button" className="secondary-button" onClick={() => {
+              void navigator.clipboard.writeText(selectedTextBlock.text).then(
+                () => setExportMessage("Selected text copied."),
+                () => setExportMessage("Clipboard access was blocked by the browser.")
+              );
+            }}>Copy detected text</button>
+          </section>
+        )}
         <button className="primary-button" onClick={() => setTool("text")}>Add text annotation</button>
       </div>
     )}
