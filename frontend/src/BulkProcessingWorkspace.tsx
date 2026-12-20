@@ -15,6 +15,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<BatchFile[]>([]);
   const [running, setRunning] = useState(false);
+  const cancelRequested = useRef(false);
   const [batchProgress, setBatchProgress] = useState({ fileIndex: 0, fileCount: 0, pageIndex: 0, pageCount: 0 });
   const [progress, setProgress] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -39,12 +40,14 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   async function extractAll() {
     const snapshot = items.filter(item => item.status !== "done");
     if (running || !snapshot.length) return;
+    cancelRequested.current = false;
     setRunning(true); setProgress(ocrMode ? "Starting batch OCR…" : "Starting batch extraction…");
     setBatchProgress({ fileIndex: 0, fileCount: snapshot.length, pageIndex: 0, pageCount: 0 });
     let worker: Awaited<ReturnType<typeof createWorker>> | undefined;
     try {
       if (ocrMode) worker = await createWorker(ocrLanguage);
       for (let index = 0; index < snapshot.length; index += 1) {
+        if (cancelRequested.current) break;
         const item = snapshot[index];
         setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "processing", error: undefined } : entry));
         setProgress((ocrMode ? "OCR " : "Extracting ") + (index + 1) + " of " + snapshot.length + ": " + item.file.name);
@@ -58,6 +61,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
           const pages: string[] = [];
           const pageResults: PageResult[] = [];
           for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
+            if (cancelRequested.current) break;
             const page = await doc.getPage(pageNumber);
             let pageText = "";
             if (ocrMode && worker) {
@@ -84,6 +88,10 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
             page.cleanup();
             setBatchProgress({ fileIndex: index + 1, fileCount: snapshot.length, pageIndex: pageNumber, pageCount });
           }
+          if (cancelRequested.current) {
+            setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "queued", error: "Cancelled by user. Run the batch again to process this file." } : entry));
+            break;
+          }
           const text = pages.join("\n\n");
           setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text, pageResults } : entry));
         } catch (error) {
@@ -91,8 +99,12 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
           setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
         }
       }
-      setBatchProgress({ fileIndex: snapshot.length, fileCount: snapshot.length, pageIndex: 0, pageCount: 0 });
-      setProgress(ocrMode ? "Batch OCR finished. Verify extracted content against every source PDF." : "Batch finished. Review failed files and verify extracted reading order against each PDF.");
+      if (cancelRequested.current) {
+        setProgress("Batch cancelled. Completed files are preserved; the current and remaining files can be processed again.");
+      } else {
+        setBatchProgress({ fileIndex: snapshot.length, fileCount: snapshot.length, pageIndex: 0, pageCount: 0 });
+        setProgress(ocrMode ? "Batch OCR finished. Verify extracted content against every source PDF." : "Batch finished. Review failed files and verify extracted reading order against each PDF.");
+      }
     } catch (error) {
       setProgress(error instanceof Error ? error.message : "Could not start batch processing.");
     } finally {
@@ -182,7 +194,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
           {(() => { const page = item.pageResults?.find(entry => entry.page === (previewPage[item.id] ?? 1)); return page ? <div className="bulk-page-content"><div className="bulk-page-metrics"><span>{page.wordCount} words</span>{page.confidence !== undefined && <span>OCR confidence: {page.confidence.toFixed(1)}% · {page.confidence < 70 ? "Review recommended" : page.confidence >= 85 ? "Higher confidence" : "Manual review recommended"}</span>}</div><div className="bulk-page-tools"><button type="button" className="bulk-secondary" onClick={() => void copyPage(page)}>Copy page text</button><button type="button" className="bulk-secondary" onClick={() => downloadPage(item, page)}>Download page TXT</button></div><pre>{page.text || "No text was detected on this page."}</pre></div> : null; })()}
         </div>}
        </React.Fragment>)}
-      <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.some(item => item.status !== "done")}>{running ? "Processing batch…" : ocrMode ? "Process pending / failed with OCR" : "Process pending / failed PDFs"}</button><button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
+      <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.some(item => item.status !== "done")}>{running ? "Processing batch…" : ocrMode ? "Process pending / failed with OCR" : "Process pending / failed PDFs"}</button>{running && <button type="button" className="bulk-secondary" onClick={() => { cancelRequested.current = true; setProgress("Cancellation requested. The current page will finish before processing stops."); }}>Cancel batch</button>}<button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
       {progress && <div className="bulk-progress" role="status"><p>{progress}</p>{running && <><div className="bulk-progress-label"><span>File {batchProgress.fileIndex} of {batchProgress.fileCount}</span>{batchProgress.pageCount > 0 && <span>Page {batchProgress.pageIndex} of {batchProgress.pageCount}</span>}</div><progress className="bulk-progress-bar" max={batchProgress.pageCount || 1} value={batchProgress.pageCount ? batchProgress.pageIndex : 0} /></>}</div>}
       <p className="bulk-disclaimer">Completed files are skipped on subsequent runs; only queued and failed files are processed. Extraction uses selectable PDF text unless OCR mode is enabled. CSV and TXT exports are extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
     </section>
