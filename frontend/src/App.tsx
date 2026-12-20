@@ -79,6 +79,9 @@ const PDFPageOrganizer = React.lazy(
 const PDFMetadataEditor = React.lazy(
   () => import("./PDFMetadataEditor")
 );
+const AudioCutter = React.lazy(
+  () => import("./AudioCutter")
+);
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -285,6 +288,13 @@ useEffect(() => {
           </div>
         </details>
 
+        <details className="nav-folder" open={activeView === "audio-cutter"}>
+          <summary><Scissors size={18} /><span>Audio tools</span></summary>
+          <div className="nav-folder-items">
+            <button className={`nav-item ${activeView === "audio-cutter" ? "active" : ""}`} onClick={() => setActiveView("audio-cutter")}><Scissors size={18} /> MP3 Cutter</button>
+          </div>
+        </details>
+
         <details className="nav-folder" open={activeView === "converter"}>
           <summary><FileText size={18} /><span>Document tools</span></summary>
           <div className="nav-folder-items">
@@ -389,6 +399,10 @@ useEffect(() => {
         ) : activeView === "pdf-metadata" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Metadata Editor...</div>}>
             <PDFMetadataEditor onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "audio-cutter" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading MP3 Cutter...</div>}>
+            <AudioCutter onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
