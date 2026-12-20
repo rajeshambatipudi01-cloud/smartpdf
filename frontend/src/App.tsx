@@ -69,6 +69,12 @@ type Annotation = {
   w: number;
   h: number;
   text?: string;
+  fontFamily?: string;
+  fontSize?: number;
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+  textAlign?: "left" | "center" | "right";
   pageWidth: number;
   pageHeight: number;
 };
@@ -1920,19 +1926,30 @@ async function rotateCurrentPage() {
                       )}
 
                       {item.type === "text" && (
-                        <g>
-                          <rect
-                            x={item.x}
-                            y={item.y}
-                            width={item.w}
-                            height={item.h}
-                            fill="#fff8d7"
-                            stroke="#d6a700"
-                          />
-                          <text x={item.x + 5} y={item.y + 20} fill="#292929" fontSize="13">
-                            {item.text}
-                          </text>
-                        </g>
+                        <text
+  x={
+    item.textAlign === "center"
+      ? item.x + item.w / 2
+      : item.textAlign === "right"
+        ? item.x + item.w - 5
+        : item.x + 5
+  }
+  y={item.y + (item.fontSize ?? 13) + 5}
+  fill={item.color ?? "#292929"}
+  fontSize={item.fontSize ?? 13}
+  fontFamily={item.fontFamily ?? "Arial"}
+  fontWeight={item.bold ? "bold" : "normal"}
+  fontStyle={item.italic ? "italic" : "normal"}
+  textAnchor={
+    item.textAlign === "center"
+      ? "middle"
+      : item.textAlign === "right"
+        ? "end"
+        : "start"
+  }
+>
+  {item.text}
+</text>
                       )}
 
                       {selectedId === item.id && (
