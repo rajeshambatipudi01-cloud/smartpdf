@@ -39,7 +39,6 @@ import {
 } from "lucide-react";
 
 import * as pdfjsLib from "pdfjs-dist";
-import { createWorker } from "tesseract.js";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument, degrees } from "pdf-lib";
 import {
@@ -766,11 +765,7 @@ type SidebarTab = "design" | "elements" | "uploads" | "text" | "pages";
 
 const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("pages");
 
-const [ocrText, setOcrText] = useState("");
-const [ocrProgress, setOcrProgress] = useState(0);
-const [ocrRunning, setOcrRunning] = useState(false);
-const [ocrError, setOcrError] = useState("");
-const [ocrConfidence, setOcrConfidence] = useState<number | null>(null);
+
 
 const pageAnnotations = annotations.filter(item => item.page === page);
 
