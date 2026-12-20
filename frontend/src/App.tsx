@@ -1,4 +1,5 @@
 import ConverterWorkspace from "./ConverterWorkspace";
+import ImageConverter from "./ImageConverter";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard,
@@ -82,6 +83,7 @@ type Annotation = {
 type RecentDocument = {
   id: string;
   fileName: string;
+  size: number;
   updatedAt: number;
   lastOpenedAt: number;
 };
@@ -106,7 +108,6 @@ function Dashboard({
   onNewWorkspace: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const privacyInputRef = useRef<HTMLInputElement>(null);
 
   const [searchTerm, setSearchTerm] = useState("");
   type ThemeName = "midnight" | "emerald" | "corporate" | "modern";
@@ -138,26 +139,6 @@ useEffect(() => {
   const [activeView, setActiveView] = useState<
     "dashboard" | "settings" | "privacy" | "converter"
   >("dashboard");
-
-  const [privacyFile, setPrivacyFile] = useState<File | null>(null);
-  const [privacyScanning] = useState(false);
-  const [privacyError, setPrivacyError] = useState("");
-
-  const [privacyResults, setPrivacyResults] = useState<
-    Array<{
-      id: string;
-      page: number;
-      category: string;
-      masked: string;
-      x: number;
-      y: number;
-      w: number;
-      h: number;
-      pageWidth: number;
-      pageHeight: number;
-      selected: boolean;
-    }>
-  >([]);
 
   const [storageUsage, setStorageUsage] = useState<{
     usage: number;
@@ -221,9 +202,6 @@ useEffect(() => {
   function handleNewWorkspaceClick() {
     setActiveView("dashboard");
     setSearchTerm("");
-    setPrivacyFile(null);
-    setPrivacyResults([]);
-    setPrivacyError("");
     onNewWorkspace();
   }
 
@@ -265,7 +243,7 @@ useEffect(() => {
           onClick={() => setActiveView("privacy")}
         >
           <ShieldCheck size={18} />
-          Privacy tools
+          Image Converter
         </button>
 
         <button className="nav-item">
@@ -310,7 +288,7 @@ useEffect(() => {
             {activeView === "settings"
   ? "Settings"
   : activeView === "privacy"
-    ? "Privacy tools"
+    ? "Image Converter"
     : activeView === "converter"
       ? "Converter workspace"
       : "Dashboard"}
@@ -335,92 +313,10 @@ useEffect(() => {
 
        {activeView === "converter" ? (
   <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
+
 ) : activeView === "privacy" ? (
-          <section className="recent-section" style={{ maxWidth: 900 }}>
-            <div className="section-heading">
-              <div>
-                <h1>Privacy tools</h1>
-                <p>
-                  Scan a PDF locally for text patterns that may contain
-                  sensitive information.
-                </p>
-              </div>
-
-              <button
-                className="secondary-button"
-                onClick={() => setActiveView("dashboard")}
-              >
-                Back to dashboard
-              </button>
-            </div>
-
-            <div
-              style={{
-                padding: 20,
-                marginTop: 20,
-                border: "1px solid var(--border, #e5e7eb)",
-                borderRadius: 12,
-                background: "var(--card, #fff)",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  marginBottom: 8,
-                }}
-              >
-                <ShieldCheck size={20} />
-                <strong>Local sensitive-text scan</strong>
-              </div>
-
-              <p>
-                Choose a PDF to check for possible PAN, Aadhaar-like
-                numbers, IFSC codes, email addresses, Indian mobile numbers
-                and long numeric identifiers.
-              </p>
-
-              <p style={{ color: "#a16207", fontSize: 13 }}>
-                Detection is heuristic and may produce false positives or
-                miss sensitive data. It does not modify or redact the PDF.
-              </p>
-
-              <input
-                ref={privacyInputRef}
-                type="file"
-                accept="application/pdf,.pdf"
-                hidden />
-
-              <button
-                className="primary-button"
-                disabled={privacyScanning}
-                onClick={() => privacyInputRef.current?.click()}
-              >
-                {privacyScanning ? (
-                  <LoaderCircle size={16} className="spin" />
-                ) : (
-                  <FileUp size={16} />
-                )}
-                {privacyScanning ? "Scanning PDF..." : "Choose PDF and scan"}
-              </button>
-
-              {privacyFile && (
-                <p style={{ fontSize: 13 }}>{privacyFile.name}</p>
-              )}
-
-              {privacyError && (
-                <p role="alert" style={{ color: "#b42318" }}>
-                  {privacyError}
-                </p>
-              )}
-
-              {privacyResults.length > 0 && (
-                <p>{privacyResults.length} possible matches found.</p>
-              )}
-            </div>
-          </section>
-        ) : activeView === "settings" ? (
+          <ImageConverter onBack={() => setActiveView("dashboard")} />
+) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
             <div className="section-heading">
               <div>
@@ -596,7 +492,7 @@ useEffect(() => {
                 >
                   <div className="quick-icon green"><ShieldCheck size={21} /></div>
                   <strong>Privacy Tools</strong>
-                  <span>Review possible sensitive information.</span>
+                  <span>Convert JPG, PNG, HEIC and WEBP images.</span>
                   <ArrowUpRight size={18} />
                 </button>
               </div>
@@ -694,15 +590,23 @@ useEffect(() => {
                         <FileText size={22} />
 
                         <div style={{ minWidth: 0 }}>
-                          <strong>{doc.fileName}</strong>
+                          <strong
+                            style={{
+                              display: "block",
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {doc.fileName}
+                          </strong>
                           <span
                             style={{
                               display: "block",
                               fontSize: 12,
-                              opacity: 0.7,
+                              opacity: 0.75,
+                              marginTop: 5,
                             }}
                           >
-                            Last opened:{" "}
+                            {formatBytes(doc.size)} · Last opened:{" "}
                             {formatDate(doc.lastOpenedAt || doc.updatedAt)}
                           </span>
                         </div>

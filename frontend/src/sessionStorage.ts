@@ -234,6 +234,7 @@ export async function listRecentDocuments(): Promise<
   Array<{
     id: string;
     fileName: string;
+    size: number;
     updatedAt: number;
     lastOpenedAt: number;
   }>
@@ -268,6 +269,7 @@ export async function listRecentDocuments(): Promise<
       .map((record) => ({
         id: record.id.slice(DOCUMENT_PREFIX.length),
         fileName: record.fileName,
+        size: record.fileBlob?.size ?? 0,
         updatedAt: record.updatedAt || 0,
         lastOpenedAt: record.lastOpenedAt || record.updatedAt || 0,
       }))
