@@ -42,7 +42,7 @@ import {
 import * as pdfjsLib from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { PDFDocument, degrees } from "pdf-lib";
-import { recognizePdfTextBlocks, type RecognizedPdfTextBlock } from "./pdfTextRecognition";
+import { detectPdfTextTables, recognizePdfTextBlocks, type RecognizedPdfTextBlock } from "./pdfTextRecognition";
 import {
   clearSavedSession,
   loadSavedSession,
@@ -869,6 +869,7 @@ const selectedAnnotation = annotations.find(
   item => item.id === selectedId
 );
 const selectedTextBlock = recognizedTextBlocks.find(item => item.id === selectedTextBlockId) ?? null;
+const detectedTextTables = detectPdfTextTables(recognizedTextBlocks);
 // Persist annotation changes locally.
 useEffect(() => {
 const timer = window.setTimeout(() => {
@@ -1983,6 +1984,30 @@ async function rotateCurrentPage() {
             </button>
           ))}
         </div>
+        {detectedTextTables.length > 0 && (
+          <section className="recognized-text-inspector" aria-label="Detected table-like layouts">
+            <h4>Possible table layouts</h4>
+            <p className="inspector-note">Heuristic detection from aligned text positions. Review before relying on the structure.</p>
+            {detectedTextTables.map((table, index) => (
+              <div className="recognized-table-candidate" key={`table-${index}`}>
+                <strong>Layout {index + 1}</strong>
+                <span>{table.rows.length} aligned rows · {table.columnAnchors.length} approximate columns</span>
+                <div className="recognized-table-preview">
+                  {table.rows.slice(0, 6).map(row => (
+                    <div className="recognized-table-row" key={row.id}>
+                      {row.blocks.map(block => (
+                        <button type="button" key={block.id} title={block.text}
+                          onClick={() => { setSelectedTextBlockId(block.id); setExportMessage(""); }}>
+                          {block.text}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
         {selectedTextBlock && (
           <section className="recognized-text-inspector" aria-label="Selected text properties">
             <div className="inspector-heading">
