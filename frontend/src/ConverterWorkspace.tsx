@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, CheckCircle2, Download, FileText,
   Files, Image as ImageIcon, LoaderCircle, RotateCw,
-  Scissors, UploadCloud, X, Search, Grid3X3, List,
+  Scissors, Stamp, UploadCloud, X, Search, Grid3X3, List,
   Trash2, CheckSquare, Square, RefreshCw
 } from "lucide-react";
 import JSZip from "jszip";
@@ -41,7 +41,8 @@ const icons = {
   "images-to-pdf": ImageIcon,
   "merge-pdf": Files,
   "split-pdf": Scissors,
-  "rotate-pdf": RotateCw
+  "rotate-pdf": RotateCw,
+  "watermark-pdf": Stamp
 };
 
 const acceptedTypes: Record<ConversionId, string[]> = {
@@ -54,7 +55,8 @@ const acceptedTypes: Record<ConversionId, string[]> = {
   "images-to-pdf": ["jpg", "jpeg", "png"],
   "merge-pdf": ["pdf"],
   "split-pdf": ["pdf"],
-  "rotate-pdf": ["pdf"]
+  "rotate-pdf": ["pdf"],
+  "watermark-pdf": ["pdf"]
 };
 
 const makeId = () =>
@@ -66,6 +68,12 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
   const [items, setItems] = useState<ManagedFile[]>([]);
   const [imageFormat, setImageFormat] = useState<"png" | "jpeg">("png");
   const [rotation, setRotation] = useState(90);
+  const [watermarkText, setWatermarkText] = useState("CONFIDENTIAL");
+  const [watermarkFontSize, setWatermarkFontSize] = useState(42);
+  const [watermarkOpacity, setWatermarkOpacity] = useState(0.2);
+  const [watermarkRotation, setWatermarkRotation] = useState(-45);
+  const [watermarkColor, setWatermarkColor] = useState("#777777");
+  const [watermarkPosition, setWatermarkPosition] = useState<"center" | "top" | "bottom">("center");
   const [pageNumbers, setPageNumbers] = useState("");
   const [progress, setProgress] = useState<ConversionProgress | null>(null);
   const [busy, setBusy] = useState(false);
@@ -284,7 +292,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
       {
         operation,
         files: [item.file],
-        options: { imageFormat, rotation, pageNumbers: selectedPages }
+        options: { imageFormat, rotation, pageNumbers: selectedPages, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition }
       },
       update => {
         setProgress(update);
@@ -341,7 +349,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
           {
             operation,
             files,
-            options: { imageFormat, rotation }
+            options: { imageFormat, rotation, watermarkText, watermarkFontSize, watermarkOpacity, watermarkRotation, watermarkColor, watermarkPosition }
           },
           update => {
             setProgress(update);
@@ -642,6 +650,27 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
             </div>
           )}
 
+          {operation === "watermark-pdf" && (
+            <div className="converter-option">
+              <label htmlFor="watermark-text">Watermark text</label>
+              <input id="watermark-text" value={watermarkText} onChange={event => setWatermarkText(event.target.value)} maxLength={100} placeholder="Example: CONFIDENTIAL" />
+              <label htmlFor="watermark-size">Font size: {watermarkFontSize}px</label>
+              <input id="watermark-size" type="range" min={12} max={100} value={watermarkFontSize} onChange={event => setWatermarkFontSize(Number(event.target.value))} />
+              <label htmlFor="watermark-opacity">Opacity: {Math.round(watermarkOpacity * 100)}%</label>
+              <input id="watermark-opacity" type="range" min={5} max={80} value={Math.round(watermarkOpacity * 100)} onChange={event => setWatermarkOpacity(Number(event.target.value) / 100)} />
+              <label htmlFor="watermark-rotation">Rotation</label>
+              <select id="watermark-rotation" value={watermarkRotation} onChange={event => setWatermarkRotation(Number(event.target.value))}>
+                <option value={0}>Horizontal</option><option value={-45}>Diagonal -45°</option><option value={45}>Diagonal 45°</option>
+              </select>
+              <label htmlFor="watermark-color">Text color</label>
+              <input id="watermark-color" type="color" value={watermarkColor} onChange={event => setWatermarkColor(event.target.value)} />
+              <label htmlFor="watermark-position">Position</label>
+              <select id="watermark-position" value={watermarkPosition} onChange={event => setWatermarkPosition(event.target.value as "center" | "top" | "bottom")}>
+                <option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option>
+              </select>
+            </div>
+          )}
+
           {operation === "split-pdf" && (
             <div className="converter-option">
               <label htmlFor="pages">Page numbers (optional)</label>
@@ -663,7 +692,7 @@ export default function ConverterWorkspace({ onBack, initialOperation = "pdf-to-
 
           <button className="converter-run" onClick={() => handleConvert()} disabled={busy || items.length === 0}>
             {busy ? <LoaderCircle className="spin" size={18} /> : <ArrowRight size={18} />}
-            {busy ? "Merging..." : operation === "merge-pdf" ? "Merge PDFs" : "Convert now"}
+            {busy ? "Processing..." : operation === "merge-pdf" ? "Merge PDFs" : operation === "watermark-pdf" ? "Add watermark" : "Convert now"}
           </button>
 
           {failedItems.length > 0 && !isMultiple && (
