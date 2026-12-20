@@ -1117,27 +1117,30 @@ if (!viewportSize.width || !viewportSize.height) return;
 const point = pointerPosition(event);
 
 if (tool === "select") {
-const target = [...pageAnnotations].reverse().find(item =>
-point.x >= item.x &&
-point.x <= item.x + item.w &&
-point.y >= item.y &&
-point.y <= item.y + item.h
-);
-
-setSelectedId(target?.id ?? null);
-
-if (target) {
-event.currentTarget.setPointerCapture(event.pointerId);
-dragRef.current = {
-startX: point.x,
-startY: point.y,
-original: { ...target },
-id: target.id
-};
-} else {
-dragRef.current = null;
+const selected = selectedAnnotation;
+if (selected && selected.page === page) {
+  const handles = [
+    { handle: "nw" as const, x: selected.x, y: selected.y },
+    { handle: "ne" as const, x: selected.x + selected.w, y: selected.y },
+    { handle: "sw" as const, x: selected.x, y: selected.y + selected.h },
+    { handle: "se" as const, x: selected.x + selected.w, y: selected.y + selected.h }
+  ];
+  const hit = handles.find(item => Math.abs(point.x - item.x) <= 12 && Math.abs(point.y - item.y) <= 12);
+  if (hit) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { startX: point.x, startY: point.y, original: { ...selected }, id: selected.id, mode: "resize", handle: hit.handle };
+    return;
+  }
 }
-
+const target = [...pageAnnotations].reverse().find(item =>
+point.x >= item.x && point.x <= item.x + item.w &&
+point.y >= item.y && point.y <= item.y + item.h
+);
+setSelectedId(target?.id ?? null);
+if (target) {
+  event.currentTarget.setPointerCapture(event.pointerId);
+  dragRef.current = { startX: point.x, startY: point.y, original: { ...target }, id: target.id, mode: "move" };
+} else { dragRef.current = null; }
 return;
 }
 
@@ -1193,17 +1196,23 @@ const point = pointerPosition(event);
 if (tool === "select" && drag.original && drag.id) {
 const dx = point.x - drag.startX;
 const dy = point.y - drag.startY;
-
-setAnnotations(old => old.map(item =>
-item.id === drag.id
-? {
-...item,
-x: Math.max(0, Math.min(viewportSize.width - item.w, drag.original!.x + dx)),
-y: Math.max(0, Math.min(viewportSize.height - item.h, drag.original!.y + dy))
-}
-: item
-));
-
+const original = drag.original;
+setAnnotations(old => old.map(item => {
+  if (item.id !== drag.id) return item;
+  if (drag.mode === "resize" && drag.handle) {
+    let left = original.x, top = original.y, right = original.x + original.w, bottom = original.y + original.h;
+    if (drag.handle.includes("w")) left = Math.min(right - 24, Math.max(0, original.x + dx));
+    if (drag.handle.includes("e")) right = Math.max(left + 24, Math.min(viewportSize.width, original.x + original.w + dx));
+    if (drag.handle.includes("n")) top = Math.min(bottom - 18, Math.max(0, original.y + dy));
+    if (drag.handle.includes("s")) bottom = Math.max(top + 18, Math.min(viewportSize.height, original.y + original.h + dy));
+    return { ...item, x: left, y: top, w: right - left, h: bottom - top };
+  }
+  return {
+    ...item,
+    x: Math.max(0, Math.min(viewportSize.width - item.w, original.x + dx)),
+    y: Math.max(0, Math.min(viewportSize.height - item.h, original.y + dy))
+  };
+}));
 return;
 }
 
@@ -1223,7 +1232,7 @@ if (!drag) return;
 if (tool === "select" && drag.original && drag.id) {
 const moved = annotations.some(item =>
 item.id === drag.id &&
-(item.x !== drag.original!.x || item.y !== drag.original!.y)
+(item.x !== drag.original!.x || item.y !== drag.original!.y || item.w !== drag.original!.w || item.h !== drag.original!.h)
 );
 
 if (moved) {
