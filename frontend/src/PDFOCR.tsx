@@ -64,7 +64,13 @@ export default function PDFOCR({ onBack }: Props) {
         if (!context) throw new Error("Could not create a canvas for OCR.");
         await page.render({ canvasContext: context, viewport, canvas }).promise;
         const recognized = await worker.recognize(canvas);
-        const words = (recognized.data.words ?? [])
+        const pageResult = recognized.data as unknown as {
+          text: string;
+          words?: OcrWord[];
+          lines?: Array<{ words?: OcrWord[] }>;
+        };
+        const detectedWords = pageResult.words ?? pageResult.lines?.flatMap(line => line.words ?? []) ?? [];
+        const words = detectedWords
           .filter(word => word.text.trim() && word.confidence >= 20)
           .map(word => ({
             text: word.text.trim(),
