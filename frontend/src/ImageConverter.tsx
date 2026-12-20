@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import heic2any from "heic2any";
+import { PDFDocument } from "pdf-lib";
 
 type OutputFormat = "image/jpeg" | "image/png" | "image/webp";
 
@@ -133,6 +134,97 @@ export default function ImageConverter({
     }
   };
 
+
+  const createImagePdf = async () => {
+    if (!files.length) {
+      setError("Select images before creating a PDF.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const pdf = await PDFDocument.create();
+
+      for (const file of files) {
+        let source: Blob = file;
+
+        if (/\\.(heic|heif)$/i.test(file.name) ||
+            file.type === "image/heic" || file.type === "image/heif") {
+          const decoded = await heic2any({
+            blob: file,
+            toType: "image/png",
+          });
+          source = Array.isArray(decoded) ? decoded[0] : decoded;
+        }
+
+        const url = URL.createObjectURL(source);
+
+        try {
+          const image = new Image();
+          image.src = url;
+
+          await new Promise<void>((resolve, reject) => {
+            image.onload = () => resolve();
+            image.onerror = () => reject(
+              new Error("Cannot read " + file.name)
+            );
+          });
+
+          const canvas = document.createElement("canvas");
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Canvas unavailable.");
+
+          context.drawImage(image, 0, 0);
+
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob(result => result
+              ? resolve(result)
+              : reject(new Error("Image conversion failed.")), "image/png");
+          });
+
+          const bytes = await blob.arrayBuffer();
+          const embedded = await pdf.embedPng(bytes);
+          const page = pdf.addPage([
+            embedded.width * 0.75,
+            embedded.height * 0.75
+          ]);
+
+          page.drawImage(embedded, {
+            x: 0,
+            y: 0,
+            width: page.getWidth(),
+            height: page.getHeight()
+          });
+
+          canvas.width = 0;
+          canvas.height = 0;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      const bytes = await pdf.save();
+      const pdfBuffer = new ArrayBuffer(bytes.byteLength);
+      new Uint8Array(pdfBuffer).set(bytes);
+      const pdfBlob = new Blob([pdfBuffer], { type: "application/pdf" });
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "SmartPDF-Images.pdf";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "PDF creation failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const downloadAll = () => {
     results.forEach(item => {
       const link = document.createElement("a");
@@ -260,6 +352,15 @@ export default function ImageConverter({
           style={{ marginTop: 24 }}
         >
           {busy ? "Converting..." : `Convert to ${formatName(format)}`}
+        </button>
+
+        <button
+          className="secondary-button"
+          disabled={busy || files.length === 0}
+          onClick={createImagePdf}
+          style={{ marginTop: 12, marginLeft: 10 }}
+        >
+          Create PDF from images
         </button>
 
         {error && (
