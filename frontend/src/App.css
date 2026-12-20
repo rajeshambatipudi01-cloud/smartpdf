@@ -3711,3 +3711,58 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
   background: #4779df;
   color: #fff;
 }
+
+
+/* Tool library polish: consistent card geometry and keyboard-visible interaction. */
+.app-shell .dashboard-main .tool-library-grid {
+  align-items: stretch;
+}
+.app-shell .dashboard-main .tool-library-card {
+  min-height: 150px;
+  height: 100%;
+  padding: 18px;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.app-shell .dashboard-main .tool-library-card strong {
+  display: block;
+  min-height: 18px;
+  margin: 0 22px 6px 0;
+  line-height: 1.4;
+}
+.app-shell .dashboard-main .tool-library-card small {
+  display: block;
+  max-width: 42ch;
+  line-height: 1.55;
+}
+.app-shell .dashboard-main .tool-library-card-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 13px;
+  transition: transform .2s ease;
+}
+.app-shell .dashboard-main .tool-library-card:hover .tool-library-card-icon {
+  transform: scale(1.07) rotate(-3deg);
+}
+.app-shell .dashboard-main .tool-library-card:focus-visible,
+.app-shell .dashboard-main .tool-library-filter:focus-visible {
+  outline: 3px solid rgba(125, 165, 255, .75);
+  outline-offset: 3px;
+}
+.app-shell .dashboard-main .tool-library-card-arrow {
+  transition: transform .18s ease;
+}
+.app-shell .dashboard-main .tool-library-card:hover .tool-library-card-arrow {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .dashboard-main .tool-library-card,
+  .app-shell .dashboard-main .tool-library-card-icon,
+  .app-shell .dashboard-main .tool-library-card-arrow {
+    transition: none;
+  }
+}
