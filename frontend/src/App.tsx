@@ -6,6 +6,7 @@ import {
   FileText,
   Files,
   Scissors,
+  Stamp,
   FolderOpen,
   ShieldCheck,
   Settings,
@@ -150,7 +151,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -286,6 +287,11 @@ useEffect(() => {
           Split PDF
         </button>
 
+        <button className={`nav-item ${activeView === "pdf-watermark" ? "active" : ""}`} onClick={() => setActiveView("pdf-watermark")}>
+          <Stamp size={18} />
+          PDF Watermark
+        </button>
+
         <button className="nav-item">
           <ScanText size={18} />
           Document analysis
@@ -339,7 +345,9 @@ useEffect(() => {
             ? "Merge PDFs"
             : activeView === "pdf-split"
               ? "Split PDF"
-              : "Dashboard"}
+              : activeView === "pdf-watermark"
+                ? "PDF Watermark"
+                : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -370,6 +378,10 @@ useEffect(() => {
         ) : activeView === "pdf-split" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF Splitter...</div>}>
             <ConverterWorkspace initialOperation="split-pdf" onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "pdf-watermark" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading PDF Watermark...</div>}>
+            <ConverterWorkspace initialOperation="watermark-pdf" onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
