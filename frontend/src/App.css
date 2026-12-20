@@ -2616,3 +2616,93 @@ html[data-statement-theme] .dashboard-main .primary-button {
   color: var(--sa-muted, #64748b);
   font-size: 10px;
 }
+
+
+/* SmartPDF UI polish: consistent controls, navigation, focus states and responsive layouts. */
+:root {
+  color-scheme: light;
+  --sa-radius-sm: 8px;
+  --sa-radius-md: 12px;
+  --sa-shadow-card: 0 8px 28px rgba(24, 39, 75, .055);
+}
+button, input, select, textarea { font: inherit; }
+button { transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--sa-accent, #315de8) 30%, transparent);
+  outline-offset: 2px;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nav-folder { margin: 3px 0; }
+.nav-folder > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  color: #687386;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nav-folder > summary::-webkit-details-marker { display: none; }
+.nav-folder > summary::after { content: "⌄"; margin-left: auto; color: #9aa4b4; }
+.nav-folder[open] > summary { color: var(--sa-accent, #315de8); background: var(--sa-accent-soft, #edf2ff); }
+.nav-folder-items { padding: 3px 0 5px 12px; }
+.nav-folder-items .nav-item { font-size: 12px; padding: 9px 10px; }
+.dashboard-main { max-width: none; }
+.dashboard-main > * { min-width: 0; }
+.upload-panel, .quick-card, .empty-state, .converter-work-area { box-shadow: var(--sa-shadow-card); }
+.upload-panel:hover, .converter-dropzone:hover { transform: translateY(-1px); }
+.quick-card, .converter-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.quick-card:hover, .converter-card:hover { box-shadow: var(--sa-shadow-card); }
+.primary-button:active, .secondary-button:active, .tool-button:active { transform: translateY(1px); }
+.topbar { position: sticky; top: 0; z-index: 8; background: var(--sa-card, #fff); }
+.workspace-topbar { position: sticky; top: 0; z-index: 10; }
+.editor-toolbar { position: sticky; top: 66px; z-index: 9; }
+.properties-panel { border-left: 1px solid var(--sa-border, #e3e8f1); }
+.page-thumbnails-panel { scrollbar-width: thin; }
+.document-area { min-height: 0; }
+.canvas-scroll { scrollbar-width: thin; }
+.converter-page { box-shadow: var(--sa-shadow-card); }
+.converter-option select:focus, .converter-option input:focus { border-color: var(--sa-accent, #315de8); }
+.export-message { z-index: 30; }
+@media (min-width: 1500px) {
+  .dashboard-main { padding-left: 56px; padding-right: 56px; }
+  .dashboard-main > .welcome, .dashboard-main > .dashboard-hero,
+  .dashboard-main > .upload-panel, .dashboard-main > .quick-section,
+  .dashboard-main > .recent-section { max-width: 1440px; }
+}
+@media (max-width: 900px) {
+  .dashboard-main { padding-left: 20px; padding-right: 20px; }
+  .topbar { gap: 12px; }
+  .top-actions { gap: 8px; }
+  .editor-content { overflow: hidden; }
+  .page-thumbnails-panel { overflow-x: hidden; }
+}
+@media (max-width: 600px) {
+  .topbar { min-height: 62px; height: auto; }
+  .top-actions { gap: 5px; }
+  .top-actions .secondary-button { padding: 9px 10px; }
+  .dashboard-main { padding-left: 12px; padding-right: 12px; }
+  .upload-panel { min-height: 205px; }
+  .section-heading { gap: 10px; align-items: flex-start; }
+  .workspace { min-height: 100dvh; }
+  .workspace-topbar { position: relative; }
+  .editor-toolbar { position: relative; top: auto; overflow-x: auto; justify-content: flex-start; gap: 8px; }
+  .editor-toolbar .tool-group { flex: 0 0 auto; }
+  .page-thumbnails-panel { width: 76px; flex-basis: 76px; }
+  .document-controls { padding: 0 7px; gap: 4px; }
+  .page-controls, .zoom-controls { gap: 4px; font-size: 10px; }
+  .page-controls .icon-button, .zoom-controls .icon-button { width: 29px; height: 29px; }
+  .canvas-scroll { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
