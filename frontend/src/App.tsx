@@ -837,6 +837,7 @@ const [pdfSearchTerm, setPdfSearchTerm] = useState("");
 const [pdfSearchResults, setPdfSearchResults] = useState<{ page: number; snippet: string }[]>([]);
 const [recognizedTextBlocks, setRecognizedTextBlocks] = useState<RecognizedPdfTextBlock[]>([]);
 const [selectedTextBlockId, setSelectedTextBlockId] = useState<string | null>(null);
+const [textBlockFilter, setTextBlockFilter] = useState("");
 const [selectedTextRect, setSelectedTextRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 const [recognitionLoading, setRecognitionLoading] = useState(false);
 const [recognitionError, setRecognitionError] = useState("");
@@ -1961,8 +1962,13 @@ async function rotateCurrentPage() {
         {!recognitionLoading && !recognitionError && recognizedTextBlocks.length === 0 && (
           <p>No selectable text found. This may be a scanned page; run OCR to recognize its text.</p>
         )}
+        <label className="recognized-text-filter">
+          <span>Filter detected text</span>
+          <input type="search" value={textBlockFilter} onChange={event => setTextBlockFilter(event.target.value)} placeholder="Search this page's text…" />
+        </label>
+        <p className="inspector-note">{recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).length} of {recognizedTextBlocks.length} text blocks</p>
         <div className="recognized-text-list">
-          {recognizedTextBlocks.map(block => (
+          {recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).map(block => (
             <button
               type="button"
               key={block.id}
