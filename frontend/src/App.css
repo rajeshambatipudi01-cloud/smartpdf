@@ -3640,3 +3640,31 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
 .dashboard-main .tool-library-page .tool-library-card-arrow {
   color: #9dbdff !important;
 }
+
+
+/* Final tool-library contrast override: scope to the app shell, independent of theme attributes. */
+.app-shell .dashboard-main .tool-library-page .tool-library-heading h1 {
+  color: #f4f7fc !important;
+}
+.app-shell .dashboard-main .tool-library-page .tool-library-heading p {
+  color: #aab8cc !important;
+}
+.app-shell .dashboard-main .tool-library-page .tool-library-card,
+.app-shell .dashboard-main .tool-library-page .tool-library-card:visited {
+  background: #17243a !important;
+  border: 1px solid #344761 !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main .tool-library-page .tool-library-card strong {
+  color: #f4f7fc !important;
+}
+.app-shell .dashboard-main .tool-library-page .tool-library-card small {
+  color: #b8c5d7 !important;
+}
+.app-shell .dashboard-main .tool-library-page .tool-library-card:hover {
+  background: #1d304b !important;
+  border-color: #6b91f8 !important;
+}
+.app-shell .dashboard-main .tool-library-page .tool-library-card-arrow {
+  color: #9dbdff !important;
+}
