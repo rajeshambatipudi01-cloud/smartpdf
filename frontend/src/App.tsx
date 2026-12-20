@@ -144,10 +144,10 @@ function Dashboard({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [searchTerm, setSearchTerm] = useState("");
-  type ThemeName = "ocean" | "aurora" | "sunset" | "rose" | "slate";
+  type ThemeName = "ocean" | "aurora" | "sunset" | "rose" | "slate" | "lavender" | "forest" | "midnight" | "sand" | "graphite";
   const [theme, setTheme] = useState<ThemeName>(() => {
     const saved = window.localStorage.getItem("statementai-theme");
-    return saved === "ocean" || saved === "aurora" || saved === "sunset" || saved === "rose" || saved === "slate" ? saved : "ocean";
+    return saved === "ocean" || saved === "aurora" || saved === "sunset" || saved === "rose" || saved === "slate" || saved === "lavender" || saved === "forest" || saved === "midnight" || saved === "sand" || saved === "graphite" ? saved : "ocean";
   });
 
   const changeTheme = (nextTheme: ThemeName) => {
@@ -495,6 +495,11 @@ useEffect(() => {
                 <button type="button" className={`theme-choice theme-sunset ${theme === "sunset" ? "selected" : ""}`} aria-pressed={theme === "sunset"} onClick={() => changeTheme("sunset")}><span className="theme-swatch" />Sunset Glow</button>
                 <button type="button" className={`theme-choice theme-rose ${theme === "rose" ? "selected" : ""}`} aria-pressed={theme === "rose"} onClick={() => changeTheme("rose")}><span className="theme-swatch" />Rose Quartz</button>
                 <button type="button" className={`theme-choice theme-slate ${theme === "slate" ? "selected" : ""}`} aria-pressed={theme === "slate"} onClick={() => changeTheme("slate")}><span className="theme-swatch" />Midnight Slate</button>
+                <button type="button" className={`theme-choice theme-lavender ${theme === "lavender" ? "selected" : ""}`} aria-pressed={theme === "lavender"} onClick={() => changeTheme("lavender")}><span className="theme-swatch" />Lavender Dream</button>
+                <button type="button" className={`theme-choice theme-forest ${theme === "forest" ? "selected" : ""}`} aria-pressed={theme === "forest"} onClick={() => changeTheme("forest")}><span className="theme-swatch" />Forest Green</button>
+                <button type="button" className={`theme-choice theme-midnight ${theme === "midnight" ? "selected" : ""}`} aria-pressed={theme === "midnight"} onClick={() => changeTheme("midnight")}><span className="theme-swatch" />Midnight Purple</button>
+                <button type="button" className={`theme-choice theme-sand ${theme === "sand" ? "selected" : ""}`} aria-pressed={theme === "sand"} onClick={() => changeTheme("sand")}><span className="theme-swatch" />Warm Sand</button>
+                <button type="button" className={`theme-choice theme-graphite ${theme === "graphite" ? "selected" : ""}`} aria-pressed={theme === "graphite"} onClick={() => changeTheme("graphite")}><span className="theme-swatch" />Graphite</button>
               </div>
               <div className="panel-divider" />
               <h3>Local privacy</h3>
