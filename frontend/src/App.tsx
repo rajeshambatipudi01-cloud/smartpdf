@@ -288,10 +288,6 @@ useEffect(() => {
             <button className={`nav-item ${activeView === "pdf-merge" ? "active" : ""}`} onClick={() => setActiveView("pdf-merge")}><Files size={18} /> Merge PDFs</button>
             <button className={`nav-item ${activeView === "pdf-split" ? "active" : ""}`} onClick={() => setActiveView("pdf-split")}><Scissors size={18} /> Split PDF</button>
             <button className={`nav-item ${activeView === "pdf-rotate" ? "active" : ""}`} onClick={() => setActiveView("pdf-rotate")}><RotateCw size={18} /> Rotate PDF</button>
-          <div className="nav-folder-items">
-            <button className={`nav-item ${activeView === "pdf-images" ? "active" : ""}`} onClick={() => setActiveView("pdf-images")}><FileImage size={18} /> PDF to Images</button>
-            <button className={`nav-item ${activeView === "pdf-merge" ? "active" : ""}`} onClick={() => setActiveView("pdf-merge")}><Files size={18} /> Merge PDFs</button>
-            <button className={`nav-item ${activeView === "pdf-split" ? "active" : ""}`} onClick={() => setActiveView("pdf-split")}><Scissors size={18} /> Split PDF</button>
             <button className={`nav-item ${activeView === "pdf-watermark" ? "active" : ""}`} onClick={() => setActiveView("pdf-watermark")}><Stamp size={18} /> PDF Watermark</button>
             <button className={`nav-item ${activeView === "pdf-organizer" ? "active" : ""}`} onClick={() => setActiveView("pdf-organizer")}><Files size={18} /> Page Organizer</button>
             <button className={`nav-item ${activeView === "pdf-page-numbers" ? "active" : ""}`} onClick={() => setActiveView("pdf-page-numbers")}><ListOrdered size={18} /> Page Numbers</button>
@@ -301,22 +297,55 @@ useEffect(() => {
 
         <details className="nav-folder" open={activeView === "audio-cutter"}>
           <summary><Scissors size={18} /><span>Audio tools</span></summary>
-                      ? "PDF Metadata Editor"
-                      : activeView === "pdf-to-word"
-                        ? "PDF to Word"
-                        : activeView === "pdf-to-excel"
-                          ? "PDF to Excel"
-                          : activeView === "pdf-to-text"
-                            ? "PDF to Text"
-                            : activeView === "word-to-pdf"
-                              ? "Word to PDF"
-                              : activeView === "excel-to-pdf"
-                                ? "Excel to PDF"
-                                : activeView === "images-to-pdf"
-                                  ? "Images to PDF"
-                                  : activeView === "pdf-rotate"
-                                    ? "Rotate PDF"
-                                    : "Dashboard"}
+          <div className="nav-folder-items">
+            <button className={`nav-item ${activeView === "audio-cutter" ? "active" : ""}`} onClick={() => setActiveView("audio-cutter")}><Scissors size={18} /> MP3 Cutter</button>
+          </div>
+        </details>
+
+        <details className="nav-folder" open={activeView === "converter"}>
+          <summary><FileText size={18} /><span>Document tools</span></summary>
+          <div className="nav-folder-items">
+            <button className={`nav-item ${activeView === "converter" ? "active" : ""}`} onClick={() => setActiveView("converter")}><FileText size={18} /> Converter workspace</button>
+            <button className="nav-item" disabled title="Coming soon"><ScanText size={18} /> Document analysis <span className="nav-soon">Soon</span></button>
+          </div>
+        </details>
+
+        <div className="sidebar-bottom">
+          <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
+            <Settings size={18} /> Settings
+          </button>
+          <button className="nav-item"><HelpCircle size={18} /> Help center</button>
+          <div className="privacy-card">
+            <ShieldCheck size={20} />
+            <strong>Local workspace</strong>
+            <span>Your PDFs are stored in this browser on this device. They are not uploaded to a server.</span>
+          </div>
+        </div>
+      </aside>
+      <main className="dashboard-main">
+        <header className="topbar">
+          <div>
+            <span className="muted">Workspace / </span>
+            {activeView === "settings" ? "Settings"
+              : activeView === "privacy" ? "Image Converter"
+              : activeView === "converter" ? "Converter workspace"
+              : activeView === "compressor" ? "Image Compressor"
+              : activeView === "pdf-images" ? "PDF to Images"
+              : activeView === "pdf-merge" ? "Merge PDFs"
+              : activeView === "pdf-split" ? "Split PDF"
+              : activeView === "pdf-watermark" ? "PDF Watermark"
+              : activeView === "pdf-organizer" ? "PDF Page Organizer"
+              : activeView === "pdf-page-numbers" ? "PDF Page Numbers"
+              : activeView === "pdf-metadata" ? "PDF Metadata Editor"
+              : activeView === "pdf-to-word" ? "PDF to Word"
+              : activeView === "pdf-to-excel" ? "PDF to Excel"
+              : activeView === "pdf-to-text" ? "PDF to Text"
+              : activeView === "word-to-pdf" ? "Word to PDF"
+              : activeView === "excel-to-pdf" ? "Excel to PDF"
+              : activeView === "images-to-pdf" ? "Images to PDF"
+              : activeView === "pdf-rotate" ? "Rotate PDF"
+              : activeView === "audio-cutter" ? "MP3 Cutter"
+              : "Dashboard"}
           </div>
 
           <div className="top-actions">
