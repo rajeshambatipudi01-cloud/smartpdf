@@ -842,6 +842,7 @@ const [selectedTextRect, setSelectedTextRect] = useState<{ x: number; y: number;
 const [recognitionLoading, setRecognitionLoading] = useState(false);
 const [recognitionError, setRecognitionError] = useState("");
 const [searchingPdf, setSearchingPdf] = useState(false);
+const [extractingAllText, setExtractingAllText] = useState(false);
 
 const [annotations, setAnnotations] = useState<Annotation[]>(initialAnnotations);
 const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -886,6 +887,37 @@ function exportDetectedPageText() {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   setExportMessage("Extracted page text downloaded. Check the reading order against the PDF.");
+}
+
+async function exportAllDocumentText() {
+  if (!pdf || extractingAllText) return;
+  setExtractingAllText(true);
+  setExportMessage("");
+  try {
+    const pageSections: string[] = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const pageProxy = await pdf.getPage(pageNumber);
+      const blocks = await recognizePdfTextBlocks(pageProxy);
+      const pageText = [...blocks]
+        .sort((a, b) => b.y - a.y || a.x - b.x)
+        .map(block => block.text)
+        .join("\\n");
+      pageSections.push(`--- Page ${pageNumber} ---\\n${pageText}`);
+    }
+    const documentText = pageSections.join("\\n\\n");
+    const url = URL.createObjectURL(new Blob([documentText], { type: "text/plain;charset=utf-8" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = `${workingFile.name.replace(/\\.pdf$/i, "")}-all-pages-text.txt`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportMessage(`Extracted selectable text from ${pdf.numPages} pages. Review page order and formatting against the source PDF.`);
+  } catch (error) {
+    console.error("Could not extract all PDF pages:", error);
+    setExportMessage("Document-wide text extraction failed. Try the current-page export or check the PDF.");
+  } finally {
+    setExtractingAllText(false);
+  }
 }
 
 function exportDetectedTableCsv(tableIndex: number) {
@@ -2011,6 +2043,7 @@ async function rotateCurrentPage() {
         </label>
         <p className="inspector-note">{recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).length} of {recognizedTextBlocks.length} text blocks</p>
         <button type="button" className="secondary-button" onClick={exportDetectedPageText} disabled={!recognizedTextBlocks.length}>Download page text (.txt)</button>
+        <button type="button" className="secondary-button" onClick={() => void exportAllDocumentText()} disabled={!pdf || extractingAllText}>{extractingAllText ? "Extracting all pages…" : "Download all document text (.txt)"}</button>
         <div className="recognized-text-list">
           {recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).map(block => (
             <button
