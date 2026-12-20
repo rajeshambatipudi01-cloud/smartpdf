@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowLeft, Download, FileUnlock, ShieldCheck, UploadCloud } from "lucide-react";
+import { ArrowLeft, FileLock2, ShieldCheck, UploadCloud } from "lucide-react";
 import createQpdf from "@soulehshaikh99/qpdf-wasm";
 import wasmUrl from "@soulehshaikh99/qpdf-wasm/dist/qpdf.wasm?url";
 
@@ -86,7 +86,7 @@ export default function PDFUnlock({ onBack }: Props) {
     <main style={{ maxWidth: 900, margin: "0 auto", padding: "28px 24px", color: "var(--text, #172033)" }}>
       <button className="converter-back" onClick={onBack}><ArrowLeft size={18} /> Dashboard</button>
       <header style={{ display: "flex", alignItems: "center", gap: 14, margin: "24px 0" }}>
-        <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 14, background: "#e9eaff", color: "#5145cd" }}><FileUnlock size={26} /></span>
+        <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: 14, background: "#e9eaff", color: "#5145cd" }}><FileLock2 size={26} /></span>
         <div>
           <h1 style={{ margin: 0 }}>Unlock PDF</h1>
           <p style={{ margin: "6px 0 0", color: "#778198" }}>Remove PDF password encryption when you know the existing password.</p>
