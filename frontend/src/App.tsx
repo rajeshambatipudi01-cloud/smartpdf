@@ -669,63 +669,17 @@ useEffect(() => {
                   <span>Try another filename.</span>
                 </div>
               ) : (
-                <div style={{ display: "grid", gap: 12 }}>
+                <div className="recent-document-list">
                   {filteredDocuments.map((doc) => (
-                    <div
-                      key={doc.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        padding: 16,
-                        border: "1px solid var(--border, #e5e7eb)",
-                        borderRadius: 12,
-                        background: "var(--card, #fff)",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 12,
-                          minWidth: 0,
-                          flex: 1,
-                        }}
-                      >
-                        <FileText size={22} />
-
-                        <div style={{ minWidth: 0 }}>
-                          <strong
-                            style={{
-                              display: "block",
-                              overflowWrap: "anywhere",
-                            }}
-                          >
-                            {doc.fileName}
-                          </strong>
-                          <span
-                            style={{
-                              display: "block",
-                              fontSize: 12,
-                              opacity: 0.75,
-                              marginTop: 5,
-                            }}
-                          >
-                            {formatBytes(doc.size)} · Last opened:{" "}
-                            {formatDate(doc.lastOpenedAt || doc.updatedAt)}
-                          </span>
+                    <article className="recent-document-row" key={doc.id}>
+                      <div className="recent-document-identity">
+                        <span className="recent-document-icon"><FileText size={21} /></span>
+                        <div className="recent-document-details">
+                          <strong title={doc.fileName}>{doc.fileName}</strong>
+                          <span>{formatBytes(doc.size)} <i>·</i> Last opened {formatDate(doc.lastOpenedAt || doc.updatedAt)}</span>
                         </div>
                       </div>
-
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: 8,
-                          flexWrap: "wrap",
-                        }}
-                      >
+                      <div className="recent-document-actions">
                         <button
                           className="primary-button"
                           onClick={() => onOpenRecent(doc.id)}
@@ -763,7 +717,7 @@ useEffect(() => {
                           Remove
                         </button>
                       </div>
-                    </div>
+                    </article>
                   ))}
                 </div>
               )}
