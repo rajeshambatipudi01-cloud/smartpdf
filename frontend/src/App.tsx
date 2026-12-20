@@ -843,6 +843,7 @@ const [recognitionLoading, setRecognitionLoading] = useState(false);
 const [recognitionError, setRecognitionError] = useState("");
 const [searchingPdf, setSearchingPdf] = useState(false);
 const [extractingAllText, setExtractingAllText] = useState(false);
+const [extractingAllTables, setExtractingAllTables] = useState(false);
 
 const [annotations, setAnnotations] = useState<Annotation[]>(initialAnnotations);
 const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -942,6 +943,56 @@ function exportDetectedTableCsv(tableIndex: number) {
   link.click();
   URL.revokeObjectURL(url);
   setExportMessage("Detected table exported as CSV. Review column assignments before using the data.");
+}
+
+async function exportAllDocumentTablesCsv() {
+  if (!pdf || extractingAllTables) return;
+  setExtractingAllTables(true);
+  setExportMessage("");
+  try {
+    const extracted: { page: number; layout: number; row: number; cells: string[] }[] = [];
+    let maxColumns = 0;
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const pageProxy = await pdf.getPage(pageNumber);
+      const blocks = await recognizePdfTextBlocks(pageProxy);
+      const tables = detectPdfTextTables(blocks);
+      tables.forEach((table, tableIndex) => {
+        table.rows.forEach((row, rowIndex) => {
+          const cells = Array.from({ length: table.columnAnchors.length }, () => "");
+          for (const block of row.blocks) {
+            const column = table.columnAnchors.reduce((best, x, index) =>
+              Math.abs(x - block.x) < Math.abs(table.columnAnchors[best] - block.x) ? index : best, 0);
+            cells[column] = cells[column] ? `${cells[column]} ${block.text}` : block.text;
+          }
+          maxColumns = Math.max(maxColumns, cells.length);
+          extracted.push({ page: pageNumber, layout: tableIndex + 1, row: rowIndex + 1, cells });
+        });
+      });
+    }
+    if (!extracted.length) {
+      setExportMessage("No table-like layouts were detected in this document's selectable text.");
+      return;
+    }
+    const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    const header = ["Page", "Layout", "Row", ...Array.from({ length: maxColumns }, (_, index) => `Column ${index + 1}`)];
+    const lines = extracted.map(item => [
+      String(item.page), String(item.layout), String(item.row),
+      ...Array.from({ length: maxColumns }, (_, index) => item.cells[index] ?? "")
+    ]);
+    const csv = [header, ...lines].map(row => row.map(escapeCsv).join(",")).join("\\r\\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = `${workingFile.name.replace(/\\.pdf$/i, "")}-detected-tables.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportMessage(`Exported ${extracted.length} detected table rows from ${pdf.numPages} pages. Layout detection is heuristic; verify every row and column.`);
+  } catch (error) {
+    console.error("Could not export document tables:", error);
+    setExportMessage("Document-wide table export failed. Try again or export a single page.");
+  } finally {
+    setExtractingAllTables(false);
+  }
 }
 
 // Persist annotation changes locally.
@@ -2044,6 +2095,7 @@ async function rotateCurrentPage() {
         <p className="inspector-note">{recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).length} of {recognizedTextBlocks.length} text blocks</p>
         <button type="button" className="secondary-button" onClick={exportDetectedPageText} disabled={!recognizedTextBlocks.length}>Download page text (.txt)</button>
         <button type="button" className="secondary-button" onClick={() => void exportAllDocumentText()} disabled={!pdf || extractingAllText}>{extractingAllText ? "Extracting all pages…" : "Download all document text (.txt)"}</button>
+        <button type="button" className="secondary-button" onClick={() => void exportAllDocumentTablesCsv()} disabled={!pdf || extractingAllTables}>{extractingAllTables ? "Detecting tables across pages…" : "Export all detected tables (.csv)"}</button>
         <div className="recognized-text-list">
           {recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).map(block => (
             <button
