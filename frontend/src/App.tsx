@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ImageUp,
   LayoutDashboard,
   FileText,
   FolderOpen,
@@ -61,6 +62,9 @@ const ConverterWorkspace = React.lazy(
 );
 const ImageConverter = React.lazy(
   () => import("./ImageConverter")
+);
+const ImageCompressor = React.lazy(
+  () => import("./image-tools/ImageCompressor")
 );
 
 
@@ -144,7 +148,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -254,6 +258,14 @@ useEffect(() => {
           Image Converter
         </button>
 
+        <button
+          className={`nav-item ${activeView === "compressor" ? "active" : ""}`}
+          onClick={() => setActiveView("compressor")}
+        >
+          <ImageUp size={18} />
+          Image Compressor
+        </button>
+
         <button className="nav-item">
           <ScanText size={18} />
           Document analysis
@@ -299,7 +311,9 @@ useEffect(() => {
     ? "Image Converter"
     : activeView === "converter"
       ? "Converter workspace"
-      : "Dashboard"}
+      : activeView === "compressor"
+        ? "Image Compressor"
+        : "Dashboard"}
           </div>
 
           <div className="top-actions">
@@ -322,6 +336,10 @@ useEffect(() => {
        {activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
             <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "compressor" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading image compressor...</div>}>
+            <ImageCompressor onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "privacy" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
