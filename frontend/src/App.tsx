@@ -599,6 +599,43 @@ useEffect(() => {
               <span className="upload-hint">Supported format: PDF</span>
             </section>
 
+            <section className="dashboard-tools-section">
+              <div className="section-heading dashboard-tools-heading">
+                <div>
+                  <span className="dashboard-section-kicker">GET STARTED</span>
+                  <h2>Popular tools</h2>
+                  <p>Jump straight into the tools you use most.</p>
+                </div>
+                <button className="dashboard-view-all" onClick={() => setActiveView("pdf-library")}>
+                  Explore all tools <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <div className="dashboard-tools-grid">
+                {([
+                  ["Merge PDF", "Combine multiple PDFs", "pdf-merge", "↗", "violet"],
+                  ["Split PDF", "Separate pages with control", "pdf-split", "✂", "blue"],
+                  ["Compress image", "Reduce image file size", "compressor", "▧", "mint"],
+                  ["PDF to Word", "Create an editable document", "pdf-to-word", "W", "amber"],
+                  ["PDF OCR", "Recognize scanned text", "pdf-ocr", "⌕", "pink"],
+                  ["Document Analysis", "Inspect text and page details", "document-analysis", "⌗", "cyan"],
+                ] as const).map(([name, description, target, symbol, tone]) => (
+                  <button
+                    type="button"
+                    className="dashboard-tool-card"
+                    key={target}
+                    onClick={() => setActiveView(target)}
+                  >
+                    <span className={`dashboard-tool-symbol ${tone}`}>{symbol}</span>
+                    <span className="dashboard-tool-copy">
+                      <strong>{name}</strong>
+                      <small>{description}</small>
+                    </span>
+                    <span className="dashboard-tool-arrow" aria-hidden="true">↗</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
             <section className="recent-section">
               <div className="section-heading">
                 <div>
