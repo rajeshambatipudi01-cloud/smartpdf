@@ -2562,3 +2562,57 @@ html[data-statement-theme] .dashboard-main .primary-button {
 }
 
 /* END STATEMENTAI DASHBOARD FINAL MOBILE POLISH */
+
+
+/* Collapsible sidebar tool folders */
+.sidebar .nav-folder {
+  margin: 5px 8px;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.sidebar .nav-folder > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  color: var(--sa-text, #243247);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.sidebar .nav-folder > summary::-webkit-details-marker { display: none; }
+.sidebar .nav-folder > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--sa-muted, #778198);
+  font-size: 18px;
+  font-weight: 400;
+}
+.sidebar .nav-folder[open] > summary::after { content: "−"; }
+.sidebar .nav-folder > summary:hover { background: var(--sa-accent-soft, #eef3ff); }
+.sidebar .nav-folder-items {
+  display: grid;
+  gap: 3px;
+  padding: 3px 0 7px 13px;
+}
+.sidebar .nav-folder-items .nav-item {
+  width: 100%;
+  min-height: 39px;
+  font-size: 13px;
+}
+.sidebar .nav-folder-items .nav-item:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+.sidebar .nav-soon {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sa-accent-soft, #eef3ff);
+  color: var(--sa-muted, #64748b);
+  font-size: 10px;
+}
