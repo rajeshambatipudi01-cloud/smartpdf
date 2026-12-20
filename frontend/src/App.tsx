@@ -173,7 +173,7 @@ useEffect(() => {
 }, [theme]);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "image-library" | "pdf-library" | "audio-library" | "document-library"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -272,55 +272,10 @@ useEffect(() => {
 
         <div className="side-label">TOOL LIBRARY</div>
 
-        <details className="nav-folder" open={activeView === "privacy" || activeView === "compressor"}>
-          <summary><ImageUp size={18} /><span>Image tools</span></summary>
-          <div className="nav-folder-items">
-            <button className={`nav-item ${activeView === "privacy" ? "active" : ""}`} onClick={() => setActiveView("privacy")}>
-              <FileImage size={18} /> Image Converter
-            </button>
-            <button className={`nav-item ${activeView === "compressor" ? "active" : ""}`} onClick={() => setActiveView("compressor")}>
-              <ImageUp size={18} /> Image Compressor
-            </button>
-          </div>
-        </details>
-
-        <details className="nav-folder" open={["pdf-images","pdf-merge","pdf-split","pdf-watermark","pdf-organizer","pdf-page-numbers","pdf-metadata","pdf-to-word","pdf-to-excel","pdf-to-text","word-to-pdf","excel-to-pdf","images-to-pdf","pdf-rotate","pdf-protect","pdf-unlock","pdf-ocr"].includes(activeView)}>
-          <summary><FileText size={18} /><span>PDF & conversion tools</span></summary>
-          <div className="nav-folder-items">
-            <button className={`nav-item ${activeView === "pdf-to-word" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-word")}><FileText size={18} /> PDF to Word</button>
-            <button className={`nav-item ${activeView === "pdf-to-excel" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-excel")}><Files size={18} /> PDF to Excel</button>
-            <button className={`nav-item ${activeView === "pdf-to-text" ? "active" : ""}`} onClick={() => setActiveView("pdf-to-text")}><FileText size={18} /> PDF to Text</button>
-            <button className={`nav-item ${activeView === "word-to-pdf" ? "active" : ""}`} onClick={() => setActiveView("word-to-pdf")}><FileText size={18} /> Word to PDF</button>
-            <button className={`nav-item ${activeView === "excel-to-pdf" ? "active" : ""}`} onClick={() => setActiveView("excel-to-pdf")}><Files size={18} /> Excel to PDF</button>
-            <button className={`nav-item ${activeView === "images-to-pdf" ? "active" : ""}`} onClick={() => setActiveView("images-to-pdf")}><FileImage size={18} /> Images to PDF</button>
-            <button className={`nav-item ${activeView === "pdf-images" ? "active" : ""}`} onClick={() => setActiveView("pdf-images")}><FileImage size={18} /> PDF to Images</button>
-            <button className={`nav-item ${activeView === "pdf-merge" ? "active" : ""}`} onClick={() => setActiveView("pdf-merge")}><Files size={18} /> Merge PDFs</button>
-            <button className={`nav-item ${activeView === "pdf-split" ? "active" : ""}`} onClick={() => setActiveView("pdf-split")}><Scissors size={18} /> Split PDF</button>
-            <button className={`nav-item ${activeView === "pdf-rotate" ? "active" : ""}`} onClick={() => setActiveView("pdf-rotate")}><RotateCw size={18} /> Rotate PDF</button>
-            <button className={`nav-item ${activeView === "pdf-watermark" ? "active" : ""}`} onClick={() => setActiveView("pdf-watermark")}><Stamp size={18} /> PDF Watermark</button>
-            <button className={`nav-item ${activeView === "pdf-organizer" ? "active" : ""}`} onClick={() => setActiveView("pdf-organizer")}><Files size={18} /> Page Organizer</button>
-            <button className={`nav-item ${activeView === "pdf-page-numbers" ? "active" : ""}`} onClick={() => setActiveView("pdf-page-numbers")}><ListOrdered size={18} /> Page Numbers</button>
-            <button className={`nav-item ${activeView === "pdf-metadata" ? "active" : ""}`} onClick={() => setActiveView("pdf-metadata")}><FilePenLine size={18} /> Metadata Editor</button>
-            <button className={`nav-item ${activeView === "pdf-protect" ? "active" : ""}`} onClick={() => setActiveView("pdf-protect")}><ShieldCheck size={18} /> Protect PDF</button>
-            <button className={`nav-item ${activeView === "pdf-unlock" ? "active" : ""}`} onClick={() => setActiveView("pdf-unlock")}><ShieldCheck size={18} /> Unlock PDF</button>
-            <button className={`nav-item ${activeView === "pdf-ocr" ? "active" : ""}`} onClick={() => setActiveView("pdf-ocr")}><ScanText size={18} /> PDF OCR</button>
-          </div>
-        </details>
-
-        <details className="nav-folder" open={activeView === "audio-cutter"}>
-          <summary><Scissors size={18} /><span>Audio tools</span></summary>
-          <div className="nav-folder-items">
-            <button className={`nav-item ${activeView === "audio-cutter" ? "active" : ""}`} onClick={() => setActiveView("audio-cutter")}><Scissors size={18} /> MP3 Cutter</button>
-          </div>
-        </details>
-
-        <details className="nav-folder" open={activeView === "converter"}>
-          <summary><FileText size={18} /><span>Document tools</span></summary>
-          <div className="nav-folder-items">
-            <button className={`nav-item ${activeView === "converter" ? "active" : ""}`} onClick={() => setActiveView("converter")}><FileText size={18} /> Converter workspace</button>
-            <button className="nav-item" disabled title="Coming soon"><ScanText size={18} /> Document analysis <span className="nav-soon">Soon</span></button>
-          </div>
-        </details>
+        <button className={`nav-item nav-category ${activeView === "image-library" ? "active" : ""}`} onClick={() => setActiveView("image-library")}><ImageUp size={18} /> Image tools</button>
+        <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => setActiveView("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
+        <button className={`nav-item nav-category ${activeView === "audio-library" ? "active" : ""}`} onClick={() => setActiveView("audio-library")}><Scissors size={18} /> Audio tools</button>
+        <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => setActiveView("document-library")}><Files size={18} /> Document tools</button>
 
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
@@ -379,7 +334,50 @@ useEffect(() => {
           </div>
         </header>
 
-       {activeView === "pdf-to-word" ? (
+       {["image-library", "pdf-library", "audio-library", "document-library"].includes(activeView) ? (
+          <section className="tool-library-page">
+            <div className="tool-library-heading">
+              <span className="tool-library-eyebrow">TOOL LIBRARY</span>
+              <h1>{activeView === "image-library" ? "Image tools" : activeView === "pdf-library" ? "PDF & conversion tools" : activeView === "audio-library" ? "Audio tools" : "Document tools"}</h1>
+              <p>Select a tool, add your files and start working.</p>
+            </div>
+            <div className="tool-library-grid">
+              {(activeView === "image-library" ? [
+                ["Image Converter", "Convert images between supported formats.", "privacy", "🖼️", "blue"],
+                ["Image Compressor", "Reduce image file size.", "compressor", "📦", "green"],
+              ] : activeView === "pdf-library" ? [
+                ["PDF to Text", "Extract selectable text from PDF files.", "pdf-to-text", "📄", "purple"],
+                ["PDF to Word", "Extract PDF text into an editable Word document.", "pdf-to-word", "📝", "blue"],
+                ["PDF to Excel", "Extract PDF data into an Excel worksheet.", "pdf-to-excel", "📊", "green"],
+                ["Word to PDF", "Convert Word documents into PDF files.", "word-to-pdf", "📘", "cyan"],
+                ["Excel to PDF", "Convert Excel worksheets into PDF files.", "excel-to-pdf", "📗", "lime"],
+                ["PDF to Images", "Convert each PDF page into PNG or JPG.", "pdf-images", "🖼️", "pink"],
+                ["Images to PDF", "Combine image files into one PDF.", "images-to-pdf", "🌄", "orange"],
+                ["Merge PDF", "Combine multiple PDF documents.", "pdf-merge", "📚", "cyan"],
+                ["Split PDF", "Extract selected pages into separate PDFs.", "pdf-split", "✂️", "yellow"],
+                ["Rotate PDF", "Rotate all pages by 90, 180 or 270 degrees.", "pdf-rotate", "🔄", "blue"],
+                ["PDF Watermark", "Add a watermark to PDF pages.", "pdf-watermark", "🏷️", "purple"],
+                ["Page Organizer", "Reorder and manage PDF pages.", "pdf-organizer", "📑", "green"],
+                ["Page Numbers", "Add page numbers to a PDF.", "pdf-page-numbers", "🔢", "orange"],
+                ["Metadata Editor", "View and edit PDF metadata.", "pdf-metadata", "🧾", "cyan"],
+                ["Protect PDF", "Protect a PDF with a password.", "pdf-protect", "🔒", "pink"],
+                ["Unlock PDF", "Unlock a PDF you are authorized to access.", "pdf-unlock", "🔓", "lime"],
+                ["PDF OCR", "Recognize text in scanned PDF pages.", "pdf-ocr", "🔎", "yellow"],
+              ] : activeView === "audio-library" ? [
+                ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
+              ] : [
+                ["Converter workspace", "Open the document conversion workspace.", "converter", "📁", "blue"],
+              ]).map(([name, description, target, icon, color]) => (
+                <button type="button" className="tool-library-card" key={target} onClick={() => setActiveView(target as typeof activeView)}>
+                  <span className={`tool-library-card-icon ${color}`}>{icon}</span>
+                  <span className="tool-library-card-arrow">→</span>
+                  <strong>{name}</strong>
+                  <small>{description}</small>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : activeView === "pdf-to-word" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading PDF to Word...</div>}>
             <ConverterWorkspace initialOperation="pdf-to-docx" onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
