@@ -37,7 +37,7 @@ async function readPdf(file: File): Promise<ReadPdf> {
       pages.push({ page: n, text });
       page.cleanup();
     }
-  } finally { await doc.destroy(); }
+  } finally { await task.destroy(); }
   return { file, pages };
 }
 
@@ -47,7 +47,11 @@ function summarize(text: string): string[] {
   const stop = new Set("the a an and or but to of in on for from with by is are was were be this that as at it".split(" "));
   const freq = new Map<string, number>();
   sentences.forEach(sentence => sentence.toLowerCase().match(/[a-z]{3,}/g)?.forEach(word => { if (!stop.has(word)) freq.set(word, (freq.get(word) ?? 0) + 1); }));
-  return sentences.map((sentence, index) => ({ sentence, index, score: (sentence.toLowerCase().match(/[a-z]{3,}/g) ?? []).reduce((n, word) => n + (freq.get(word) ?? 0), 0) / Math.sqrt(sentence.length) }))
+  return sentences.map((sentence, index) => {
+    const words: string[] = sentence.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+    const score = words.reduce<number>((total, word) => total + (freq.get(word) ?? 0), 0) / Math.sqrt(sentence.length);
+    return { sentence, index, score };
+  })
     .sort((a, b) => b.score - a.score).slice(0, 5).sort((a, b) => a.index - b.index).map(item => item.sentence);
 }
 
