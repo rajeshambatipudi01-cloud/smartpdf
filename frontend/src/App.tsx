@@ -95,6 +95,9 @@ const PDFOCR = React.lazy(
 const DocumentAnalysis = React.lazy(
   () => import("./DocumentAnalysis")
 );
+const ReleaseCompletionWorkspace = React.lazy(
+  () => import("./ReleaseCompletionWorkspace")
+);
 const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
 
 
@@ -509,7 +512,7 @@ useEffect(() => {
           </React.Suspense>
         ) : activeView === "release-tools" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading document intelligence tools...</div>}>
-            {React.createElement(React.lazy(() => import("./ReleaseCompletionWorkspace")), { onBack: () => setActiveView("document-library") })}
+            <ReleaseCompletionWorkspace onBack={() => setActiveView("document-library")} />
           </React.Suspense>
         ) : activeView === "bulk-processing" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading Pro bulk processing...</div>}>
