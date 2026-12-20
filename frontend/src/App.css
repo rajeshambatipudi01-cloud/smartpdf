@@ -4831,3 +4831,30 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
 }
 .workspace .pdf-search-controls input { color: #0f172a !important; opacity: 1 !important; }
 .workspace .pdf-search-controls input::placeholder { color: #64748b !important; opacity: 1 !important; }
+
+
+.recognized-text-bulk-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.recognized-text-bulk-item {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+.recognized-text-checkbox {
+  display: flex;
+  flex: 0 0 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--border-color, #343b49);
+  border-radius: 8px;
+  font-size: 10px;
+}
+.recognized-text-checkbox input { accent-color: var(--accent-color, #7c8cff); }
+.recognized-text-bulk-item > .recognized-text-item { flex: 1; min-width: 0; }
