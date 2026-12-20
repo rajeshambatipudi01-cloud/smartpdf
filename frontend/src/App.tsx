@@ -953,6 +953,21 @@ useEffect(() => {
   return () => { cancelled = true; };
 }, [pdf, pageCount]);
 
+// Fit the current page inside the visible canvas area.
+const fitPageToCanvas = useCallback(async (mode: "page" | "width") => {
+  if (!pdf || !canvasScrollRef.current) return;
+  const pdfPage = await pdf.getPage(page);
+  const base = pdfPage.getViewport({ scale: 1 });
+  const container = canvasScrollRef.current;
+  const availableWidth = Math.max(160, container.clientWidth - 40);
+  const availableHeight = Math.max(160, container.clientHeight - 40);
+  const widthScale = availableWidth / base.width;
+  const nextZoom = mode === "width"
+    ? widthScale
+    : Math.min(widthScale, availableHeight / base.height);
+  setZoom(Math.max(0.25, Math.min(4, Number(nextZoom.toFixed(2)))));
+}, [pdf, page]);
+
 // Render page
 useEffect(() => {
 let cancelled = false;
@@ -1876,13 +1891,32 @@ async function rotateCurrentPage() {
             </div>
 
             <div className="zoom-controls">
-              <button className="icon-button" onClick={() => setZoom(z => Math.max(0.5, +(z - 0.1).toFixed(2)))}>
+              <button className="icon-button" title="Zoom out" aria-label="Zoom out" onClick={() => setZoom(z => Math.max(0.25, +(z - 0.1).toFixed(2)))}>
                 <ZoomOut size={17} />
               </button>
-              <span>{Math.round(zoom * 100)}%</span>
-              <button className="icon-button" onClick={() => setZoom(z => Math.min(2.5, +(z + 0.1).toFixed(2)))}>
+              <input
+                className="zoom-percentage-input"
+                aria-label="Zoom percentage"
+                type="number"
+                min="25"
+                max="400"
+                step="5"
+                value={Math.round(zoom * 100)}
+                onChange={event => {
+                  const value = Number(event.target.value);
+                  if (Number.isFinite(value) && value >= 25 && value <= 400) setZoom(value / 100);
+                }}
+                onBlur={event => {
+                  const value = Number(event.target.value);
+                  if (!Number.isFinite(value) || value < 25 || value > 400) event.currentTarget.value = String(Math.round(zoom * 100));
+                }}
+              />
+              <span>%</span>
+              <button className="icon-button" title="Zoom in" aria-label="Zoom in" onClick={() => setZoom(z => Math.min(4, +(z + 0.1).toFixed(2)))}>
                 <ZoomIn size={17} />
               </button>
+              <button className="zoom-fit-button" onClick={() => void fitPageToCanvas("page")} title="Fit page">Fit page</button>
+              <button className="zoom-fit-button" onClick={() => void fitPageToCanvas("width")} title="Fit width">Fit width</button>
             </div>
           </div>
 
