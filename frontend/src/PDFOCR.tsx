@@ -298,6 +298,24 @@ export default function PDFOCR({ onBack }: Props) {
               </div>
             </section>;
           })()}
+          {(() => {
+            const flagged = ocrPages.flatMap((page, pageIndex) =>
+              page.words
+                .filter(word => word.confidence < 70)
+                .map((word, wordIndex) => ({ ...word, pageNumber: pageIndex + 1, key: `${pageIndex}-${wordIndex}` }))
+            );
+            if (!flagged.length) return <p style={{ margin: 0, padding: 12, borderRadius: 9, background: "#ecfdf5", color: "#166534", fontSize: 13 }}>No words fell below the 70% review threshold. Still verify important values against the source PDF.</p>;
+            return <section aria-label="Low-confidence words to review" style={{ display: "grid", gap: 10, padding: 14, border: "1px solid #f2c879", borderRadius: 12, background: "#fffbeb" }}>
+              <strong style={{ color: "#92400e" }}>Review highlighted words ({flagged.length})</strong>
+              <p style={{ margin: 0, color: "#92400e", fontSize: 13 }}>These words have OCR confidence below 70%. Compare each one with the original PDF. This is a review aid, not an accuracy guarantee.</p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {flagged.map(word => <span key={word.key} title={`Page ${word.pageNumber}; OCR confidence ${word.confidence.toFixed(1)}%`} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 9px", border: "1px solid #f2c879", borderRadius: 7, background: "#fef3c7", color: "#78350f", fontSize: 13 }}>
+                  <strong>{word.text}</strong>
+                  <span style={{ fontSize: 11 }}>P{word.pageNumber} · {word.confidence.toFixed(0)}%</span>
+                </span>)}
+              </div>
+            </section>;
+          })()}
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
             <strong>Extracted text</strong>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
