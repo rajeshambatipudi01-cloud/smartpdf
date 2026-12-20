@@ -4627,3 +4627,117 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
     font-size: 12px;
   }
 }
+
+
+/* Global editor overrides: PdfWorkspace can render outside the dashboard shell. */
+.workspace {
+  background: #0b1120 !important;
+  color: #e8eef9 !important;
+}
+.workspace .workspace-topbar,
+.workspace .editor-toolbar,
+.workspace .document-controls {
+  background: #111b2e !important;
+  border-color: #2a3952 !important;
+  color: #e8eef9 !important;
+}
+.workspace .workspace-brand strong,
+.workspace .workspace-brand span,
+.workspace .document-title,
+.workspace .document-controls span {
+  color: #dce7f7 !important;
+}
+.workspace .editor-content,
+.workspace .document-area {
+  background: #0d1424 !important;
+}
+.workspace .page-thumbnails-panel,
+.workspace .properties-panel {
+  background: #111b2e !important;
+  border-color: #293851 !important;
+  color: #e8eef9 !important;
+}
+.workspace .canva-sidebar-tabs {
+  background: #0d1728 !important;
+  border-color: #293851 !important;
+}
+.workspace .canva-sidebar-tab {
+  color: #9aabc3 !important;
+}
+.workspace .canva-sidebar-tab.active {
+  color: #fff !important;
+  background: #203858 !important;
+  border-color: #527fc4 !important;
+}
+.workspace .canva-panel-section,
+.workspace .canva-panel-section h3,
+.workspace .properties-panel h3,
+.workspace .properties-panel strong {
+  color: #e8eef9 !important;
+}
+.workspace .canva-panel-section p,
+.workspace .tool-help,
+.workspace .file-info span,
+.workspace .annotation-count {
+  color: #9aabc3 !important;
+}
+.workspace .page-thumbnail-wrap {
+  background: #152238 !important;
+  border-color: #344761 !important;
+}
+.workspace .page-thumbnail-wrap.active {
+  background: #203858 !important;
+  border-color: #7ca7f8 !important;
+}
+.workspace .thumbnail-preview {
+  background: #0d1728 !important;
+  border-color: #344761 !important;
+}
+.workspace .thumbnail-page-number {
+  color: #c8d5e8 !important;
+}
+.workspace .workspace-actions .secondary-button,
+.workspace .workspace-brand .icon-button,
+.workspace .tool-button,
+.workspace .document-controls .icon-button,
+.workspace .page-thumbnail-actions .icon-button,
+.workspace .properties-panel button {
+  background: #1a2940 !important;
+  border: 1px solid #344761 !important;
+  color: #dce7f7 !important;
+}
+.workspace .tool-button.selected {
+  background: #294b83 !important;
+  border-color: #7ca7f8 !important;
+  color: #fff !important;
+}
+.workspace .properties-panel input:not([type="color"]),
+.workspace .properties-panel select,
+.workspace .properties-panel textarea {
+  background: #0d1728 !important;
+  border-color: #344761 !important;
+  color: #edf3fc !important;
+}
+.workspace .properties-panel label {
+  color: #c8d5e8 !important;
+}
+.workspace .panel-divider {
+  border-color: #2a3952 !important;
+}
+.workspace .privacy-warning {
+  background: #382b19 !important;
+  border-color: #725323 !important;
+  color: #f4d79b !important;
+}
+.workspace .export-message {
+  background: #12352f !important;
+  border-color: #276b5b !important;
+  color: #a7f3d0 !important;
+}
+.workspace .canvas-scroll {
+  background: #0b1120 !important;
+}
+.workspace .pdf-page {
+  background: #fff !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,.45) !important;
+}
