@@ -844,6 +844,7 @@ const [recognitionError, setRecognitionError] = useState("");
 const [searchingPdf, setSearchingPdf] = useState(false);
 const [extractingAllText, setExtractingAllText] = useState(false);
 const [extractingAllTables, setExtractingAllTables] = useState(false);
+const [exportingTextBlocksCsv, setExportingTextBlocksCsv] = useState(false);
 
 const [annotations, setAnnotations] = useState<Annotation[]>(initialAnnotations);
 const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -918,6 +919,45 @@ async function exportAllDocumentText() {
     setExportMessage("Document-wide text extraction failed. Try the current-page export or check the PDF.");
   } finally {
     setExtractingAllText(false);
+  }
+}
+
+async function exportAllTextBlocksCsv() {
+  if (!pdf || exportingTextBlocksCsv) return;
+  setExportingTextBlocksCsv(true);
+  setExportMessage("");
+  try {
+    const records: string[][] = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const pageProxy = await pdf.getPage(pageNumber);
+      const blocks = await recognizePdfTextBlocks(pageProxy);
+      for (const block of blocks) {
+        records.push([
+          String(pageNumber), block.text, block.fontName, block.fontFamily,
+          block.fontSize.toFixed(2), block.x.toFixed(2), block.y.toFixed(2),
+          block.width.toFixed(2), block.height.toFixed(2), String(block.hasEOL)
+        ]);
+      }
+    }
+    if (!records.length) {
+      setExportMessage("No selectable text blocks were found in this document. Scanned pages may require OCR.");
+      return;
+    }
+    const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
+    const header = ["Page", "Text", "Font name", "Font family", "Font size (pt)", "X (PDF pt)", "Y (PDF pt)", "Width (PDF pt)", "Height (PDF pt)", "End of line"];
+    const csv = [header, ...records].map(row => row.map(escapeCsv).join(",")).join("\\r\\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = window.document.createElement("a");
+    link.href = url;
+    link.download = `${workingFile.name.replace(/\\.pdf$/i, "")}-text-blocks.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setExportMessage(`Exported ${records.length} text blocks from ${pdf.numPages} pages. Geometry and font metadata are approximate; review before using.`);
+  } catch (error) {
+    console.error("Could not export text blocks as CSV:", error);
+    setExportMessage("Text-block CSV export failed. Try the JSON or TXT export instead.");
+  } finally {
+    setExportingTextBlocksCsv(false);
   }
 }
 
@@ -2131,6 +2171,7 @@ async function rotateCurrentPage() {
         <button type="button" className="secondary-button" onClick={exportDetectedPageText} disabled={!recognizedTextBlocks.length}>Download page text (.txt)</button>
         <button type="button" className="secondary-button" onClick={() => void exportAllDocumentText()} disabled={!pdf || extractingAllText}>{extractingAllText ? "Extracting all pages…" : "Download all document text (.txt)"}</button>
         <button type="button" className="secondary-button" onClick={() => void exportDocumentTextJson()} disabled={!pdf}>Export text layout as JSON</button>
+        <button type="button" className="secondary-button" onClick={() => void exportAllTextBlocksCsv()} disabled={!pdf || exportingTextBlocksCsv}>{exportingTextBlocksCsv ? "Exporting text blocks…" : "Export all text blocks (.csv)"}</button>
         <button type="button" className="secondary-button" onClick={() => void exportAllDocumentTablesCsv()} disabled={!pdf || extractingAllTables}>{extractingAllTables ? "Detecting tables across pages…" : "Export all detected tables (.csv)"}</button>
         <div className="recognized-text-list">
           {recognizedTextBlocks.filter(block => block.text.toLowerCase().includes(textBlockFilter.trim().toLowerCase())).map(block => (
