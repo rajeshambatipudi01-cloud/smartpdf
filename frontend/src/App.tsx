@@ -85,6 +85,9 @@ const AudioCutter = React.lazy(
 const PDFProtect = React.lazy(
   () => import("./PDFProtect")
 );
+const PDFUnlock = React.lazy(
+  () => import("./PDFUnlock")
+);
 
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -295,7 +298,8 @@ useEffect(() => {
             <button className={`nav-item ${activeView === "pdf-organizer" ? "active" : ""}`} onClick={() => setActiveView("pdf-organizer")}><Files size={18} /> Page Organizer</button>
             <button className={`nav-item ${activeView === "pdf-page-numbers" ? "active" : ""}`} onClick={() => setActiveView("pdf-page-numbers")}><ListOrdered size={18} /> Page Numbers</button>
             <button className={`nav-item ${activeView === "pdf-metadata" ? "active" : ""}`} onClick={() => setActiveView("pdf-metadata")}><FilePenLine size={18} /> Metadata Editor</button>
-            <button className={`nav-item ${activeView === "pdf-protect" ? "active" : ""}`} onClick={() => setActiveView("pdf-protect")}><ShieldCheck size={18} /> Protect PDF</button>\n            <button className={`nav-item ${activeView === "pdf-unlock" ? "active" : ""}`} onClick={() => setActiveView("pdf-unlock")}><ShieldCheck size={18} /> Unlock PDF</button>
+            <button className={`nav-item ${activeView === "pdf-protect" ? "active" : ""}`} onClick={() => setActiveView("pdf-protect")}><ShieldCheck size={18} /> Protect PDF</button>
+            <button className={`nav-item ${activeView === "pdf-unlock" ? "active" : ""}`} onClick={() => setActiveView("pdf-unlock")}><ShieldCheck size={18} /> Unlock PDF</button>
           </div>
         </details>
 
