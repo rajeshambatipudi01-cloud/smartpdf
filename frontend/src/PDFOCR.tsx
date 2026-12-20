@@ -25,6 +25,7 @@ export default function PDFOCR({ onBack }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [pageFilter, setPageFilter] = useState("all");
   const [lowConfidenceOnly, setLowConfidenceOnly] = useState(false);
+  const [activeMatch, setActiveMatch] = useState(0);
 
   function chooseFile(next?: File) {
     setError("");
@@ -33,6 +34,7 @@ export default function PDFOCR({ onBack }: Props) {
     setSearchQuery("");
     setPageFilter("all");
     setLowConfidenceOnly(false);
+    setActiveMatch(0);
     if (!next) return;
     if (next.type !== "application/pdf" && !next.name.toLowerCase().endsWith(".pdf")) {
       setError("Choose a valid PDF file.");
@@ -334,11 +336,11 @@ export default function PDFOCR({ onBack }: Props) {
           {language !== "eng" && <p style={{ margin: 0, color: "#9a6700", fontSize: 13 }}>Searchable PDF export currently supports English only. Hindi and Telugu OCR text can still be downloaded as TXT.</p>}
           <section aria-label="Search and filter OCR text" style={{ display: "grid", gap: 10, padding: 14, border: "1px solid var(--border, #dce2ec)", borderRadius: 12 }}>
             <strong>Search & filter extracted text</strong>
-            <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search words or phrases..." aria-label="Search OCR text" style={{ minHeight: 40, padding: "8px 11px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 8, background: "var(--card, #fff)", color: "inherit" }} />
+            <input value={searchQuery} onChange={event => { setSearchQuery(event.target.value); setActiveMatch(0); }} placeholder="Search words or phrases..." aria-label="Search OCR text" style={{ minHeight: 40, padding: "8px 11px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 8, background: "var(--card, #fff)", color: "inherit" }} />
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
               <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13 }}>
                 Page
-                <select value={pageFilter} onChange={event => setPageFilter(event.target.value)} style={{ minHeight: 34, padding: "5px 8px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 7, background: "var(--card, #fff)", color: "inherit" }}>
+                <select value={pageFilter} onChange={event => { setPageFilter(event.target.value); setActiveMatch(0); }} style={{ minHeight: 34, padding: "5px 8px", border: "1px solid var(--border, #cbd5e1)", borderRadius: 7, background: "var(--card, #fff)", color: "inherit" }}>
                   <option value="all">All pages</option>
                   {ocrPages.map((_, index) => <option key={index} value={String(index + 1)}>Page {index + 1}</option>)}
                 </select>
@@ -347,7 +349,7 @@ export default function PDFOCR({ onBack }: Props) {
                 <input type="checkbox" checked={lowConfidenceOnly} onChange={event => setLowConfidenceOnly(event.target.checked)} />
                 Show low-confidence words only (&lt;70%)
               </label>
-              <button type="button" className="secondary-button" onClick={() => { setSearchQuery(""); setPageFilter("all"); setLowConfidenceOnly(false); }}>Clear filters</button>
+              <button type="button" className="secondary-button" onClick={() => { setSearchQuery(""); setPageFilter("all"); setLowConfidenceOnly(false); setActiveMatch(0); }}>Clear filters</button>
             </div>
             {lowConfidenceOnly ? (() => {
               const words = ocrPages.flatMap((page, index) => page.words
@@ -372,11 +374,20 @@ export default function PDFOCR({ onBack }: Props) {
                 if (!line.trim()) return [];
                 return [{ line, page: currentPage, index, header: false }];
               });
+              const matchCount = filtered.filter(item => !item.header && searchQuery).length;
+              const selectedMatch = matchCount ? Math.min(activeMatch, matchCount - 1) : 0;
               const escaped = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
               const matcher = searchQuery ? new RegExp(`(${escaped})`, "ig") : null;
               return <div style={{ maxHeight: 420, overflow: "auto", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", fontFamily: "monospace", lineHeight: 1.7 }}>
-                <p style={{ margin: "0 0 10px", color: "#64748b", fontSize: 12 }}>{filtered.filter(item => !item.header).length} matching text lines</p>
-                {filtered.map(item => <div key={item.index} style={{ margin: "4px 0", fontWeight: item.header ? 700 : 400, color: item.header ? "#5145cd" : "inherit" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 10 }}>
+                  <span style={{ color: "#64748b", fontSize: 12 }}>{filtered.filter(item => !item.header).length} matching text lines</span>
+                  {searchQuery && <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                    <span aria-live="polite" style={{ color: "#64748b", fontSize: 12 }}>{matchCount ? `Match ${selectedMatch + 1} of ${matchCount}` : "No matches"}</span>
+                    <button type="button" className="secondary-button" disabled={!matchCount} onClick={() => { const next = (selectedMatch - 1 + matchCount) % matchCount; setActiveMatch(next); document.getElementById(`ocr-match-${next}`)?.scrollIntoView({ block: "center", behavior: "smooth" }); }}>Previous</button>
+                    <button type="button" className="secondary-button" disabled={!matchCount} onClick={() => { const next = (selectedMatch + 1) % matchCount; setActiveMatch(next); document.getElementById(`ocr-match-${next}`)?.scrollIntoView({ block: "center", behavior: "smooth" }); }}>Next</button>
+                  </div>}
+                </div>
+                {filtered.map(item => <div id={!item.header && searchQuery && item.line.toLowerCase().includes(searchQuery.toLowerCase()) ? `ocr-match-${filtered.filter(entry => !entry.header && entry.index <= item.index).length - 1}` : undefined} key={item.index} style={{ margin: "4px 0", padding: !item.header && searchQuery && item.line.toLowerCase().includes(searchQuery.toLowerCase()) && filtered.filter(entry => !entry.header && entry.index <= item.index).length - 1 === selectedMatch ? "4px 7px" : "4px 0", borderRadius: 5, background: !item.header && searchQuery && item.line.toLowerCase().includes(searchQuery.toLowerCase()) && filtered.filter(entry => !entry.header && entry.index <= item.index).length - 1 === selectedMatch ? "#fef3c7" : "transparent", fontWeight: item.header ? 700 : 400, color: item.header ? "#5145cd" : "inherit" }}>
                   {matcher && !item.header ? item.line.split(matcher).map((part, partIndex) => part.toLowerCase() === searchQuery.toLowerCase() ? <mark key={partIndex} style={{ background: "#fde68a", color: "#713f12", borderRadius: 2 }}>{part}</mark> : part) : item.line}
                 </div>)}
                 {!filtered.length && <span style={{ color: "#64748b", fontSize: 13 }}>No matching OCR text found.</span>}
