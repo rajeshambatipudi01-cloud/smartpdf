@@ -80,7 +80,7 @@ export default function PDFPageOrganizer({ onBack }: Props) {
         output.addPage(page);
       });
       const bytes = await output.save();
-      const blob = new Blob([bytes], { type: "application/pdf" });
+      const blob = new Blob([bytes.slice().buffer as ArrayBuffer], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
