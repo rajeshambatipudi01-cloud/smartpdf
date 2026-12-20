@@ -4302,3 +4302,68 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
     margin-left: 0 !important;
   }
 }
+
+
+/* PDF Page Organizer: dark workspace, thumbnails and page controls. */
+.app-shell .dashboard-main main[style*="max-width: 1160px"] {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] > header h1 {
+  color: #f1f5fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] > header p {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] > section {
+  background: #121d30 !important;
+  border: 1px solid #293851 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] > section > button:not(.converter-run) {
+  background: #15243a !important;
+  border: 1.5px dashed #52709a !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] > section > button:not(.converter-run):hover {
+  background: #1a2d49 !important;
+  border-color: #7ca7f8 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] > section > button span {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] article {
+  background: #152238 !important;
+  border: 1px solid #344761 !important;
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] article > div:first-child {
+  background: #0d1728 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] article strong {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] article button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  border: 1px solid #344761 !important;
+  border-radius: 8px;
+  background: #1c2d46 !important;
+  color: #c7d8f2 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] article button:hover {
+  border-color: #7ca7f8 !important;
+  color: #fff !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 1160px"] > section > p {
+  color: #9aabc3 !important;
+}
+@media (max-width: 700px) {
+  .app-shell .dashboard-main main[style*="max-width: 1160px"] > section {
+    padding: 14px !important;
+  }
+  .app-shell .dashboard-main main[style*="max-width: 1160px"] article > div:first-child {
+    height: 150px !important;
+  }
+}
