@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, CheckCircle2, Download, FileText,
-  Files, LoaderCircle, RotateCw,
+  Files, Image as ImageIcon, LoaderCircle, RotateCw,
   Scissors, Stamp, ListOrdered, UploadCloud, X, Search, Grid3X3, List,
   Trash2, CheckSquare, Square, RefreshCw
 } from "lucide-react";
@@ -49,6 +49,7 @@ const acceptedTypes: Record<ConversionId, string[]> = {
   "pdf-to-txt": ["pdf"],
   "pdf-to-docx": ["pdf"],
   "pdf-to-xlsx": ["pdf"],
+  "pdf-to-images": ["pdf"],
   "docx-to-pdf": ["docx"],
   "xlsx-to-pdf": ["xlsx"],
   "images-to-pdf": ["jpg", "jpeg", "png"],
