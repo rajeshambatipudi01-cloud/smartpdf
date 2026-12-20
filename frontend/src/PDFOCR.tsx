@@ -359,7 +359,7 @@ export default function PDFOCR({ onBack }: Props) {
                 {!words.length && <span style={{ color: "#64748b", fontSize: 13 }}>No matching low-confidence words.</span>}
               </div>;
             })() : (() => {
-              const lines = result.split("\\n");
+              const lines = result.split("\n");
               let currentPage = 1;
               const filtered = lines.flatMap((line, index) => {
                 const header = line.match(/^--- Page (\\d+) ---$/);
@@ -372,7 +372,7 @@ export default function PDFOCR({ onBack }: Props) {
                 if (!line.trim()) return [];
                 return [{ line, page: currentPage, index, header: false }];
               });
-              const escaped = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\\\          <textarea readOnly value={result} rows={16} style={{ width: "100%", boxSizing: "border-box", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", color: "inherit", resize: "vertical", fontFamily: "monospace", lineHeight: 1.5 }} />");
+              const escaped = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
               const matcher = searchQuery ? new RegExp(`(${escaped})`, "ig") : null;
               return <div style={{ maxHeight: 420, overflow: "auto", padding: 14, border: "1px solid var(--border, #cbd5e1)", borderRadius: 10, background: "var(--card, #fff)", fontFamily: "monospace", lineHeight: 1.7 }}>
                 <p style={{ margin: "0 0 10px", color: "#64748b", fontSize: 12 }}>{filtered.filter(item => !item.header).length} matching text lines</p>
