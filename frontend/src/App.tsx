@@ -835,6 +835,7 @@ const [zoom, setZoom] = useState(1);
 const [tool, setTool] = useState<Tool>("select");
 const [pdfSearchTerm, setPdfSearchTerm] = useState("");
 const [pdfSearchResults, setPdfSearchResults] = useState<{ page: number; snippet: string }[]>([]);
+const [activeSearchResultIndex, setActiveSearchResultIndex] = useState(0);
 const [recognizedTextBlocks, setRecognizedTextBlocks] = useState<RecognizedPdfTextBlock[]>([]);
 const [selectedTextBlockId, setSelectedTextBlockId] = useState<string | null>(null);
 const [selectedTextBlockIds, setSelectedTextBlockIds] = useState<string[]>([]);
@@ -1248,6 +1249,7 @@ async function searchPdf() {
       }
     }
     setPdfSearchResults(matches);
+    setActiveSearchResultIndex(0);
     if (matches.length) setPage(matches[0].page);
   } catch (error) {
     setExportMessage(error instanceof Error ? error.message : "Could not search this PDF.");
@@ -2409,7 +2411,16 @@ async function rotateCurrentPage() {
               <input type="search" aria-label="Find text in PDF" placeholder="Find text in PDF…" value={pdfSearchTerm} onChange={event => setPdfSearchTerm(event.target.value)} onKeyDown={event => { if (event.key === "Enter") void searchPdf(); }} />
               <button type="button" className="zoom-fit-button" onClick={() => void searchPdf()} disabled={searchingPdf || !pdfSearchTerm.trim()}>{searchingPdf ? "Searching…" : "Find"}</button>
               {pdfSearchResults.length > 0 && <span>{pdfSearchResults.length} found</span>}
+              {pdfSearchResults.length > 0 && <div className="pdf-search-result-actions">
+                <button type="button" className="icon-button" title="Previous match" onClick={() => { const next = (activeSearchResultIndex - 1 + pdfSearchResults.length) % pdfSearchResults.length; setActiveSearchResultIndex(next); setPage(pdfSearchResults[next].page); }}><ChevronLeft size={15} /></button>
+                <span>Match {activeSearchResultIndex + 1} / {pdfSearchResults.length}</span>
+                <button type="button" className="icon-button" title="Next match" onClick={() => { const next = (activeSearchResultIndex + 1) % pdfSearchResults.length; setActiveSearchResultIndex(next); setPage(pdfSearchResults[next].page); }}><ChevronRight size={15} /></button>
+                <button type="button" className="icon-button" title="Clear search results" onClick={() => { setPdfSearchResults([]); setActiveSearchResultIndex(0); }}><X size={14} /></button>
+              </div>}
             </div>
+            {pdfSearchResults.length > 0 && <div className="pdf-search-results-list" aria-label="PDF search matches">
+              {pdfSearchResults.map((result, index) => <button type="button" key={index} className={activeSearchResultIndex === index ? "active" : ""} onClick={() => { setActiveSearchResultIndex(index); setPage(result.page); }}><strong>Page {result.page}</strong><span>{result.snippet}</span></button>)}
+            </div>}
             <div className="page-controls">
               <button className="icon-button" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}>
                 <ChevronLeft size={18} />
