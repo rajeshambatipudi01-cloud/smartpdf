@@ -149,8 +149,8 @@ export default function ReleaseCompletionWorkspace({ onBack }: { onBack: () => v
     {tab === "compare" && <section className="release-panel">
       <h2>Compare two PDF versions</h2><p>Text-level comparison only. Layout, images, signatures and visual changes are not detected.</p>
       <div className="release-upload-grid">
-        <button onClick={() => leftRef.current?.click()}><UploadCloud/> <strong>{left?.file.name ?? "Choose original PDF"}</strong><small>{left?.pages.length + " pages" || "Original version"}</small></button>
-        <button onClick={() => rightRef.current?.click()}><UploadCloud/> <strong>{right?.file.name ?? "Choose revised PDF"}</strong><small>{right?.pages.length + " pages" || "Revised version"}</small></button>
+        <button onClick={() => leftRef.current?.click()}><UploadCloud/> <strong>{left?.file.name ?? "Choose original PDF"}</strong><small>{left ? left.pages.length + " pages" : "Original version"}</small></button>
+        <button onClick={() => rightRef.current?.click()}><UploadCloud/> <strong>{right?.file.name ?? "Choose revised PDF"}</strong><small>{right ? right.pages.length + " pages" : "Revised version"}</small></button>
       </div>
       <input ref={leftRef} hidden type="file" accept=".pdf,application/pdf" onChange={e => { void load(e.target.files?.[0], setLeft); e.currentTarget.value = ""; }}/>
       <input ref={rightRef} hidden type="file" accept=".pdf,application/pdf" onChange={e => { void load(e.target.files?.[0], setRight); e.currentTarget.value = ""; }}/>
