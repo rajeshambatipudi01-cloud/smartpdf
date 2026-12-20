@@ -4146,3 +4146,62 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
     padding-right: 16px;
   }
 }
+
+
+/* Consistent dark theme for standalone utility screens (OCR, protect/unlock, audio, metadata, etc.). */
+.app-shell .dashboard-main main[style*="max-width: 900px"] {
+  color: #e8eef9 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] > header h1 {
+  color: #f1f5fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] > header p,
+.app-shell .dashboard-main main[style*="max-width: 900px"] > p {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] > section {
+  background: #121d30 !important;
+  border: 1px solid #293851 !important;
+  color: #e8eef9 !important;
+  box-shadow: 0 14px 36px rgba(0,0,0,.18);
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] > section > button[type="button"] {
+  background: #15243a !important;
+  border: 1.5px dashed #52709a !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] > section > button[type="button"]:hover {
+  background: #1a2d49 !important;
+  border-color: #7ca7f8 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] > section > button[type="button"] span {
+  color: #9aabc3 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] label {
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] input:not([type="file"]):not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.app-shell .dashboard-main main[style*="max-width: 900px"] select,
+.app-shell .dashboard-main main[style*="max-width: 900px"] textarea {
+  background: #0d1728 !important;
+  border: 1px solid #344761 !important;
+  color: #edf3fc !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] input::placeholder,
+.app-shell .dashboard-main main[style*="max-width: 900px"] textarea::placeholder {
+  color: #8293ad !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] audio {
+  filter: invert(.88) hue-rotate(180deg);
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] .converter-back {
+  background: #17243a !important;
+  border-color: #344761 !important;
+  color: #dce7f7 !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] [role="alert"] {
+  color: #ff9eaa !important;
+}
+.app-shell .dashboard-main main[style*="max-width: 900px"] [role="status"] {
+  color: #7ee2bd !important;
+}
