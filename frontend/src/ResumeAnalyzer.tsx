@@ -100,8 +100,8 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   if (!report) return;
   const lines = draft.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const headingNames = /^(summary|professional summary|profile|objective|skills|technical skills|experience|work history|employment|education|projects|certifications|certificates)$/i;
-  const children = lines.map(line => new Paragraph({ heading: headingNames.test(line) ? HeadingLevel.HEADING_2 : undefined, spacing: { after: 100 }, children: [new TextRun({ text: line, bold: headingNames.test(line) })] }));
-  const doc = new Document({ styles: { default: { document: { run: { font: "Arial", size: 21, color: "26364A" }, paragraph: { spacing: { after: 120 } } }, heading2: { run: { font: "Arial", size: 25, bold: true, color: "17375D" }, paragraph: { spacing: { before: 220, after: 100 } } } }, sections: [{ properties: { page: { margin: { top: 720, right: 900, bottom: 720, left: 900 } } }, children }] });
+  const children = lines.map(line => new Paragraph({ heading: headingNames.test(line) ? HeadingLevel.HEADING_2 : undefined, spacing: { after: 100 }, children: [new TextRun({ text: line, bold: headingNames.test(line), font: "Arial", size: headingNames.test(line) ? 25 : 21, color: headingNames.test(line) ? "17375D" : "26364A" })] }));
+  const doc = new Document({ sections: [{ properties: { page: { margin: { top: 720, right: 900, bottom: 720, left: 900 } } }, children }] });
   const blob = await Packer.toBlob(doc);
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a"); anchor.href = url;
