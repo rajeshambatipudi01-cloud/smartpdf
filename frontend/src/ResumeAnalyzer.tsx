@@ -14,7 +14,8 @@ function analyse(text:string, jd:string):Report {
  const sections=["experience","work history","employment","education","skills","technical skills","projects","certifications"].filter(x=>t.includes(x)).length;
  const skills=terms.filter(k=>t.includes(k)); const jdTerms=Array.from(new Set((jd.toLowerCase().match(/[a-z][a-z0-9+#./-]{2,}/g)||[]).filter(x=>!["the","and","for","with","you","will","our","are","this","that","from","have","your","years","experience","work","role","required","skills"].includes(x))));
  const missing=jdTerms.filter(k=>!t.includes(k)).slice(0,18);
- const matchedTerms=jdTerms.filter(k=>t.includes(k)).length;\n const jobMatch=jd.trim()?Math.round((matchedTerms/Math.max(jdTerms.length,1))*100):null;
+ const matchedTerms=jdTerms.filter(k=>t.includes(k)).length;
+ const jobMatch=jd.trim()?Math.round((matchedTerms/Math.max(jdTerms.length,1))*100):null;
  const formattingWarnings:string[]=[];
  if(/\t{2,}|\s{4,}\S/.test(text)) formattingWarnings.push("Possible multi-column or manually spaced text detected. Confirm the document reads correctly from top to bottom.");
  if((text.match(/\|/g)||[]).length>8) formattingWarnings.push("Many pipe separators detected. Avoid using text tables to align resume content.");
@@ -109,7 +110,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   anchor.click(); URL.revokeObjectURL(url);
  };
  const saveVersion=()=>{const next=[...versions.slice(-9),draft];setVersions(next);localStorage.setItem("smartpdf.resume.versions",JSON.stringify(next));};
- const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\\nDescribe your contribution and verified outcome."}));setEditing(true);};
+ const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\\nDescribe your contribution and verified outcome."}));setEditing(true);};
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
  const issueGroups = report ? [
   { name:"Contact", count:report.categories.find(c=>c.name==="Contact information")?.score === 5 ? 0 : 1, detail:"Contact details and profile links" },
