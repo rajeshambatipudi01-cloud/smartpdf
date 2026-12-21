@@ -977,3 +977,36 @@
 @media (max-width: 760px) {
   .office-version-panel { top: 0; width: min(390px, 92vw); }
 }
+
+/* Keep SmartPDF actions visible above the ONLYOFFICE iframe on all widths */
+.office-live-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+}
+.office-live-header > button { order: 1; }
+.office-live-header > strong { order: 2; }
+.office-live-header > .office-save-status {
+  order: 3;
+  margin-left: auto;
+}
+.office-live-header > .office-editor-actions {
+  order: 4;
+  flex: 1 0 100%;
+  width: 100%;
+  margin-left: 0;
+  justify-content: flex-start;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+.office-live-header > span:last-child {
+  display: none;
+}
+@media (max-width: 760px) {
+  .office-live-header > .office-save-status { display: none; }
+  .office-live-header > .office-editor-actions {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
