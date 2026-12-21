@@ -1110,3 +1110,54 @@
 
 .office-template-favorites-filter { min-height:35px; padding:7px 12px; border:1px solid #dbe2ea; border-radius:8px; background:#fff; color:#64748b; font-size:12px; font-weight:650; cursor:pointer; }
 .office-template-favorites-filter[aria-pressed="true"] { border-color:#d6a441; background:#fffbeb; color:#92400e; }
+
+
+/* Center the SmartPDF document actions in their own toolbar row. */
+.office-live-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  row-gap: 10px;
+}
+.office-live-header .office-editor-actions {
+  order: 5;
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 0 2px;
+}
+.office-live-header .office-editor-actions button {
+  justify-content: center;
+  min-height: 38px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.office-live-header .office-editor-actions button:first-child {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+.office-live-header .office-editor-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.office-live-header > span:last-child {
+  margin-left: 0;
+}
+@media (max-width: 650px) {
+  .office-live-header .office-editor-actions {
+    gap: 7px;
+  }
+  .office-live-header .office-editor-actions button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+}
