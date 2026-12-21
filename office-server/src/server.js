@@ -66,6 +66,76 @@ function publicUrl(route) {
   return new URL(route, appPublicUrl.endsWith("/") ? appPublicUrl : appPublicUrl + "/").toString();
 }
 
+
+const cricketApiKey = process.env.CRICKET_API_KEY;
+let cricketCache = { expiresAt: 0, payload: null };
+
+app.get("/api/cricket/current-matches", async (_req, res) => {
+  if (!cricketApiKey) {
+    return res.status(503).json({
+      error: "Cricket data provider is not configured.",
+      code: "CRICKET_API_KEY_MISSING",
+    });
+  }
+
+  if (cricketCache.payload && Date.now() < cricketCache.expiresAt) {
+    res.set("Cache-Control", "private, max-age=20");
+    return res.json({ ...cricketCache.payload, cached: true });
+  }
+
+  try {
+    const endpoint = new URL("https://api.cricapi.com/v1/currentMatches");
+    endpoint.searchParams.set("apikey", cricketApiKey);
+    endpoint.searchParams.set("offset", "0");
+
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) {
+      console.error("[Cricket API] Provider returned HTTP", response.status);
+      return res.status(502).json({ error: "Cricket data provider request failed." });
+    }
+
+    const payload = await response.json();
+    if (payload?.status !== "success" || !Array.isArray(payload.data)) {
+      console.error("[Cricket API] Provider returned an unsuccessful or unexpected response.");
+      return res.status(502).json({ error: "Cricket data provider returned an invalid response." });
+    }
+
+    const matches = payload.data.map((match) => ({
+      id: match.id,
+      name: match.name,
+      matchType: match.matchType,
+      status: match.status,
+      venue: match.venue,
+      date: match.date,
+      dateTimeGMT: match.dateTimeGMT,
+      teams: Array.isArray(match.teams) ? match.teams : [],
+      score: Array.isArray(match.score) ? match.score.map((innings) => ({
+        inning: innings.inning,
+        runs: innings.r,
+        wickets: innings.w,
+        overs: innings.o,
+      })) : [],
+    }));
+
+    const result = {
+      matches,
+      total: matches.length,
+      provider: "CricketData.org",
+      updatedAt: new Date().toISOString(),
+      info: payload.info ? {
+        hitsToday: payload.info.hitsToday,
+        hitsLimit: payload.info.hitsLimit,
+      } : undefined,
+    };
+    cricketCache = { payload: result, expiresAt: Date.now() + 30_000 };
+    res.set("Cache-Control", "private, max-age=20");
+    return res.json(result);
+  } catch (error) {
+    console.error("[Cricket API] Request failed:", error.message);
+    return res.status(502).json({ error: "Could not retrieve live cricket data." });
+  }
+});
+
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "smartpdf-office-server" }));
 
 // List all saved Office documents.
