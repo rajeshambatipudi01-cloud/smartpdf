@@ -90,3 +90,14 @@
 .ra-keywords .ra-keyword-match{background:#edf8f3;color:#176b4d}
 .ra-keywords .ra-keyword-missing{background:#fff5e8;color:#8a5515}
 .ra-keywords>small{display:block;margin-top:8px;color:#718096;line-height:1.5}
+
+.ra-contact-checks{background:#fff;border:1px solid #e3e8f0;border-radius:13px;padding:17px}
+.ra-contact-checks h2{font-size:17px;color:#17375d;margin:0 0 6px}
+.ra-contact-checks>p{font-size:12px;color:#718096;margin:0 0 12px}
+.ra-contact-checks>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ra-contact-checks article{min-width:0;border-radius:9px;padding:11px;display:grid;gap:6px}
+.ra-contact-checks article b{font-size:12px}
+.ra-contact-checks article span{font-size:12px;overflow-wrap:anywhere}
+.ra-contact-checks .is-found{background:#edf8f3;color:#176b4d}
+.ra-contact-checks .is-missing{background:#fff5e8;color:#8a5515}
+@media(max-width:640px){.ra-contact-checks{padding:14px}.ra-contact-checks>div{grid-template-columns:1fr}}
