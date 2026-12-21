@@ -249,7 +249,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   <section className="ra-upload">
    {hasRecovery&&<div className="ra-recovery"><span>A locally autosaved resume draft is available in this browser.</span><button type="button" onClick={restoreAutosave}>Restore saved draft</button></div>}
    <label><Upload size={22}/> <strong>{resume?resume.name:"Upload your resume"}</strong><span>PDF, DOCX or TXT · text-based PDF recommended</span><input type="file" accept=".pdf,.docx,.txt" onChange={e=>{const file=e.target.files?.[0];if(file)run(file);}}/></label>
-   <label className="ra-jd">Target job description (optional)<textarea value={jd} onChange={e=>setJd(e.target.value)} placeholder="Paste the job description to compare keywords and skills…"/></label>
+   <label className="ra-jd">Target job description (optional)<textarea value={jd} onChange={e=>{const value=e.target.value;setJd(value);setReport(previous=>previous?analyse(previous.text,value):previous);}} placeholder="Paste the job description to compare keywords and skills…"/></label>
    <button disabled={!resume||busy} onClick={()=>run()}>{busy?"Analyzing…":"Analyze resume"}</button>
   </section>
   {error&&<p className="ra-error"><AlertCircle size={18}/>{error}</p>}
