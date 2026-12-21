@@ -110,7 +110,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   anchor.click(); URL.revokeObjectURL(url);
  };
  const saveVersion=()=>{const next=[...versions.slice(-9),draft];setVersions(next);localStorage.setItem("smartpdf.resume.versions",JSON.stringify(next));};
- const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\\nDescribe your contribution and verified outcome."}));setEditing(true);};
+ const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\nDescribe your contribution and verified outcome."}));setEditing(true);};
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
  const issueGroups = report ? [
   { name:"Contact", count:report.categories.find(c=>c.name==="Contact information")?.score === 5 ? 0 : 1, detail:"Contact details and profile links" },
