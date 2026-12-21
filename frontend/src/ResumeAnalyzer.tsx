@@ -4,7 +4,8 @@ import * as pdfjs from "pdfjs-dist";
 import mammoth from "mammoth";
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 
-type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; missing:string[] };
+type BulletSuggestion = { original:string; issue:string; prompt:string };
+type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[] };
 const terms=["aws","azure","gcp","kubernetes","docker","terraform","ansible","jenkins","github actions","ci/cd","linux","python","javascript","typescript","react","node.js","sql","api","microservices","devops","devsecops","monitoring","prometheus","grafana","security","automation","agile","communication","leadership"];
 const has=(s:string, re:RegExp)=>re.test(s);
 function analyse(text:string, jd:string):Report {
@@ -20,6 +21,15 @@ function analyse(text:string, jd:string):Report {
  const achievementScore=Math.min(10,(has(t,/\d+%|\d+\+|\$\s?\d+|reduced|increased|saved|improved/i)?7:2)+(has(t,/achievements|results|impact/i)?3:0));
  const contactScore=Math.min(5,contact*2.5);
  const categories=[{name:"Skills & keywords",score:keywordScore,max:30,reason:`${skills.length} recognized technical keywords found`},{name:"Experience relevance",score:experienceScore,max:25,reason:"Work history, dates and action verbs"},{name:"Formatting & structure",score:formattingScore,max:20,reason:`${sections} common resume sections detected; ${wordCount} words`},{name:"Education & certifications",score:educationScore,max:10,reason:"Education and certification signals"},{name:"Achievements",score:achievementScore,max:10,reason:"Measurable outcomes and impact language"},{name:"Contact information",score:contactScore,max:5,reason:`${contact} contact details detected`}];
+ const actionVerbs=/\b(achieved|built|created|delivered|designed|developed|implemented|improved|increased|led|managed|migrated|optimized|reduced|automated|launched|resolved|streamlined)\b/i;
+ const impactSignals=/\b(\d+(?:\.\d+)?%|\d+[kKmM]?\+?|saved|reduced|increased|improved|cut|grew|decreased|within\s+\d+)/i;
+ const experienceBlock=text.match(/(?:experience|employment|work history)[\s\S]*?(?=\n\s*(?:education|projects|certifications|skills)\s*\n|$)/i)?.[0]||text;
+ const bulletLines=experienceBlock.split(/\r?\n/).map(line=>line.replace(/^\s*[•*-]\s*/,"").trim()).filter(line=>line.length>=35 && line.length<=350);
+ const bulletSuggestions:BulletSuggestion[]=bulletLines.filter(line=>!actionVerbs.test(line)||!impactSignals.test(line)).slice(0,8).map(line=>({
+  original:line,
+  issue:!actionVerbs.test(line)?"Starts without a clear action verb":"No measurable outcome or scope is visible",
+  prompt:!actionVerbs.test(line)?"Start with a precise action verb, then state the task, tools and verified outcome.":"Add the scale, time saved, users, systems or other verified result. Do not invent a number."
+ }));
  const recommendations:string[]=[];
  if(contact<2) recommendations.push("Add a clearly labeled email address and phone number in the document body.");
  if(sections<6) recommendations.push("Use standard headings such as Summary, Skills, Experience, Education, Projects and Certifications.");
@@ -29,7 +39,7 @@ function analyse(text:string, jd:string):Report {
  if(!has(t,/experience|employment|work history/i)) recommendations.push("Add a reverse-chronological work experience section with role, employer and dates.");
  if(jd.trim() && missing.length) recommendations.push("Review the job description keywords below and add only the skills you genuinely have, with evidence in experience or projects.");
  if(!recommendations.length) recommendations.push("Keep the resume tailored to each role and verify dates, titles and contact details before applying.");
- return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing};
+ return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing,bulletSuggestions};
 }
 
 type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
@@ -135,7 +145,15 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
      </section>}
      <div className="ra-suggestion-banner"><b><Target size={18}/> Resume suggestions</b><p>We reviewed your resume and identified areas to improve. Use these recommendations as a checklist.</p></div>
      <div className="ra-score-breakdown"><h2>Score breakdown</h2>{report.categories.map(c=><div className="ra-category" key={c.name}><div><b>{c.name}</b><strong>{c.score}/{c.max}</strong></div><div className="ra-track"><i style={{width:`${c.score/c.max*100}%`}}/></div><small>{c.reason}</small></div>)}</div>
+     <div className="ra-bullet-coach"><h2>Experience bullet-point coach</h2><p>These are diagnostic prompts, not fabricated rewrites. Add only details you can verify.</p>{report.bulletSuggestions.length?report.bulletSuggestions.map((item,index)=><article className="ra-bullet-item" key={index}><b>{item.issue}</b><p>{item.original}</p><small>{item.prompt}</small><button type="button" onClick={()=>{setStructured(v=>({...v,experience:v.experience.includes(item.original)?v.experience:v.experience+(v.experience?"\n":"")+item.original}));setEditing(true);document.getElementById("ra-editor")?.scrollIntoView({behavior:"smooth"});}}>Edit in resume builder</button></article>):<p>No obvious weak experience bullets detected by the basic checks. Manually verify clarity and impact.</p>}</div>
      <div className="ra-recommendations" id="ra-recommendations"><h2>Recommended improvements</h2><ul>{report.recommendations.map(x=><li key={x}><CheckCircle2 size={17}/>{x}</li>)}</ul></div>
+     <div className="ra-section-checklist"><h2>Section quality checks</h2>{[
+      ["Professional summary",structured.summary,"Keep it role-specific, concise and evidence-based."],
+      ["Skills",structured.skills,"Prioritize relevant skills that are demonstrated in the experience section."],
+      ["Experience",structured.experience,"Use action + task + tools + verified result in each bullet."],
+      ["Education",structured.education,"Include qualification, institution and completion year where relevant."],
+      ["Projects & certifications",structured.projects,"State your contribution, technology and outcome; include only earned credentials."]
+     ].map(([name,value,tip])=><div key={name}><b>{name}</b><span>{String(value).trim()?"Detected":"Needs review"}</span><small>{tip}</small></div>)}</div>
      <div className="ra-keywords"><h2>Recognized skills</h2><p>{report.keywords.length?report.keywords.join(" · "):"No recognized keywords found yet."}</p>
       {jd.trim()&&<><h2>Job-description keywords to review</h2><p>{report.missing.length?report.missing.join(" · "):"No major keyword gaps detected by this basic comparison."}</p></>}
      </div>
