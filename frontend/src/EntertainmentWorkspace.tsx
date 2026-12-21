@@ -21,6 +21,7 @@ type CricketMatch = {
 
 function CricfyWorkspace() {
   const [section, setSection] = useState<CricketSection>("Live");
+  const [activeTab, setActiveTab] = useState("Sports");
   const [streamUrl, setStreamUrl] = useState("");
   const [activeStream, setActiveStream] = useState("");
   const [playerError, setPlayerError] = useState("");
@@ -156,12 +157,16 @@ function CricfyWorkspace() {
         <div><span className="entertainment-kicker">CRICFY SPORTS CENTRE</span><h1>Live sports, in one place.</h1><p>Browse cricket, football, basketball and hockey streams, with language filters, match data and live video playback.</p></div>
         <div className="entertainment-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search teams or matches..." aria-label="Search cricket" /></div>
       </section>
-      <section className="entertainment-sport-filter" aria-label="Filter sports">{sports.map((sport) => <button type="button" key={sport} className={selectedSport === sport ? "active" : ""} onClick={() => setSelectedSport(sport)}>{sport}</button>)}</section>
-      <section className="entertainment-controls">
-        <nav aria-label="Cricfy sections">{sections.map((item) => <button type="button" key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>{item}</button>)}</nav>
-        <span className="entertainment-date"><CalendarDays size={15} /> Cricket centre</span>
-      </section>
+      <nav className="cricfy-bottom-tabs" aria-label="Cricfy navigation">
+        {["Live Events", "Sports", "Categories"].map((tab) => (
+          <button type="button" key={tab} className={activeTab === tab ? "active" : ""} onClick={() => setActiveTab(tab)}>
+            {tab === "Live Events" ? <Radio size={18} /> : tab === "Sports" ? <Trophy size={18} /> : <Tv size={18} />}
+            <span>{tab}</span>
+          </button>
+        ))}
+      </nav>
       <section className="entertainment-content">
+        {activeTab === "Live Events" && <>
         <div className="entertainment-section-heading">
           <div><h2>{section === "Live" ? "Current matches" : section === "Upcoming" ? "Upcoming matches" : section === "Results" ? "Recent results" : "Cricket series"}</h2>
             <p>{feedState === "loading" ? "Loading match data..." : feedState === "missing" ? "Configure CRICKET_API_KEY in the server environment." : feedState === "error" ? "Cricket feed unavailable. Retrying automatically." : `${matches.length} current matches · provider refresh about every 15 minutes`}</p></div>
@@ -179,6 +184,9 @@ function CricfyWorkspace() {
           {feedState === "ready" && feedUpdatedAt && <p className="entertainment-feed-updated">Updated {new Date(feedUpdatedAt).toLocaleTimeString()}</p>}
         </div>}
         {section !== "Live" && <div className="entertainment-feature"><div className="entertainment-feature-icon"><Trophy size={30} /></div><div><span className="entertainment-kicker">MATCH DATA</span><h2>{section} feed</h2><p>The current-matches endpoint is connected first. Upcoming fixtures, historical results and series require their respective provider endpoints and will be added next.</p></div></div>}
+        </>}
+        {activeTab === "Sports" && <>
+        <section className="entertainment-sport-filter" aria-label="Filter sports">{sports.map((sport) => <button type="button" key={sport} className={selectedSport === sport ? "active" : ""} onClick={() => setSelectedSport(sport)}>{sport}</button>)}</section>
         <section className="entertainment-stream-catalog" aria-label="Authorized live streams">
           <div><h2>Live sports channels</h2><p>{streamFeedState === "loading" ? "Loading provider catalogue..." : streamFeedState === "missing" ? "Connect a licensed or otherwise authorized streaming provider using ENTERTAINMENT_STREAMS_JSON." : streamFeedState === "error" ? "Stream catalogue unavailable. Retrying automatically." : streams.length ? `${visibleStreams.length} streams match your filters. Select a stream to play.` : "No authorized streams are currently configured."}</p></div>
           {streamFeedState === "ready" && streams.length > 0 && <div className="entertainment-stream-filters"><label>Language <select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}>{streamLanguages.map((language) => <option key={language}>{language}</option>)}</select></label></div>}
@@ -188,7 +196,9 @@ function CricfyWorkspace() {
             </button>)}
             {visibleStreams.length === 0 && <p className="entertainment-empty">No streams match these filters.</p>}
           </div>}
-        </section>
+          </>}
+        {activeTab === "Categories" && <section className="cricfy-category-grid" aria-label="Browse categories">{["Sports", "News", "Discovery", "India", "Pakistan", "Bangladesh", "Kids", "Movies", "Music"].map((category) => <button type="button" key={category} onClick={() => setActiveTab("Sports")}><span>{category === "Sports" ? <Trophy size={18} /> : category === "Movies" ? <Clapperboard size={18} /> : <Tv size={18} />}</span>{category}</button>)}</section>}
+      </section>
         <div className="entertainment-player">
           <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live sports stream" className={activeStream ? "is-active" : "is-idle"} onError={() => setPlayerError("The stream could not be loaded. Verify the URL, provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live sports player</strong><span>Select a channel or connect an authorized HLS, DASH or direct video stream</span></div>}</div>
           <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://your-authorized-provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
