@@ -13,7 +13,7 @@ type CricketSection = "Live" | "Upcoming" | "Results" | "Series";
 const languages = ["All languages", "Telugu", "Hindi", "English", "Tamil", "Malayalam", "Kannada"];
 
 type CricketInnings = { inning?: string; runs?: number; wickets?: number; overs?: number };
-type CricketStream = { id: string; name: string; matchId: string; streamUrl: string; provider: string; format?: string };
+type EntertainmentStream = { id: string; name: string; matchId: string; streamUrl: string; provider: string; format?: string; sport: string; language: string; eventStatus?: string };
 type CricketMatch = {
   id: string; name: string; matchType?: string; status?: string; venue?: string;
   date?: string; dateTimeGMT?: string; teams?: string[]; score?: CricketInnings[];
@@ -28,7 +28,7 @@ function CricfyWorkspace() {
   const [matches, setMatches] = useState<CricketMatch[]>([]);
   const [feedState, setFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [feedUpdatedAt, setFeedUpdatedAt] = useState("");
-  const [streams, setStreams] = useState<CricketStream[]>([]);
+  const [streams, setStreams] = useState<EntertainmentStream[]>([]);\n  const [selectedSport, setSelectedSport] = useState("All sports");\n  const [selectedLanguage, setSelectedLanguage] = useState("All languages");
   const [streamFeedState, setStreamFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const sections: CricketSection[] = ["Live", "Upcoming", "Results", "Series"];
@@ -112,10 +112,10 @@ function CricfyWorkspace() {
     let mounted = true;
     const loadStreams = async () => {
       try {
-        const response = await fetch("/api/cricket/streams");
+        const response = await fetch("/api/entertainment/streams");
         const payload = await response.json();
         if (!mounted) return;
-        if (response.status === 503 && payload.code === "CRICKET_STREAMS_NOT_CONFIGURED") {
+        if (response.status === 503 && payload.code === "ENTERTAINMENT_STREAMS_NOT_CONFIGURED") {
           setStreams([]);
           setStreamFeedState("missing");
           return;
@@ -143,12 +143,12 @@ function CricfyWorkspace() {
     }
   };
 
-  const visibleMatches = matches.filter((match) => !query || [match.name, ...(match.teams || [])].join(" ").toLowerCase().includes(query.toLowerCase()));
+  const visibleMatches = matches.filter((match) => !query || [match.name, ...(match.teams || [])].join(" ").toLowerCase().includes(query.toLowerCase()));\n  const visibleStreams = streams.filter((stream) => (selectedSport === "All sports" || stream.sport.toLowerCase() === selectedSport.toLowerCase()) && (selectedLanguage === "All languages" || stream.language.toLowerCase() === selectedLanguage.toLowerCase()) && (!query || `${stream.name} ${stream.provider} ${stream.sport} ${stream.language}`.toLowerCase().includes(query.toLowerCase())));\n  const sports = ["All sports", "Cricket", "Football", "Basketball", "Hockey"];\n  const streamLanguages = ["All languages", ...Array.from(new Set(streams.map((stream) => stream.language).filter(Boolean))).sort()];
 
   return (
     <>
       <section className="entertainment-intro">
-        <div><span className="entertainment-kicker">CRICKET CENTRE</span><h1>Live cricket, in one place.</h1><p>Live match data refreshes automatically. Video playback uses a separate authorized stream source.</p></div>
+        <div><span className="entertainment-kicker">CRICFY SPORTS CENTRE</span><h1>Live sports, in one place.</h1><p>Browse cricket, football, basketball and hockey streams, with language filters, match data and live video playback.</p></div>
         <div className="entertainment-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search teams or matches..." aria-label="Search cricket" /></div>
       </section>
       <section className="entertainment-controls">
@@ -182,8 +182,8 @@ function CricfyWorkspace() {
           </div>}
         </section>
         <div className="entertainment-player">
-          <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live cricket stream" className={activeStream ? "is-active" : "is-idle"} onError={() => setPlayerError("The stream could not be loaded. Verify the URL, provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live cricket player</strong><span>Connect an authorized HLS, DASH or direct video stream</span></div>}</div>
-          <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
+          <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live sports stream" className={activeStream ? "is-active" : "is-idle"} onError={() => setPlayerError("The stream could not be loaded. Verify the URL, provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live sports player</strong><span>Select a channel or connect an authorized HLS, DASH or direct video stream</span></div>}</div>
+          <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://your-authorized-provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
             {playerError && <p className="entertainment-player-error"><CircleAlert size={15} />{playerError}</p>}
             <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Only use streams authorized for playback in this app. DRM and subscription controls are not bypassed.</p></div>
         </div>
@@ -222,7 +222,7 @@ export default function EntertainmentWorkspace({ onBack }: { onBack: () => void 
       </header>
       <section className="entertainment-switcher" aria-label="Entertainment modules">
         <button type="button" className={mode === "filmin" ? "selected" : ""} onClick={() => setMode("filmin")}><Clapperboard size={19} /><span><strong>FilmIn</strong><small>Movies &amp; series</small></span></button>
-        <button type="button" className={mode === "cricfy" ? "selected" : ""} onClick={() => setMode("cricfy")}><Trophy size={19} /><span><strong>Cricfy</strong><small>Live cricket</small></span></button>
+        <button type="button" className={mode === "cricfy" ? "selected" : ""} onClick={() => setMode("cricfy")}><Trophy size={19} /><span><strong>Cricfy</strong><small>Multi-sport live video</small></span></button>
       </section>
       {mode === "cricfy" ? <CricfyWorkspace /> : <FilmInWorkspace />}
       <footer className="entertainment-footer">Live match feeds and playback require provider-authorized integrations. APKs are reference material and are not executed by this web workspace.</footer>
