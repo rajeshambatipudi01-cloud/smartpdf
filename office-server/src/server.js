@@ -325,8 +325,9 @@ app.post("/api/documents/:id/force-save", async (req, res) => {
       signal: AbortSignal.timeout(15000),
     });
     const result = await response.json();
-    if (!response.ok) return res.status(502).json({ error: "ONLYOFFICE command service failed.", details: result });
-    if (result.error !== 0) return res.status(409).json({ error: "ONLYOFFICE could not force-save this document.", errorCode: result.error });
+    console.log("[Office force-save] Command response:", { httpStatus: response.status, errorCode: result?.error, key });
+    if (!response.ok) return res.status(502).json({ error: "ONLYOFFICE command service failed.", errorCode: result?.error ?? null, details: result });
+    if (result.error !== 0) return res.status(409).json({ error: "ONLYOFFICE could not force-save this document.", errorCode: result.error, details: result });
     return res.json({ accepted: true, errorCode: 0, key });
   } catch (error) {
     console.error("[Office force-save] Failed:", error.message);
