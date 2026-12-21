@@ -149,7 +149,7 @@ export default function OfficeEditorWorkspace({
   const [versionPanelOpen, setVersionPanelOpen] = useState(false);
   const [versions, setVersions] = useState<OfficeVersion[]>([]);
   const [loadingVersions, setLoadingVersions] = useState(false);
-  const [restoringVersion, setRestoringVersion] = useState<string | null>(null);
+  const [restoringVersion, setRestoringVersion] = useState<string | null>(null);\n  const [selectedTemplate, setSelectedTemplate] = useState<OfficeTemplate | null>(null);\n  const [templateFileName, setTemplateFileName] = useState("");
 
 
   const loadDocuments = useCallback(async () => {
@@ -790,7 +790,7 @@ export default function OfficeEditorWorkspace({
           {(["word","excel"] as const).map((kind) => <div className="office-template-group" key={kind}>
             <h3>{kind==="word"?"Word templates":"Excel templates"}</h3>
             <div className="office-template-grid">
-              {OFFICE_TEMPLATES.filter((template)=>template.kind===kind).map((template)=><button className="office-template-card" type="button" key={template.id} disabled={busy} onClick={()=>void createFromTemplate(template)}>
+              {OFFICE_TEMPLATES.filter((template)=>template.kind===kind).map((template)=><button className="office-template-card" type="button" key={template.id} disabled={busy} onClick={()=>createFromTemplate(template)}>
                 <span className={`office-template-icon ${kind}`}>{kind==="word"?<FileText size={22}/>:<Sheet size={22}/>}</span>
                 <strong>{template.title}</strong><small>{template.description}</small><span className="office-template-use">Use template →</span>
               </button>)}
@@ -798,6 +798,36 @@ export default function OfficeEditorWorkspace({
           </div>)}
         </div>
       </section>
+
+      {selectedTemplate && (
+        <div className="office-template-overlay" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSelectedTemplate(null);
+        }}>
+          <section className="office-template-dialog" role="dialog" aria-modal="true" aria-labelledby="office-template-dialog-title">
+            <header className="office-template-dialog-heading">
+              <div><span>{selectedTemplate.kind === "word" ? "WORD DOCUMENT" : "EXCEL WORKBOOK"}</span><h2 id="office-template-dialog-title">{selectedTemplate.title}</h2><p>{selectedTemplate.description}</p></div>
+              <button type="button" aria-label="Close preview" onClick={() => setSelectedTemplate(null)}><X size={20}/></button>
+            </header>
+            <label className="office-template-name-label" htmlFor="office-template-name">File name</label>
+            <input id="office-template-name" className="office-template-name-input" value={templateFileName} maxLength={100} onChange={(event) => setTemplateFileName(event.target.value)} />
+            <div className="office-template-preview">
+              {selectedTemplate.kind === "word" ? (
+                <div className="office-template-paper">
+                  {(selectedTemplate.paragraphs || []).map((line,index)=><p className={index===0?"office-preview-title":/^[A-Z][A-Z ]+$/.test(line)?"office-preview-heading":""} key={index}>{line}</p>)}
+                </div>
+              ) : (
+                <div className="office-template-sheet-wrap"><table className="office-template-sheet"><tbody>
+                  {(selectedTemplate.rows || []).map((row,rowIndex)=><tr key={rowIndex}>{row.map((cell,cellIndex)=><td key={cellIndex} className={rowIndex===0?"office-preview-cell-heading":""}>{String(cell)}</td>)}</tr>)}
+                </tbody></table></div>
+              )}
+            </div>
+            <footer className="office-template-dialog-actions">
+              <button type="button" className="office-template-cancel" onClick={() => setSelectedTemplate(null)}>Cancel</button>
+              <button type="button" className="office-template-create" disabled={!templateFileName.trim() || busy} onClick={() => void confirmTemplateCreation()}>Create and open {selectedTemplate.kind === "word" ? "Word" : "Excel"} file</button>
+            </footer>
+          </section>
+        </div>
+      )}
 
       <section className="office-library">
         <div className="office-library-heading">
