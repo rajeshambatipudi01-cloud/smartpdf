@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import "./MediaTools.css";
 import {
   ImageUp,
   LayoutDashboard,
@@ -83,6 +84,8 @@ const PDFMetadataEditor = React.lazy(
 const AudioCutter = React.lazy(
   () => import("./AudioCutter")
 );
+const VideoEditor = React.lazy(() => import("./VideoEditor"));
+const ResumeAnalyzer = React.lazy(() => import("./ResumeAnalyzer"));
 const PDFProtect = React.lazy(
   () => import("./PDFProtect")
 );
@@ -184,7 +187,7 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -257,6 +260,8 @@ useEffect(() => {
     ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
   ] : [
     ["Document Intelligence", "Compare PDFs, analyze text and review bank transactions.", "release-tools", "🧠", "blue"],
+    ["ATS Resume Analyzer", "Score resume structure, inspect keywords and get job-specific recommendations.", "resume-analyzer", "🎯", "purple"],
+    ["Video Editor", "Preview and trim video clips in your browser.", "video-editor", "🎬", "pink"],
     ["Online Word & Excel", "Create and edit Word documents and Excel workbooks in your browser.", "office-editor", "📊", "green"],
     ["Document Analysis", "Inspect PDF metadata, text and page statistics.", "document-analysis", "🔍", "blue"],
   ];
@@ -503,6 +508,14 @@ useEffect(() => {
         ) : activeView === "audio-cutter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading MP3 Cutter...</div>}>
             <AudioCutter onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "video-editor" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Video Editor...</div>}>
+            <VideoEditor onBack={() => setActiveView("document-library")} />
+          </React.Suspense>
+        ) : activeView === "resume-analyzer" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading ATS Resume Analyzer...</div>}>
+            <ResumeAnalyzer onBack={() => setActiveView("document-library")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
