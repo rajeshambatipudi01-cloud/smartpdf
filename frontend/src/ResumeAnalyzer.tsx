@@ -6,12 +6,16 @@ import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 import { jsPDF } from "jspdf";
 
 type BulletSuggestion = { original:string; issue:string; prompt:string };
-type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; matchedKeywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[]; jobMatch:number|null; formattingWarnings:string[] };
+type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; matchedKeywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[]; jobMatch:number|null; formattingWarnings:string[]; contactChecks:{label:string;found:boolean;value:string}[] };
 const terms=["aws","azure","gcp","kubernetes","docker","terraform","ansible","jenkins","github actions","ci/cd","linux","python","javascript","typescript","react","node.js","sql","api","microservices","devops","devsecops","monitoring","prometheus","grafana","security","automation","agile","communication","leadership"];
 const has=(s:string, re:RegExp)=>re.test(s);
 function analyse(text:string, jd:string):Report {
  const t=text.toLowerCase(), words=t.match(/[a-z0-9+#./-]+/g)||[], wordCount=words.length;
- const contact=Number(has(t,/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i))+Number(has(t,/(\+?\d[\d ()-]{8,}\d)/));
+ const emailMatch=text.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+ const phoneMatch=text.match(/(?:\+?\d[\d ()-]{8,}\d)/);
+ const linkedinMatch=text.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/(?:in|pub)\/[a-z0-9-_%/]+/i);
+ const contactChecks=[{label:"Email address",found:Boolean(emailMatch),value:emailMatch?.[0]||"Not detected"},{label:"Phone number",found:Boolean(phoneMatch),value:phoneMatch?.[0]||"Not detected"},{label:"LinkedIn profile",found:Boolean(linkedinMatch),value:linkedinMatch?.[0]||"Not detected"}];
+ const contact=contactChecks.filter(item=>item.found).length;
  const sections=["experience","work history","employment","education","skills","technical skills","projects","certifications"].filter(x=>t.includes(x)).length;
  const skills=terms.filter(k=>t.includes(k)); const jdTerms=Array.from(new Set((jd.toLowerCase().match(/[a-z][a-z0-9+#./-]{2,}/g)||[]).filter(x=>!["the","and","for","with","you","will","our","are","this","that","from","have","your","years","experience","work","role","required","skills"].includes(x))));
  const matchedKeywords=jdTerms.filter(k=>t.includes(k));
@@ -28,8 +32,8 @@ function analyse(text:string, jd:string):Report {
  const formattingScore=Math.min(20,(wordCount>=180&&wordCount<=1200?10:wordCount>=80?6:2)+(sections>=6?10:sections*1.5));
  const educationScore=Math.min(10,(has(t,/education|bachelor|master|b\.tech|b\.e\.|bsc|mca|degree/i)?7:2)+(has(t,/certification|certified|aws certified|azure fundamentals/i)?3:0));
  const achievementScore=Math.min(10,(has(t,/\d+%|\d+\+|\$\s?\d+|reduced|increased|saved|improved/i)?7:2)+(has(t,/achievements|results|impact/i)?3:0));
- const contactScore=Math.min(5,contact*2.5);
- const categories=[{name:"Skills & keywords",score:keywordScore,max:30,reason:`${skills.length} recognized technical keywords found`},{name:"Experience relevance",score:experienceScore,max:25,reason:"Work history, dates and action verbs"},{name:"Formatting & structure",score:formattingScore,max:20,reason:`${sections} common resume sections detected; ${wordCount} words`},{name:"Education & certifications",score:educationScore,max:10,reason:"Education and certification signals"},{name:"Achievements",score:achievementScore,max:10,reason:"Measurable outcomes and impact language"},{name:"Contact information",score:contactScore,max:5,reason:`${contact} contact details detected`}];
+ const contactScore=Math.min(5,Math.round((contact/3)*50)/10);
+ const categories=[{name:"Skills & keywords",score:keywordScore,max:30,reason:`${skills.length} recognized technical keywords found`},{name:"Experience relevance",score:experienceScore,max:25,reason:"Work history, dates and action verbs"},{name:"Formatting & structure",score:formattingScore,max:20,reason:`${sections} common resume sections detected; ${wordCount} words`},{name:"Education & certifications",score:educationScore,max:10,reason:"Education and certification signals"},{name:"Achievements",score:achievementScore,max:10,reason:"Measurable outcomes and impact language"},{name:"Contact information",score:contactScore,max:5,reason:`${contact}/3 contact signals detected`}];
  const actionVerbs=/\b(achieved|built|created|delivered|designed|developed|implemented|improved|increased|led|managed|migrated|optimized|reduced|automated|launched|resolved|streamlined)\b/i;
  const impactSignals=/\b(\d+(?:\.\d+)?%|\d+[kKmM]?\+?|saved|reduced|increased|improved|cut|grew|decreased|within\s+\d+)/i;
  const experienceBlock=text.match(/(?:experience|employment|work history)[\s\S]*?(?=\n\s*(?:education|projects|certifications|skills)\s*\n|$)/i)?.[0]||text;
@@ -40,7 +44,9 @@ function analyse(text:string, jd:string):Report {
   prompt:!actionVerbs.test(line)?"Start with a precise action verb, then state the task, tools and verified outcome.":"Add the scale, time saved, users, systems or other verified result. Do not invent a number."
  }));
  const recommendations:string[]=[];
- if(contact<2) recommendations.push("Add a clearly labeled email address and phone number in the document body.");
+ if(!emailMatch) recommendations.push("Add a clearly labeled email address in the document body.");
+ if(!phoneMatch) recommendations.push("Add a reachable phone number in the document body.");
+ if(!linkedinMatch) recommendations.push("Consider adding a professional LinkedIn profile URL if it is relevant and up to date.");
  if(sections<6) recommendations.push("Use standard headings such as Summary, Skills, Experience, Education, Projects and Certifications.");
  if(wordCount<180) recommendations.push("Add relevant detail to experience and project sections; the extracted resume appears very short.");
  if(wordCount>1200) recommendations.push("Reduce repetition and prioritize the most relevant experience.");
@@ -48,7 +54,7 @@ function analyse(text:string, jd:string):Report {
  if(!has(t,/experience|employment|work history/i)) recommendations.push("Add a reverse-chronological work experience section with role, employer and dates.");
  if(jd.trim() && missing.length) recommendations.push("Review the job description keywords below and add only the skills you genuinely have, with evidence in experience or projects.");
  if(!recommendations.length) recommendations.push("Keep the resume tailored to each role and verify dates, titles and contact details before applying.");
- return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,matchedKeywords,missing,bulletSuggestions,jobMatch,formattingWarnings};
+ return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,matchedKeywords,missing,bulletSuggestions,jobMatch,formattingWarnings,contactChecks};
 }
 
 type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
@@ -273,6 +279,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
       </div></div>
       <div className="ra-edit-actions"><button onClick={()=>{const next=[structured.name,structured.contact,"SUMMARY",structured.summary,"SKILLS",structured.skills,"EXPERIENCE",structured.experience,"EDUCATION",structured.education,"PROJECTS & CERTIFICATIONS",structured.projects].filter(Boolean).join("\n");setDraft(next);setReport(analyse(next,jd));setEditing(false);setError("");}}>Save sections &amp; rescore</button><button onClick={()=>setEditing(false)}>Cancel</button></div>
      </section>}
+     <div className="ra-contact-checks"><h2>Contact information check</h2><p>Detected from extracted resume text; verify every value before applying.</p><div>{report.contactChecks.map(item=><article key={item.label} className={item.found?"is-found":"is-missing"}><b>{item.found?"Detected":"Not detected"} · {item.label}</b><span>{item.value}</span></article>)}</div></div>
      <div className="ra-metrics-grid"><article><span>Job description match</span><strong>{report.jobMatch===null?"Add a job description":report.jobMatch+"%"}</strong><small>Keyword overlap estimate, not a hiring probability</small></article><article><span>Resume quality score</span><strong>{report.score}/100</strong><small>Rule-based document checks</small></article></div>
      <div className="ra-format-check"><h2>ATS formatting validation</h2>{report.formattingWarnings.map(w=><p key={w}><AlertCircle size={16}/>{w}</p>)}<small>Original DOCX/PDF layout cannot be fully validated from extracted text alone.</small></div>
      <div className="ra-template-tools"><h2>ATS-friendly resume templates</h2><p>Choose a content structure. Your existing resume content is preserved; placeholders are added only to empty sections.</p><select value={template} onChange={e=>setTemplate(e.target.value)}><option value="classic">Classic professional</option><option value="technical">Technical / engineering</option><option value="graduate">Graduate / early career</option></select><button type="button" onClick={applyTemplate}>Apply structure in resume builder</button></div>
