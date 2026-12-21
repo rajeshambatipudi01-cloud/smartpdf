@@ -80,7 +80,7 @@ export default function AudioCutter({ onBack }: Props) {
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   async function loadAudio(next?: File) {
-    if (!next) return;
+    if (!next || loading || busy) return;
     setError(""); setMessage("");
     if (!/\.(mp3|wav|m4a|aac|ogg|webm)$/i.test(next.name)) {
       setError("Choose an MP3, WAV, M4A, AAC, OGG or WebM audio file.");
