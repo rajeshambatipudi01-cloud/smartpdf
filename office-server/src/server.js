@@ -136,6 +136,50 @@ app.get("/api/cricket/current-matches", async (_req, res) => {
   }
 });
 
+app.get("/api/cricket/streams", (_req, res) => {
+  const configured = process.env.CRICKET_STREAMS_JSON;
+  if (!configured) {
+    return res.status(503).json({
+      error: "Authorized cricket stream provider is not configured.",
+      code: "CRICKET_STREAMS_NOT_CONFIGURED",
+      streams: [],
+    });
+  }
+
+  try {
+    const entries = JSON.parse(configured);
+    if (!Array.isArray(entries) || entries.length > 100) {
+      throw new Error("CRICKET_STREAMS_JSON must be an array of at most 100 streams.");
+    }
+
+    const streams = entries.map((entry, index) => {
+      if (!entry || typeof entry !== "object") throw new Error("Invalid stream entry.");
+      const { id, name, matchId, streamUrl, provider, format } = entry;
+      if (![id, name, matchId, streamUrl, provider].every((value) => typeof value === "string" && value.trim())) {
+        throw new Error("Each stream requires id, name, matchId, streamUrl and provider.");
+      }
+      const parsedUrl = new URL(streamUrl);
+      if (!["http:", "https:"].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+        throw new Error("Stream URLs must be HTTP(S) URLs without embedded credentials.");
+      }
+      return {
+        id: id.slice(0, 120),
+        name: name.slice(0, 160),
+        matchId: matchId.slice(0, 160),
+        streamUrl: parsedUrl.toString(),
+        provider: provider.slice(0, 120),
+        format: typeof format === "string" ? format.slice(0, 20) : "auto",
+      };
+    });
+
+    res.set("Cache-Control", "private, no-store");
+    return res.json({ streams, total: streams.length });
+  } catch (error) {
+    console.error("[Cricket streams] Invalid provider configuration:", error.message);
+    return res.status(500).json({ error: "Cricket stream configuration is invalid.", streams: [] });
+  }
+});
+
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "smartpdf-office-server" }));
 
 // List all saved Office documents.
