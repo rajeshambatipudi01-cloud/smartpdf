@@ -146,6 +146,7 @@ export default function OfficeEditorWorkspace({
   const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState("Waiting for save confirmation");
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [versionPanelOpen, setVersionPanelOpen] = useState(false);
   const [versions, setVersions] = useState<OfficeVersion[]>([]);
   const [loadingVersions, setLoadingVersions] = useState(false);
@@ -211,6 +212,16 @@ export default function OfficeEditorWorkspace({
     }
   }, [favoriteTemplateIds]);
 
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const warnBeforeExit = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeExit);
+    return () => window.removeEventListener("beforeunload", warnBeforeExit);
+  }, [hasUnsavedChanges]);
 
   useEffect(() => {
     if (!activeDocumentId) return;
@@ -445,6 +456,7 @@ export default function OfficeEditorWorkspace({
       const data = await response.json();
       if (!response.ok && data.errorCode === 4) {
         setSaveStatus("No new changes to save");
+        setHasUnsavedChanges(false);
         setStatus("ONLYOFFICE reports there are no new changes pending for force-save.");
         return true;
       }
@@ -463,6 +475,7 @@ export default function OfficeEditorWorkspace({
         if (current.updatedAt && current.updatedAt !== before) {
           setLastSavedAt(current.updatedAt);
           setSaveStatus("Saved");
+          setHasUnsavedChanges(false);
           await loadDocuments();
           return true;
         }
@@ -653,8 +666,10 @@ export default function OfficeEditorWorkspace({
         <header className="office-live-header">
           <button
             onClick={() => {
+              if (hasUnsavedChanges && !window.confirm("You have unsaved changes. Leave the editor anyway?")) return;
               setConfig(null);
               setMode(null);
+              setHasUnsavedChanges(false);
               setActiveDocumentId(null);
               setLastSavedAt(null);
               setSaveStatus("No document open");
@@ -695,9 +710,11 @@ export default function OfficeEditorWorkspace({
             events_onDocumentStateChange={(event: object) => {
               const state = event as { data?: boolean };
               if (state.data === true) {
+                setHasUnsavedChanges(true);
                 setSaveStatus("Unsaved changes");
               } else if (state.data === false) {
-                setSaveStatus("Saved in editor");
+                setHasUnsavedChanges(false);
+                setSaveStatus("No pending editor changes");
               }
             }}
             events_onError={(event: object) => {
