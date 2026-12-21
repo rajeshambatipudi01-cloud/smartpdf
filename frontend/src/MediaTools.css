@@ -82,3 +82,6 @@
 .ra-template-tools button,.ra-version-tools button{border:0;border-radius:8px;padding:10px 13px;background:#e7f4f2;color:#087d78;font-weight:700;margin:5px 8px 0 0;cursor:pointer}
 .ra-version-tools button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:640px){.ra-metrics-grid{grid-template-columns:1fr}.ra-template-tools,.ra-version-tools,.ra-format-check{padding:14px}}
+
+.ra-recovery{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;border:1px solid #b8dcd5;border-radius:10px;background:#effaf7;color:#174d47;font-size:13px}
+.ra-recovery button{border:0;border-radius:7px;padding:9px 12px;background:#087d78;color:#fff;font-weight:700;cursor:pointer}
