@@ -14,7 +14,7 @@ function analyse(text:string, jd:string):Report {
  const sections=["experience","work history","employment","education","skills","technical skills","projects","certifications"].filter(x=>t.includes(x)).length;
  const skills=terms.filter(k=>t.includes(k)); const jdTerms=Array.from(new Set((jd.toLowerCase().match(/[a-z][a-z0-9+#./-]{2,}/g)||[]).filter(x=>!["the","and","for","with","you","will","our","are","this","that","from","have","your","years","experience","work","role","required","skills"].includes(x))));
  const missing=jdTerms.filter(k=>!t.includes(k)).slice(0,18);
- const jobMatch=jd.trim()?Math.round(((jdTerms.length-missing.length)/Math.max(jdTerms.length,1))*100):null;
+ const matchedTerms=jdTerms.filter(k=>t.includes(k)).length;\n const jobMatch=jd.trim()?Math.round((matchedTerms/Math.max(jdTerms.length,1))*100):null;
  const formattingWarnings:string[]=[];
  if(/\t{2,}|\s{4,}\S/.test(text)) formattingWarnings.push("Possible multi-column or manually spaced text detected. Confirm the document reads correctly from top to bottom.");
  if((text.match(/\|/g)||[]).length>8) formattingWarnings.push("Many pipe separators detected. Avoid using text tables to align resume content.");
