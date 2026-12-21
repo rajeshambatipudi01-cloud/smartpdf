@@ -150,6 +150,21 @@ function CricfyWorkspace() {
   const visibleStreams = streams.filter((stream) => (selectedSport === "All sports" || stream.sport.toLowerCase() === selectedSport.toLowerCase()) && (selectedLanguage === "All languages" || stream.language.toLowerCase() === selectedLanguage.toLowerCase()) && (!query || `${stream.name} ${stream.provider} ${stream.sport} ${stream.language}`.toLowerCase().includes(query.toLowerCase())));
   const sports = ["All sports", "Cricket", "Football", "Basketball", "Hockey"];
   const streamLanguages = ["All languages", ...Array.from(new Set(streams.map((stream) => stream.language).filter(Boolean))).sort()];
+  const visibleStreamGroups = useMemo(() => {
+    const groups = new Map<string, EntertainmentStream[]>();
+    for (const stream of visibleStreams) {
+      const key = stream.matchId || stream.id;
+      const group = groups.get(key) || [];
+      group.push(stream);
+      groups.set(key, group);
+    }
+    return Array.from(groups.entries()).map(([matchId, sources]) => ({
+      matchId,
+      title: sources[0]?.name || "Live channel",
+      sport: sources[0]?.sport || "sports",
+      sources,
+    }));
+  }, [visibleStreams]);
 
   return (
     <>
@@ -191,11 +206,19 @@ function CricfyWorkspace() {
         <section className="entertainment-stream-catalog" aria-label="Authorized live streams">
           <div><h2>Live sports channels</h2><p>{streamFeedState === "loading" ? "Loading provider catalogue..." : streamFeedState === "missing" ? "Connect a licensed or otherwise authorized streaming provider using ENTERTAINMENT_STREAMS_JSON." : streamFeedState === "error" ? "Stream catalogue unavailable. Retrying automatically." : streams.length ? `${visibleStreams.length} streams match your filters. Select a stream to play.` : "No authorized streams are currently configured."}</p></div>
           {streamFeedState === "ready" && streams.length > 0 && <div className="entertainment-stream-filters"><label>Language <select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}>{streamLanguages.map((language) => <option key={language}>{language}</option>)}</select></label></div>}
-          {streamFeedState === "ready" && streams.length > 0 && <div className="entertainment-stream-list">
-            {visibleStreams.map((stream) => <button type="button" key={stream.id} onClick={() => { setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveStream(stream.streamUrl); }}>
-              <span><strong>{stream.name}</strong><small>{stream.sport} · {stream.language} · {stream.provider} · {stream.format || "Auto"}</small></span><Play size={16} />
-            </button>)}
-            {visibleStreams.length === 0 && <p className="entertainment-empty">No streams match these filters.</p>}
+          {streamFeedState === "ready" && streams.length > 0 && <div className="entertainment-stream-groups">
+            {visibleStreamGroups.map((group) => <article className="entertainment-stream-group" key={group.matchId}>
+              <div className="entertainment-stream-group-heading">
+                <strong>{group.title}</strong>
+                <small>{group.sport} · {group.sources.length} available source{group.sources.length === 1 ? "" : "s"}</small>
+              </div>
+              <div className="entertainment-stream-list">
+                {group.sources.map((stream, index) => <button type="button" key={stream.id} onClick={() => { setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveStream(stream.streamUrl); }}>
+                  <span><strong>{stream.provider || `Server ${index + 1}`}</strong><small>{stream.language} · {stream.format || "Auto"}</small></span><Play size={16} />
+                </button>)}
+              </div>
+            </article>)}
+            {visibleStreamGroups.length === 0 && <p className="entertainment-empty">No streams match these filters.</p>}
           </div>}
         </section>
         <div className="entertainment-player">
