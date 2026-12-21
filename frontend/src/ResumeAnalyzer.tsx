@@ -32,7 +32,7 @@ function analyse(text:string, jd:string):Report {
  return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing};
 }
 export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
- const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState("");
+ type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };\n const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""});
  async function run(file?:File) {
   const f=file||resume;if(!f)return;setResume(f);setBusy(true);setError("");setReport(null);
   try {let text="";
@@ -100,7 +100,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
        <label>Education<textarea value={structured.education} onChange={e=>setStructured(v=>({...v,education:e.target.value}))}/></label>
        <label>Projects & certifications<textarea value={structured.projects} onChange={e=>setStructured(v=>({...v,projects:e.target.value}))}/></label>
       </div><div className="ra-live-preview"><span>LIVE PREVIEW</span><h2>{structured.name||"Your Name"}</h2><p>{structured.contact||"Email · Phone · LinkedIn"}</p>
-       {[["PROFESSIONAL SUMMARY",structured.summary],["SKILLS",structured.skills],["EXPERIENCE",structured.experience],["EDUCATION",structured.education],["PROJECTS & CERTIFICATIONS",structured.projects]].map(([heading,value])=><section key={heading}><h3>{heading}</h3><p>{value||"Add details in the editor to preview this section."}</p></section>)}
+       {([["PROFESSIONAL SUMMARY",structured.summary],["SKILLS",structured.skills],["EXPERIENCE",structured.experience],["EDUCATION",structured.education],["PROJECTS & CERTIFICATIONS",structured.projects]] as [string,string][]).map(([heading,value])=><section key={heading}><h3>{heading}</h3><p>{value||"Add details in the editor to preview this section."}</p></section>)}
       </div></div>
       <div className="ra-edit-actions"><button onClick={()=>{const next=[structured.name,structured.contact,"SUMMARY",structured.summary,"SKILLS",structured.skills,"EXPERIENCE",structured.experience,"EDUCATION",structured.education,"PROJECTS & CERTIFICATIONS",structured.projects].filter(Boolean).join("\\n");setDraft(next);setReport(analyse(next,jd));setEditing(false);setError("");}}>Save sections &amp; rescore</button><button onClick={()=>setEditing(false)}>Cancel</button></div>
      </section>}
