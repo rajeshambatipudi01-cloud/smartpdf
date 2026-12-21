@@ -39,6 +39,7 @@ import {
   Trash2,
   Crop,
   Menu,
+  Clapperboard,
 } from "lucide-react";
 
 import type * as pdfjsLibTypes from "pdfjs-dist";
@@ -103,6 +104,7 @@ const ReleaseCompletionWorkspace = React.lazy(
 );
 const OfficeEditorWorkspace = React.lazy(() => import("./OfficeEditorWorkspace"));
 const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
+const EntertainmentWorkspace = React.lazy(() => import("./EntertainmentWorkspace"));
 
 
 
@@ -188,6 +190,7 @@ useEffect(() => {
 
   const [activeView, setActiveView] = useState<
     "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "document-library"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library" | "entertainment"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -344,6 +347,7 @@ useEffect(() => {
         <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
         <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
         <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
+        <button className={`nav-item nav-category ${activeView === "entertainment" ? "active" : ""}`} onClick={() => setActiveView("entertainment")}><Clapperboard size={18} /> FilmIn & Cricfy</button>
 
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
@@ -546,6 +550,10 @@ useEffect(() => {
         ) : activeView === "privacy" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
             <ImageConverter onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "entertainment" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading FilmIn and Cricfy...</div>}>
+            <EntertainmentWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
