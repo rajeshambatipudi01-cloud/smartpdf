@@ -97,6 +97,13 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
    setHasRecovery(true);
   } catch { setError("Local autosave is unavailable. Export your resume to avoid losing edits."); }
  },[draft,structured]);
+ const clearAutosave=()=>{
+  try {
+   localStorage.removeItem("smartpdf.resume.autosave");
+   setHasRecovery(false);
+   setError("");
+  } catch { setError("Could not clear the locally saved resume draft."); }
+ };
  const restoreAutosave=()=>{
   try {
    const raw=localStorage.getItem("smartpdf.resume.autosave");
@@ -247,7 +254,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
  return <main className="resume-analyzer-page">
   <header className="ra-header"><button onClick={onBack}><ArrowLeft size={18}/> Back</button><div><h1><FileSearch size={24}/> ATS Resume Checker</h1><p>Review your resume, identify issues and improve it for a target role.</p></div></header>
   <section className="ra-upload">
-   {hasRecovery&&<div className="ra-recovery"><span>A locally autosaved resume draft is available in this browser.</span><button type="button" onClick={restoreAutosave}>Restore saved draft</button></div>}
+   {hasRecovery&&<div className="ra-recovery"><span>A locally autosaved resume draft is available in this browser.</span><div><button type="button" onClick={restoreAutosave}>Restore saved draft</button><button type="button" className="ra-recovery-clear" onClick={clearAutosave}>Clear saved copy</button></div></div>}
    <label><Upload size={22}/> <strong>{resume?resume.name:"Upload your resume"}</strong><span>PDF, DOCX or TXT · text-based PDF recommended</span><input type="file" accept=".pdf,.docx,.txt" onChange={e=>{const file=e.target.files?.[0];if(file)run(file);}}/></label>
    <label className="ra-jd">Target job description (optional)<textarea value={jd} onChange={e=>{const value=e.target.value;setJd(value);setReport(previous=>previous?analyse(previous.text,value):previous);}} placeholder="Paste the job description to compare keywords and skills…"/></label>
    <button disabled={!resume||busy} onClick={()=>run()}>{busy?"Analyzing…":"Analyze resume"}</button>
