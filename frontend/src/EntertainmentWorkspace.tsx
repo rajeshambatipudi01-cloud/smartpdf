@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, CalendarDays, Clapperboard, Languages, Play, Radio,
   Search, ShieldCheck, Trophy, Tv, Video, CircleAlert,
@@ -9,6 +9,12 @@ type EntertainmentMode = "filmin" | "cricfy";
 type CricketSection = "Live" | "Upcoming" | "Results" | "Series";
 
 const languages = ["All languages", "Telugu", "Hindi", "English", "Tamil", "Malayalam", "Kannada"];
+
+type CricketInnings = { inning?: string; runs?: number; wickets?: number; overs?: number };
+type CricketMatch = {
+  id: string; name: string; matchType?: string; status?: string; venue?: string;
+  date?: string; dateTimeGMT?: string; teams?: string[]; score?: CricketInnings[];
+};
 
 function CricfyWorkspace() {
   const [section, setSection] = useState<CricketSection>("Live");
