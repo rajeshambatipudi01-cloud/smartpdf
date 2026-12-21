@@ -97,9 +97,18 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   }catch(e){setError(e instanceof Error?e.message:"Could not analyze this file.");}finally{setBusy(false);}
  }
  const download=()=>{if(!report)return;const content=`ATS READINESS REVIEW (HEURISTIC)\nEstimated score: ${report.score}/100\n\nRECOMMENDATIONS\n${report.recommendations.map(x=>"- "+x).join("\n")}\n\nJOB KEYWORDS TO REVIEW\n${report.missing.join(", ")}\n\nEXTRACTED RESUME TEXT\n${report.text}`;const a=document.createElement("a");const u=URL.createObjectURL(new Blob([content],{type:"text/plain"}));a.href=u;a.download="resume-analysis.txt";a.click();URL.revokeObjectURL(u);};
+ const composeStructuredResume = () => [
+  structured.name, structured.contact,
+  "SUMMARY", structured.summary,
+  "SKILLS", structured.skills,
+  "EXPERIENCE", structured.experience,
+  "EDUCATION", structured.education,
+  "PROJECTS & CERTIFICATIONS", structured.projects
+ ].filter(Boolean).join("\n");
  const downloadImproved = async () => {
   if (!report) return;
-  const lines = draft.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const exportText = editing ? composeStructuredResume() : draft;
+  const lines = exportText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const headingNames = /^(summary|professional summary|profile|objective|skills|technical skills|experience|work history|employment|education|projects|certifications|certificates)$/i;
   const children = lines.map(line => new Paragraph({ heading: headingNames.test(line) ? HeadingLevel.HEADING_2 : undefined, spacing: { after: 100 }, children: [new TextRun({ text: line, bold: headingNames.test(line), font: "Arial", size: headingNames.test(line) ? 25 : 21, color: headingNames.test(line) ? "17375D" : "26364A" })] }));
   const doc = new Document({ sections: [{ properties: { page: { margin: { top: 720, right: 900, bottom: 720, left: 900 } } }, children }] });
@@ -109,7 +118,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   anchor.download = (resume?.name.replace(/\.[^.]+$/, "") || "resume") + "-improved.docx";
   anchor.click(); URL.revokeObjectURL(url);
  };
- const saveVersion=()=>{const next=[...versions.slice(-9),draft];setVersions(next);localStorage.setItem("smartpdf.resume.versions",JSON.stringify(next));};
+ const saveVersion=()=>{const current=editing?composeStructuredResume():draft;const next=[...versions.slice(-9),current];setVersions(next);localStorage.setItem("smartpdf.resume.versions",JSON.stringify(next));};
  const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\nDescribe your contribution and verified outcome."}));setEditing(true);};
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
  const issueGroups = report ? [
