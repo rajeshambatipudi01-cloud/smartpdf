@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowLeft, FileSearch, Upload, Download, Target, AlertCircle, CheckCircle2 } from "lucide-react";
 import * as pdfjs from "pdfjs-dist";
 import mammoth from "mammoth";
@@ -83,7 +83,24 @@ function extractResumeSections(text:string):ResumeSections {
 }
 
 export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
- const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""}),[versions,setVersions]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("smartpdf.resume.versions")||"[]") as string[];}catch{return [];}}),[template,setTemplate]=useState("classic");
+ const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""}),[versions,setVersions]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("smartpdf.resume.versions")||"[]") as string[];}catch{return [];}}),[template,setTemplate]=useState("classic"),[hasRecovery,setHasRecovery]=useState(()=>Boolean(localStorage.getItem("smartpdf.resume.autosave"))); 
+ useEffect(()=>{
+  if(!draft.trim()) return;
+  try {
+   localStorage.setItem("smartpdf.resume.autosave",JSON.stringify({draft,structured,savedAt:Date.now()}));
+   setHasRecovery(true);
+  } catch { setError("Local autosave is unavailable. Export your resume to avoid losing edits."); }
+ },[draft,structured]);
+ const restoreAutosave=()=>{
+  try {
+   const raw=localStorage.getItem("smartpdf.resume.autosave");
+   if(!raw) return;
+   const saved=JSON.parse(raw) as {draft?:string;structured?:ResumeSections};
+   if(!saved.draft?.trim()) return;
+   const sections=saved.structured||extractResumeSections(saved.draft);
+   setDraft(saved.draft);setStructured(sections);setReport(analyse(saved.draft,jd));setEditing(true);setError("");
+  } catch { setError("The locally saved resume draft could not be restored."); }
+ };
  async function run(file?:File) {
   const f=file||resume;if(!f)return;setResume(f);setBusy(true);setError("");setReport(null);
   try {let text="";
@@ -190,6 +207,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
  return <main className="resume-analyzer-page">
   <header className="ra-header"><button onClick={onBack}><ArrowLeft size={18}/> Back</button><div><h1><FileSearch size={24}/> ATS Resume Checker</h1><p>Review your resume, identify issues and improve it for a target role.</p></div></header>
   <section className="ra-upload">
+   {hasRecovery&&<div className="ra-recovery"><span>A locally autosaved resume draft is available in this browser.</span><button type="button" onClick={restoreAutosave}>Restore saved draft</button></div>}
    <label><Upload size={22}/> <strong>{resume?resume.name:"Upload your resume"}</strong><span>PDF, DOCX or TXT · text-based PDF recommended</span><input type="file" accept=".pdf,.docx,.txt" onChange={e=>{const file=e.target.files?.[0];if(file)run(file);}}/></label>
    <label className="ra-jd">Target job description (optional)<textarea value={jd} onChange={e=>setJd(e.target.value)} placeholder="Paste the job description to compare keywords and skills…"/></label>
    <button disabled={!resume||busy} onClick={()=>run()}>{busy?"Analyzing…":"Analyze resume"}</button>
@@ -243,6 +261,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
     </div>
    </div>
   </section>}
+  <aside className="ra-disclaimer">Resume drafts are autosaved in this browser's local storage on this device. They are not uploaded to SmartPDF servers. Avoid using this feature on a shared device, and clear browser data if you want to remove the local draft.</aside>
   <aside className="ra-disclaimer">This is a rule-based estimate, not an AI model or a guarantee of passing an employer’s ATS. Different ATS products parse and rank resumes differently. Scanned PDFs are not OCR-processed in this release.</aside>
  </main>;
 }
