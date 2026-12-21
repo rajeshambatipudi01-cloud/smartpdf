@@ -59,10 +59,6 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   anchor.download = (resume?.name.replace(/\\.[^.]+$/, "") || "resume") + "-improved.docx";
   anchor.click(); URL.revokeObjectURL(url);
  };
- const applyEdits = () => {
-  if (draft.trim().length < 30) { setError("Resume content is too short. Keep the original content or add more detail."); return; }
-  setReport(analyse(draft,jd)); setEditing(false); setError("");
- };
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
  const issueGroups = report ? [
   { name:"Contact", count:report.categories.find(c=>c.name==="Contact information")?.score === 5 ? 0 : 1, detail:"Contact details and profile links" },
