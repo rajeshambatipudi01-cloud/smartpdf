@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft, CalendarDays, Clapperboard, Languages, Play, Radio,
-  Search, ShieldCheck, Trophy, Tv, Video, CircleAlert,
+  Search, ShieldCheck, Trophy, Tv, CircleAlert,
 } from "lucide-react";
 import "./EntertainmentWorkspace.css";
 
