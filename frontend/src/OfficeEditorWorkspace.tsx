@@ -390,13 +390,15 @@ export default function OfficeEditorWorkspace({
           setLastSavedAt(current.updatedAt);
           setSaveStatus("Saved");
           await loadDocuments();
-          return;
+          return true;
         }
       }
       setSaveStatus("Save requested · confirmation pending");
+      return false;
     } catch (err) {
       setSaveStatus("Save failed");
       setError(err instanceof Error ? err.message : "Could not save document.");
+      return false;
     }
   };
 
@@ -427,7 +429,8 @@ export default function OfficeEditorWorkspace({
     const proposed = window.prompt("Save a copy as", `Copy of ${current?.name || `Untitled${extension}`}`);
     if (!proposed?.trim()) return;
     try {
-      await requestSave();
+      const saved = await requestSave();
+      if (!saved) throw new Error("Save confirmation is still pending. Retry Save As after the document is saved.");
       const name = proposed.trim().toLowerCase().endsWith(extension) ? proposed.trim() : proposed.trim() + extension;
       const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/copy`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
