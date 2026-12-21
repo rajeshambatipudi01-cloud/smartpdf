@@ -326,8 +326,17 @@ export default function OfficeEditorWorkspace({
   }
 
   async function createFromTemplate(template: OfficeTemplate) {
-    setStatus(`Preparing ${template.title}…`);
-    await openFile(await createOfficeTemplate(template));
+    setSelectedTemplate(template);
+    setTemplateFileName(template.title);
+  }
+
+  async function confirmTemplateCreation() {
+    if (!selectedTemplate || !templateFileName.trim()) return;
+    const template = selectedTemplate;
+    const fileName = templateFileName.trim();
+    setSelectedTemplate(null);
+    setStatus(`Preparing ${fileName}…`);
+    await openFile(await createOfficeTemplate(template, fileName));
   }
 
 
