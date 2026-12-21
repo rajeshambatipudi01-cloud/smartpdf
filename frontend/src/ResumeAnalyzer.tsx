@@ -20,7 +20,7 @@ function analyse(text:string, jd:string):Report {
  if(/\t{2,}|\s{4,}\S/.test(text)) formattingWarnings.push("Possible multi-column or manually spaced text detected. Confirm the document reads correctly from top to bottom.");
  if((text.match(/\|/g)||[]).length>8) formattingWarnings.push("Many pipe separators detected. Avoid using text tables to align resume content.");
  if(/page\s*\d+\s*(of|\/)\s*\d+/i.test(text)) formattingWarnings.push("Page numbering or repeated page furniture detected. Keep essential contact details in the document body.");
- if((text.match(/\n/g)||[])/Math.max(wordCount,1)>0.12) formattingWarnings.push("High line-break density detected. Check for fragmented text extraction and unusual layout.");
+ if(((text.match(/\n/g)||[]).length)/Math.max(wordCount,1)>0.12) formattingWarnings.push("High line-break density detected. Check for fragmented text extraction and unusual layout.");
  if(!formattingWarnings.length) formattingWarnings.push("No obvious text-layout warning was detected. This text-only check cannot reliably inspect columns, tables, fonts or headers in the original file.");
  const keywordScore=Math.min(30,Math.round((skills.length/12)*30));
  const experienceScore=Math.min(25,(has(t,/\b(19|20)\d{2}\b/) ? 12:4)+(has(t,/experience|employment|project/i)?8:0)+(has(t,/led|managed|built|implemented|delivered|improved/i)?5:0));
