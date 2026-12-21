@@ -3,6 +3,7 @@ import { ArrowLeft, FileSearch, Upload, Download, Target, AlertCircle, CheckCirc
 import * as pdfjs from "pdfjs-dist";
 import mammoth from "mammoth";
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
+import { jsPDF } from "jspdf";
 
 type BulletSuggestion = { original:string; issue:string; prompt:string };
 type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[]; jobMatch:number|null; formattingWarnings:string[] };
@@ -118,6 +119,37 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   anchor.download = (resume?.name.replace(/\.[^.]+$/, "") || "resume") + "-improved.docx";
   anchor.click(); URL.revokeObjectURL(url);
  };
+ const downloadPDF = () => {
+  if (!report) return;
+  const source = editing ? composeStructuredResume() : draft;
+  const pdf = new jsPDF({ unit: "mm", format: "a4" });
+  const left = 18, right = 18, pageWidth = 210, bottom = 282;
+  const headingNames = /^(summary|professional summary|profile|objective|skills|technical skills|experience|work history|employment|education|projects|certifications|certificates|projects & certifications)$/i;
+  let y = 20;
+  const ensureSpace = (height: number) => {
+   if (y + height > bottom) { pdf.addPage(); y = 20; }
+  };
+  source.split(/\\r?\\n/).forEach(rawLine => {
+   const line = rawLine.trim();
+   if (!line) { y += 3; return; }
+   const heading = headingNames.test(line);
+   pdf.setFont("helvetica", heading ? "bold" : "normal");
+   pdf.setFontSize(heading ? 12 : 10);
+   const wrapped = pdf.splitTextToSize(line, pageWidth - left - right) as string[];
+   const lineHeight = heading ? 6 : 5;
+   ensureSpace(wrapped.length * lineHeight + (heading ? 3 : 0));
+   if (heading) { y += 2; pdf.setTextColor(23, 55, 93); }
+   else pdf.setTextColor(38, 54, 74);
+   pdf.text(wrapped, left, y);
+   y += wrapped.length * lineHeight + (heading ? 2 : 1);
+  });
+  const totalPages = pdf.getNumberOfPages();
+  for (let page = 1; page <= totalPages; page++) {
+   pdf.setPage(page); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(120, 130, 145);
+   pdf.text(`Page ${page} of ${totalPages}`, pageWidth - right, 290, { align: "right" });
+  }
+  pdf.save((resume?.name.replace(/\\.[^.]+$/, "") || "resume") + "-improved.pdf");
+ };
  const saveVersion=()=>{const current=editing?composeStructuredResume():draft;const next=[...versions.slice(-9),current];setVersions(next);localStorage.setItem("smartpdf.resume.versions",JSON.stringify(next));};
  const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\nDescribe your contribution and verified outcome."}));setEditing(true);};
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
@@ -180,7 +212,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
       {jd.trim()&&<><h2>Job-description keywords to review</h2><p>{report.missing.length?report.missing.join(" · "):"No major keyword gaps detected by this basic comparison."}</p></>}
      </div>
      <div className="ra-version-tools"><h2>Resume versions</h2><p>{versions.length} locally saved revision(s) in this browser.</p><button type="button" onClick={saveVersion} disabled={!draft.trim()}>Save current version</button>{versions.length>0&&<button type="button" onClick={()=>{const previous=versions[versions.length-1];setDraft(previous);setStructured(extractResumeSections(previous));setReport(analyse(previous,jd));setEditing(true);}}>Restore latest saved version</button>}</div>
-     <div className="ra-download-row"><button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button><button className="ra-download" onClick={downloadImproved}><Download size={17}/> Export improved DOCX</button></div>
+     <div className="ra-download-row"><button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button><button className="ra-download" onClick={downloadImproved}><Download size={17}/> Export improved DOCX</button><button className="ra-download" onClick={downloadPDF}><Download size={17}/> Export improved PDF</button></div>
     </div>
    </div>
   </section>}
