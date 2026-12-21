@@ -40,7 +40,7 @@ function safeManifestUrl(raw, baseUrl, allowedHosts) {
 
 export function extractAuthorizedManifestCandidates(html, baseUrl, allowedHosts) {
   const found = new Set();
-  const pattern = /(?:https?:\\?\/\\?\/[^\s"'<>\\]+|(?:\/[\w./?&=%+-]+))\.m3u8(?:\?[^\s"'<>\\]*)?/gi;
+  const pattern = /https?:\/\/[^\s"'<>\\]+\.m3u8(?:\?[^\s"'<>\\]*)?|\/[\w./?&=%+-]+\.m3u8(?:\?[^\s"'<>\\]*)?/gi;
   for (const match of html.matchAll(pattern)) {
     const candidate = match[0].replaceAll("\\/", "/").replaceAll("\\u0026", "&");
     const safe = safeManifestUrl(candidate, baseUrl, allowedHosts);
