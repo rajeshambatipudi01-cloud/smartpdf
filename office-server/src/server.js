@@ -127,7 +127,7 @@ app.get("/api/cricket/current-matches", async (_req, res) => {
         hitsLimit: payload.info.hitsLimit,
       } : undefined,
     };
-    cricketCache = { payload: result, expiresAt: Date.now() + 30_000 };
+    cricketCache = { payload: result, expiresAt: Date.now() + 15 * 60_000 };
     res.set("Cache-Control", "private, max-age=20");
     return res.json(result);
   } catch (error) {
