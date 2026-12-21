@@ -109,3 +109,13 @@
 .ra-clear-file:disabled{opacity:.5;cursor:not-allowed}
 .ra-file-picker{min-width:0}
 .ra-file-picker strong{overflow-wrap:anywhere}
+
+/* Video editor batch controls */
+.ve-file .ve-remove,.ve-export-actions .ve-cancel{border:1px solid #d7deea;border-radius:8px;padding:8px 11px;background:#f4f6fa;color:#42516a;font-weight:650;cursor:pointer}
+.ve-file .ve-remove:disabled{opacity:.5;cursor:not-allowed}
+.ve-export-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ve-export-actions>button{display:flex;align-items:center;gap:8px;cursor:pointer}
+.ve-export-actions .ve-cancel{background:#fff1f0;border-color:#f2c6c2;color:#a3322c}
+.ve-progress{height:8px;margin-top:12px;border-radius:20px;background:#e8edf4;overflow:hidden}
+.ve-progress>div{height:100%;background:#315de8;transition:width .15s linear}
+@media(max-width:640px){.ve-export-actions>button{flex:1;justify-content:center}.ve-file .ve-remove{width:100%}}
