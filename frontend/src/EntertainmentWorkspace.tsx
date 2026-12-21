@@ -13,6 +13,7 @@ type CricketSection = "Live" | "Upcoming" | "Results" | "Series";
 const languages = ["All languages", "Telugu", "Hindi", "English", "Tamil", "Malayalam", "Kannada"];
 
 type CricketInnings = { inning?: string; runs?: number; wickets?: number; overs?: number };
+type CricketStream = { id: string; name: string; matchId: string; streamUrl: string; provider: string; format?: string };
 type CricketMatch = {
   id: string; name: string; matchType?: string; status?: string; venue?: string;
   date?: string; dateTimeGMT?: string; teams?: string[]; score?: CricketInnings[];
@@ -27,6 +28,8 @@ function CricfyWorkspace() {
   const [matches, setMatches] = useState<CricketMatch[]>([]);
   const [feedState, setFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [feedUpdatedAt, setFeedUpdatedAt] = useState("");
+  const [streams, setStreams] = useState<CricketStream[]>([]);
+  const [streamFeedState, setStreamFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const sections: CricketSection[] = ["Live", "Upcoming", "Results", "Series"];
 
@@ -105,6 +108,30 @@ function CricfyWorkspace() {
     };
   }, [activeStream]);
 
+  useEffect(() => {
+    let mounted = true;
+    const loadStreams = async () => {
+      try {
+        const response = await fetch("/api/cricket/streams");
+        const payload = await response.json();
+        if (!mounted) return;
+        if (response.status === 503 && payload.code === "CRICKET_STREAMS_NOT_CONFIGURED") {
+          setStreams([]);
+          setStreamFeedState("missing");
+          return;
+        }
+        if (!response.ok || !Array.isArray(payload.streams)) throw new Error("Authorized stream catalog unavailable");
+        setStreams(payload.streams);
+        setStreamFeedState("ready");
+      } catch {
+        if (mounted) setStreamFeedState("error");
+      }
+    };
+    void loadStreams();
+    const timer = window.setInterval(loadStreams, 60_000);
+    return () => { mounted = false; window.clearInterval(timer); };
+  }, []);
+
   const playStream = () => {
     try {
       const url = new URL(streamUrl.trim());
@@ -146,6 +173,14 @@ function CricfyWorkspace() {
           {feedState === "ready" && feedUpdatedAt && <p className="entertainment-feed-updated">Updated {new Date(feedUpdatedAt).toLocaleTimeString()}</p>}
         </div>}
         {section !== "Live" && <div className="entertainment-feature"><div className="entertainment-feature-icon"><Trophy size={30} /></div><div><span className="entertainment-kicker">MATCH DATA</span><h2>{section} feed</h2><p>The current-matches endpoint is connected first. Upcoming fixtures, historical results and series require their respective provider endpoints and will be added next.</p></div></div>}
+        <section className="entertainment-stream-catalog" aria-label="Authorized live streams">
+          <div><h2>Available live streams</h2><p>{streamFeedState === "loading" ? "Loading authorized streams..." : streamFeedState === "missing" ? "No streaming provider configured yet. Add CRICKET_STREAMS_JSON on the backend." : streamFeedState === "error" ? "Stream catalog unavailable. Retrying automatically." : streams.length ? "Select a provider-authorized stream to play." : "No authorized streams are currently configured."}</p></div>
+          {streamFeedState === "ready" && streams.length > 0 && <div className="entertainment-stream-list">
+            {streams.map((stream) => <button type="button" key={stream.id} onClick={() => { setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveStream(stream.streamUrl); }}>
+              <span><strong>{stream.name}</strong><small>{stream.provider} · {stream.format || "Auto"}</small></span><Play size={16} />
+            </button>)}
+          </div>}
+        </section>
         <div className="entertainment-player">
           <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live cricket stream" className={activeStream ? "is-active" : "is-idle"} onError={() => setPlayerError("The stream could not be loaded. Verify the URL, provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live cricket player</strong><span>Connect an authorized HLS, DASH or direct video stream</span></div>}</div>
           <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
