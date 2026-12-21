@@ -32,6 +32,7 @@ function analyse(text:string, jd:string):Report {
  return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing};
 }
 
+type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
 function extractResumeSections(text:string):ResumeSections {
  const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
  const headings:Record<string,keyof ResumeSections>={
@@ -63,7 +64,6 @@ function extractResumeSections(text:string):ResumeSections {
 }
 
 export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
- type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
  const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""});
  async function run(file?:File) {
   const f=file||resume;if(!f)return;setResume(f);setBusy(true);setError("");setReport(null);
@@ -81,14 +81,14 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
  const download=()=>{if(!report)return;const content=`ATS READINESS REVIEW (HEURISTIC)\nEstimated score: ${report.score}/100\n\nRECOMMENDATIONS\n${report.recommendations.map(x=>"- "+x).join("\n")}\n\nJOB KEYWORDS TO REVIEW\n${report.missing.join(", ")}\n\nEXTRACTED RESUME TEXT\n${report.text}`;const a=document.createElement("a");const u=URL.createObjectURL(new Blob([content],{type:"text/plain"}));a.href=u;a.download="resume-analysis.txt";a.click();URL.revokeObjectURL(u);};
  const downloadImproved = async () => {
   if (!report) return;
-  const lines = draft.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const lines = draft.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const headingNames = /^(summary|professional summary|profile|objective|skills|technical skills|experience|work history|employment|education|projects|certifications|certificates)$/i;
   const children = lines.map(line => new Paragraph({ heading: headingNames.test(line) ? HeadingLevel.HEADING_2 : undefined, spacing: { after: 100 }, children: [new TextRun({ text: line, bold: headingNames.test(line) })] }));
   const doc = new Document({ sections: [{ properties: {}, children }] });
   const blob = await Packer.toBlob(doc);
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a"); anchor.href = url;
-  anchor.download = (resume?.name.replace(/\\.[^.]+$/, "") || "resume") + "-improved.docx";
+  anchor.download = (resume?.name.replace(/\.[^.]+$/, "") || "resume") + "-improved.docx";
   anchor.click(); URL.revokeObjectURL(url);
  };
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
