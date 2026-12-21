@@ -155,3 +155,10 @@
 .entertainment-stream-group .entertainment-stream-list{margin-top:0}
 .entertainment-stream-group .entertainment-stream-list button{background:#202724}
 @media(max-width:600px){.entertainment-stream-group{padding:10px}.entertainment-stream-group-heading{flex-direction:column;gap:4px}.entertainment-stream-group-heading small{text-align:left}}
+
+
+/* Watch actions on live match cards */
+.entertainment-match-watch{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--sa-border,#e3e8f1)}
+.entertainment-match-watch>strong{font-size:11px}
+.entertainment-match-watch button{display:flex;align-items:center;gap:7px;width:100%;min-width:0;padding:8px 10px;border:1px solid #28644b;border-radius:8px;background:#17382c;color:#dff9eb;text-align:left;font-size:11px;cursor:pointer;overflow-wrap:anywhere}
+.entertainment-match-watch button svg{flex-shrink:0;color:#43d69b}
