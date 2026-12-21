@@ -219,6 +219,12 @@ function CricfyWorkspace() {
             <div className="entertainment-match-teams">{(match.teams || []).map((team) => <span key={team}>{team}</span>)}</div>
             <div className="entertainment-match-scores">{(match.score || []).map((innings, index) => <span key={innings.inning || index}><b>{innings.runs ?? "-"} / {innings.wickets ?? "-"}</b> <small>({innings.overs ?? "-"} ov)</small></span>)}</div>
             <p>{match.status || "Status unavailable"}{match.venue ? ` · ${match.venue}` : ""}</p>
+            {streams.filter((stream) => stream.matchId === match.id).length > 0 && <div className="entertainment-match-watch">
+              <strong>Watch this match</strong>
+              {streams.filter((stream) => stream.matchId === match.id).map((stream) => <button type="button" key={stream.id} onClick={() => { const sources = streams.filter((item) => item.matchId === match.id); sourceQueueRef.current = sources; sourceIndexRef.current = sources.findIndex((item) => item.id === stream.id); setActiveProvider(stream.provider || "Selected provider"); setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveTab("Sports"); setActiveStream(stream.streamUrl); }}>
+                <Play size={13} /> {stream.provider || stream.name} · {stream.language}
+              </button>)}
+            </div>}
           </article>)}
           {feedState === "ready" && visibleMatches.length === 0 && <p className="entertainment-empty">No current matches reported by the provider.</p>}
           {feedState === "ready" && feedUpdatedAt && <p className="entertainment-feed-updated">Updated {new Date(feedUpdatedAt).toLocaleTimeString()}</p>}
