@@ -1106,3 +1106,7 @@
 .office-template-card .office-template-use:disabled { opacity:.5; cursor:wait; }
 .office-template-no-results { grid-column:1/-1; margin:8px 0; color:#64748b; font-size:13px; }
 @media(max-width:650px) { .office-template-toolbar { align-items:stretch; } .office-template-toolbar > input { width:100%; } }
+
+
+.office-template-favorites-filter { min-height:35px; padding:7px 12px; border:1px solid #dbe2ea; border-radius:8px; background:#fff; color:#64748b; font-size:12px; font-weight:650; cursor:pointer; }
+.office-template-favorites-filter[aria-pressed="true"] { border-color:#d6a441; background:#fffbeb; color:#92400e; }
