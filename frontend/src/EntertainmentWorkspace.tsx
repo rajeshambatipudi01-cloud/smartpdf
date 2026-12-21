@@ -22,99 +22,86 @@ function CricfyWorkspace() {
   const [activeStream, setActiveStream] = useState("");
   const [playerError, setPlayerError] = useState("");
   const [query, setQuery] = useState("");
-
+  const [matches, setMatches] = useState<CricketMatch[]>([]);
+  const [feedState, setFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [feedUpdatedAt, setFeedUpdatedAt] = useState("");
   const sections: CricketSection[] = ["Live", "Upcoming", "Results", "Series"];
-  const normalizedUrl = (value: string) => {
-    try {
-      const url = new URL(value.trim());
-      return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : "";
-    } catch {
-      return "";
-    }
-  };
+
+  useEffect(() => {
+    let mounted = true;
+    const loadMatches = async () => {
+      try {
+        const response = await fetch("/api/cricket/current-matches");
+        const payload = await response.json();
+        if (!mounted) return;
+        if (response.status === 503 && payload.code === "CRICKET_API_KEY_MISSING") {
+          setFeedState("missing");
+          return;
+        }
+        if (!response.ok || !Array.isArray(payload.matches)) throw new Error("Cricket feed unavailable");
+        setMatches(payload.matches);
+        setFeedUpdatedAt(payload.updatedAt || "");
+        setFeedState("ready");
+      } catch {
+        if (mounted) setFeedState("error");
+      }
+    };
+    loadMatches();
+    const timer = window.setInterval(loadMatches, 60_000);
+    return () => { mounted = false; window.clearInterval(timer); };
+  }, []);
 
   const playStream = () => {
-    const validUrl = normalizedUrl(streamUrl);
-    if (!validUrl) {
+    try {
+      const url = new URL(streamUrl.trim());
+      if (!["http:", "https:"].includes(url.protocol)) throw new Error("invalid");
+      setPlayerError("");
+      setActiveStream(url.toString());
+    } catch {
       setPlayerError("Enter a valid HTTP or HTTPS stream URL from a provider you are authorized to use.");
-      return;
     }
-    setPlayerError("");
-    setActiveStream(validUrl);
   };
+
+  const visibleMatches = matches.filter((match) => !query || [match.name, ...(match.teams || [])].join(" ").toLowerCase().includes(query.toLowerCase()));
 
   return (
     <>
       <section className="entertainment-intro">
-        <div>
-          <span className="entertainment-kicker">CRICKET CENTRE</span>
-          <h1>Live cricket, in one place.</h1>
-          <p>Open a supported cricket stream, or connect a permitted live-score and fixture feed.</p>
-        </div>
-        <div className="entertainment-search">
-          <Search size={17} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search teams or matches..." aria-label="Search cricket" />
-        </div>
+        <div><span className="entertainment-kicker">CRICKET CENTRE</span><h1>Live cricket, in one place.</h1><p>Live match data refreshes automatically. Video playback uses a separate authorized stream source.</p></div>
+        <div className="entertainment-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search teams or matches..." aria-label="Search cricket" /></div>
       </section>
-
       <section className="entertainment-controls">
-        <nav aria-label="Cricfy sections">
-          {sections.map((item) => <button type="button" key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>{item}</button>)}
-        </nav>
+        <nav aria-label="Cricfy sections">{sections.map((item) => <button type="button" key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>{item}</button>)}</nav>
         <span className="entertainment-date"><CalendarDays size={15} /> Cricket centre</span>
       </section>
-
       <section className="entertainment-content">
         <div className="entertainment-section-heading">
-          <div><h2>{section === "Live" ? "Live matches" : section === "Upcoming" ? "Upcoming matches" : section === "Results" ? "Recent results" : "Cricket series"}</h2><p>Live match data is not connected yet. No sample scores are being presented as real.</p></div>
-          <span className="entertainment-date"><Radio size={15} /> Feed not connected</span>
+          <div><h2>{section === "Live" ? "Current matches" : section === "Upcoming" ? "Upcoming matches" : section === "Results" ? "Recent results" : "Cricket series"}</h2>
+            <p>{feedState === "loading" ? "Loading match data..." : feedState === "missing" ? "Configure CRICKET_API_KEY in the server environment." : feedState === "error" ? "Cricket feed unavailable. Retrying automatically." : `${matches.length} current matches · auto-refresh every 60 seconds`}</p></div>
+          <span className="entertainment-date"><Radio size={15} /> {feedState === "ready" ? "Feed connected" : "Feed status"}</span>
         </div>
-        <div className="entertainment-feature">
-          <div className="entertainment-feature-icon"><Trophy size={30} /></div>
-          <div>
-            <span className="entertainment-kicker">MATCH DATA CONNECTION</span>
-            <h2>{section} scoreboard and match centre</h2>
-            <p>Connect a licensed cricket data API to populate real teams, scores, overs, fixtures, results and series. This screen deliberately does not invent match information.</p>
-          </div>
-        </div>
-
+        {feedState === "missing" && <div className="entertainment-feature"><div className="entertainment-feature-icon"><Trophy size={30} /></div><div><span className="entertainment-kicker">SETUP REQUIRED</span><h2>Connect CricketData.org</h2><p>Add CRICKET_API_KEY to the office-server environment. The API key stays on the server and is never sent to the browser.</p></div></div>}
+        {section === "Live" && <div className="entertainment-match-list">
+          {visibleMatches.map((match) => <article className="entertainment-match-card" key={match.id}>
+            <div className="entertainment-match-top"><strong>{match.name}</strong><span>{match.matchType?.toUpperCase() || "MATCH"}</span></div>
+            <div className="entertainment-match-teams">{(match.teams || []).map((team) => <span key={team}>{team}</span>)}</div>
+            <div className="entertainment-match-scores">{(match.score || []).map((innings, index) => <span key={innings.inning || index}><b>{innings.runs ?? "-"} / {innings.wickets ?? "-"}</b> <small>({innings.overs ?? "-"} ov)</small></span>)}</div>
+            <p>{match.status || "Status unavailable"}{match.venue ? ` · ${match.venue}` : ""}</p>
+          </article>)}
+          {feedState === "ready" && visibleMatches.length === 0 && <p className="entertainment-empty">No current matches reported by the provider.</p>}
+          {feedState === "ready" && feedUpdatedAt && <p className="entertainment-feed-updated">Updated {new Date(feedUpdatedAt).toLocaleTimeString()}</p>}
+        </div>}
+        {section !== "Live" && <div className="entertainment-feature"><div className="entertainment-feature-icon"><Trophy size={30} /></div><div><span className="entertainment-kicker">MATCH DATA</span><h2>{section} feed</h2><p>The current-matches endpoint is connected first. Upcoming fixtures, historical results and series require their respective provider endpoints and will be added next.</p></div></div>}
         <div className="entertainment-player">
-          <div className="entertainment-player-screen">
-            {activeStream ? (
-              <video key={activeStream} controls autoPlay playsInline onError={() => setPlayerError("This browser could not play the supplied stream. The format may require an HLS/DASH playback adapter or provider-supported embed.")} src={activeStream} />
-            ) : (
-              <>
-                <span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span>
-                <strong>Live cricket player</strong>
-                <span>Connect an authorized stream to start playback</span>
-              </>
-            )}
-          </div>
-          <div className="entertainment-stream-form">
-            <label htmlFor="cricfy-stream-url">Authorized stream URL</label>
-            <div className="entertainment-stream-controls">
-              <input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://provider.example/live/stream.m3u8" />
-              <button type="button" onClick={playStream}><Play size={15} /> Play stream</button>
-              {activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}
-            </div>
+          <div className="entertainment-player-screen">{activeStream ? <video key={activeStream} controls autoPlay playsInline onError={() => setPlayerError("This browser could not play the stream. The format may require an HLS/DASH adapter or provider-supported embed.")} src={activeStream} /> : <><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live cricket player</strong><span>Connect an authorized stream to start playback</span></>}</div>
+          <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
             {playerError && <p className="entertainment-player-error"><CircleAlert size={15} />{playerError}</p>}
-            <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Use only streams supplied by a provider that authorizes playback in this app. This player does not remove DRM or subscription checks.</p>
-          </div>
-        </div>
-
-        <div className="entertainment-category-grid">
-          {sections.filter((item) => item.toLowerCase().includes(query.toLowerCase())).map((item) => (
-            <button type="button" key={item} className="entertainment-category-card" onClick={() => setSection(item)}>
-              <span>{item === "Live" ? <Video size={20} /> : <Trophy size={20} />}</span>
-              <strong>{item}</strong><small>{item === "Live" ? "Live match centre" : item === "Upcoming" ? "Fixtures and schedules" : item === "Results" ? "Completed matches" : "Tournament information"}</small>
-            </button>
-          ))}
+            <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Only use streams authorized for playback in this app. DRM and subscription controls are not bypassed.</p></div>
         </div>
       </section>
     </>
   );
 }
-
 function FilmInWorkspace() {
   const [section, setSection] = useState("Discover");
   const [query, setQuery] = useState("");
