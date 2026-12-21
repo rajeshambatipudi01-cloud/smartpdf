@@ -370,6 +370,77 @@ export default function OfficeEditorWorkspace({
     }
   };
 
+  const requestSave = async () => {
+    if (!activeDocumentId) return;
+    setSaveStatus("Saving…");
+    setError("");
+    try {
+      const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/force-save`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Save request failed.");
+      if (data.errorCode && data.errorCode !== 0) throw new Error(`ONLYOFFICE save error: ${data.errorCode}`);
+      setSaveStatus("Save requested · waiting for confirmation");
+      const before = lastSavedAt;
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        const statusResponse = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/status`);
+        if (!statusResponse.ok) continue;
+        const current = await statusResponse.json() as { updatedAt: string };
+        if (current.updatedAt && current.updatedAt !== before) {
+          setLastSavedAt(current.updatedAt);
+          setSaveStatus("Saved");
+          await loadDocuments();
+          return;
+        }
+      }
+      setSaveStatus("Save requested · confirmation pending");
+    } catch (err) {
+      setSaveStatus("Save failed");
+      setError(err instanceof Error ? err.message : "Could not save document.");
+    }
+  };
+
+  const renameActiveDocument = async () => {
+    if (!activeDocumentId) return;
+    const current = documents.find((doc) => doc.id === activeDocumentId);
+    const extension = current?.name.match(/\\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
+    const proposed = window.prompt("Rename document", current?.name || `Untitled${extension}`);
+    if (!proposed || proposed.trim() === current?.name) return;
+    try {
+      const name = proposed.trim().toLowerCase().endsWith(extension) ? proposed.trim() : proposed.trim() + extension;
+      const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Rename failed.");
+      setStatus(`Renamed to ${data.name}. The editor may continue showing its original title until reopened.`);
+      await loadDocuments();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Rename failed.");
+    }
+  };
+
+  const saveAs = async () => {
+    if (!activeDocumentId) return;
+    const current = documents.find((doc) => doc.id === activeDocumentId);
+    const extension = current?.name.match(/\\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
+    const proposed = window.prompt("Save a copy as", `Copy of ${current?.name || `Untitled${extension}`}`);
+    if (!proposed?.trim()) return;
+    try {
+      await requestSave();
+      const name = proposed.trim().toLowerCase().endsWith(extension) ? proposed.trim() : proposed.trim() + extension;
+      const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/copy`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Save As failed.");
+      await loadDocuments();
+      setStatus(`Copy created: ${data.name}. Open it from My Office documents.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save As failed.");
+    }
+  };
+
   const saveRename = async () => {
     if (!renaming || !renameValue.trim()) return;
 
@@ -486,6 +557,12 @@ export default function OfficeEditorWorkspace({
             {saveStatus}
             {lastSavedAt ? ` · ${new Date(lastSavedAt).toLocaleTimeString()}` : ""}
           </span>
+          <div className="office-editor-actions">
+            <button type="button" onClick={() => void requestSave()} disabled={busy || !activeDocumentId}>Save</button>
+            <button type="button" onClick={() => void saveAs()} disabled={busy || !activeDocumentId}>Save As</button>
+            <button type="button" onClick={() => void renameActiveDocument()} disabled={busy || !activeDocumentId}>Rename</button>
+            <button type="button" onClick={() => activeDocumentId && void downloadDocument(activeDocumentId)} disabled={busy || !activeDocumentId}>Download {mode === "excel" ? "XLSX" : "DOCX"}</button>
+          </div>
           <span>Powered by ONLYOFFICE Docs</span>
         </header>
 
