@@ -10,6 +10,14 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['pdfjs-dist'],
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.VITE_OFFICE_SERVER_URL || 'http://localhost:3001',
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     rollupOptions: {
       output: {

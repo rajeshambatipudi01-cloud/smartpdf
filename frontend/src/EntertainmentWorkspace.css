@@ -81,3 +81,84 @@
 .entertainment-player-error{color:#ffb5b5}
 .entertainment-player-screen video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;background:#000;object-fit:contain}
 @media(max-width:600px){.entertainment-stream-controls{align-items:stretch;flex-wrap:wrap}.entertainment-stream-controls input{flex-basis:100%;width:100%}.entertainment-stream-controls button{flex:1}.entertainment-stream-form{padding:13px}.entertainment-player-screen video{min-height:190px}}
+
+
+.entertainment-match-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.entertainment-match-card{min-width:0;padding:15px;border:1px solid var(--sa-border,#e3e8f1);border-radius:13px;background:var(--sa-card,#fff)}
+.entertainment-match-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.entertainment-match-top strong{font-size:13px;line-height:1.45}
+.entertainment-match-top>span{flex-shrink:0;padding:4px 7px;border-radius:6px;background:var(--sa-accent-soft,#edf2ff);color:var(--sa-accent,#315de8);font-size:9px;font-weight:800}
+.entertainment-match-teams{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 8px}
+.entertainment-match-teams span{padding:5px 8px;border-radius:7px;background:var(--sa-bg,#f5f7fb);font-size:11px;font-weight:700}
+.entertainment-match-scores{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+.entertainment-match-scores b{font-size:16px;font-variant-numeric:tabular-nums}
+.entertainment-match-scores small,.entertainment-match-card p,.entertainment-feed-updated{color:var(--sa-muted,#78859a);font-size:10px}
+.entertainment-match-card p{margin:8px 0 0;line-height:1.5}
+.entertainment-feed-updated{grid-column:1/-1;text-align:right}
+@media(max-width:650px){.entertainment-match-list{grid-template-columns:1fr}}
+
+
+/* HLS/DASH player placeholder and responsive video surface */
+.entertainment-player-screen video.is-idle{display:none}
+.entertainment-player-screen video.is-active{display:block;width:100%;max-height:520px;aspect-ratio:16/9;background:#000;object-fit:contain}
+.entertainment-player-placeholder{display:flex;min-height:260px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#f8fafc}
+.entertainment-player-placeholder>span:last-child{color:#b9bdca;font-size:12px}
+@media(max-width:600px){.entertainment-player-placeholder{min-height:205px;padding:18px}}
+
+
+/* Authorized live-stream catalog */
+.entertainment-stream-catalog{margin:18px 0;padding:16px;border:1px solid var(--sa-border,#e3e8f1);border-radius:14px;background:var(--sa-card,#fff)}
+.entertainment-stream-catalog h2{margin:0;font-size:16px}
+.entertainment-stream-catalog p{margin:5px 0 0;color:var(--sa-muted,#78859a);font-size:12px;line-height:1.5}
+.entertainment-stream-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.entertainment-stream-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:12px;border:1px solid var(--sa-border,#e3e8f1);border-radius:10px;background:var(--sa-bg,#f5f7fb);color:inherit;text-align:left;cursor:pointer}
+.entertainment-stream-list button span{min-width:0}
+.entertainment-stream-list strong,.entertainment-stream-list small{display:block;overflow-wrap:anywhere}
+.entertainment-stream-list strong{font-size:12px}
+.entertainment-stream-list small{margin-top:4px;color:var(--sa-muted,#78859a);font-size:10px}
+.entertainment-stream-list button svg{flex-shrink:0;color:var(--sa-accent,#315de8)}
+@media(max-width:600px){.entertainment-stream-list{grid-template-columns:1fr}}
+
+/* Multi-sport catalogue filters */
+.entertainment-sport-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}
+.entertainment-sport-filter button{padding:9px 14px;border:1px solid var(--sa-border,#e3e8f1);border-radius:999px;background:var(--sa-card,#fff);color:var(--sa-muted,#78859a);font-size:12px;font-weight:700;cursor:pointer}
+.entertainment-sport-filter button.active{border-color:var(--sa-accent,#315de8);background:var(--sa-accent-soft,#edf2ff);color:var(--sa-accent,#315de8)}
+.entertainment-stream-filters{display:flex;justify-content:flex-end;margin-top:12px}
+.entertainment-stream-filters label{display:flex;align-items:center;gap:8px;color:var(--sa-muted,#78859a);font-size:11px}
+.entertainment-stream-filters select{max-width:190px;padding:8px 10px;border:1px solid var(--sa-border,#e3e8f1);border-radius:8px;background:var(--sa-bg,#f5f7fb);color:inherit}
+
+
+/* Cricfy reference-inspired three-tab navigation and channel/category grids */
+.cricfy-bottom-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,620px);margin:18px auto 22px;padding:7px;border:1px solid #343a3d;border-radius:14px;background:#202326}
+.cricfy-bottom-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;padding:12px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#aeb6b3;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.cricfy-bottom-tabs button.active{border-color:#176f50;background:#153b30;color:#36c58b}
+.entertainment-sport-filter{padding:2px 0 12px}
+.entertainment-sport-filter button{border-color:#315b4c;background:#202724;color:#cbd8d1}
+.entertainment-sport-filter button.active{border-color:#26a875;background:#123b2d;color:#49d99e}
+.entertainment-stream-catalog{border-color:#2b4d40;background:#171b19}
+.entertainment-stream-catalog h2{color:#f2f5f3}
+.entertainment-stream-catalog p{color:#a9b9b0}
+.entertainment-stream-list button{border-color:#315b4c;background:#202724;color:#f1f5f2}
+.entertainment-stream-list button svg{color:#43cb91}
+.cricfy-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cricfy-category-grid button{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:10px 12px;border:1px solid #28644b;border-radius:12px;background:#202724;color:#f1f5f2;text-align:left;font-size:12px;font-weight:700;cursor:pointer}
+.cricfy-category-grid button span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #2d9166;border-radius:50%;background:#133b2c;color:#42d397}
+@media(max-width:520px){.cricfy-bottom-tabs{gap:3px;padding:5px}.cricfy-bottom-tabs button{flex-direction:column;gap:4px;padding:8px 4px;font-size:10px}.cricfy-category-grid{gap:7px}.cricfy-category-grid button{min-height:54px;padding:8px;font-size:11px}}
+
+
+/* Event grouping with selectable alternate authorized stream providers */
+.entertainment-stream-groups{display:grid;gap:12px;margin-top:14px}
+.entertainment-stream-group{min-width:0;padding:12px;border:1px solid #315b4c;border-radius:11px;background:#1c2420}
+.entertainment-stream-group-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
+.entertainment-stream-group-heading strong{color:#f2f5f3;font-size:12px}
+.entertainment-stream-group-heading small{color:#a9b9b0;font-size:10px;text-align:right}
+.entertainment-stream-group .entertainment-stream-list{margin-top:0}
+.entertainment-stream-group .entertainment-stream-list button{background:#202724}
+@media(max-width:600px){.entertainment-stream-group{padding:10px}.entertainment-stream-group-heading{flex-direction:column;gap:4px}.entertainment-stream-group-heading small{text-align:left}}
+
+
+/* Watch actions on live match cards */
+.entertainment-match-watch{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--sa-border,#e3e8f1)}
+.entertainment-match-watch>strong{font-size:11px}
+.entertainment-match-watch button{display:flex;align-items:center;gap:7px;width:100%;min-width:0;padding:8px 10px;border:1px solid #28644b;border-radius:8px;background:#17382c;color:#dff9eb;text-align:left;font-size:11px;cursor:pointer;overflow-wrap:anywhere}
+.entertainment-match-watch button svg{flex-shrink:0;color:#43d69b}
