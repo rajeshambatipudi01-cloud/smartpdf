@@ -104,3 +104,8 @@
 
 .ra-recovery>div{display:flex;gap:8px;flex-wrap:wrap}
 .ra-recovery .ra-recovery-clear{background:#e7edf3;color:#34445a}
+
+.ra-clear-file{justify-self:start;border:1px solid #d6dee8;border-radius:8px;padding:8px 12px;background:#f5f7fa;color:#455468;font-weight:700;cursor:pointer}
+.ra-clear-file:disabled{opacity:.5;cursor:not-allowed}
+.ra-file-picker{min-width:0}
+.ra-file-picker strong{overflow-wrap:anywhere}
