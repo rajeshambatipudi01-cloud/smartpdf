@@ -28,13 +28,27 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
   const totalBytes = useMemo(() => items.reduce((sum, item) => sum + item.file.size, 0), [items]);
 
   function addFiles(files: FileList | File[]) {
-    const incoming = Array.from(files).filter(file => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
-    setItems(current => {
-      const known = new Set(current.map(item => item.file.name + ":" + item.file.size));
-      const fresh = incoming.filter(file => !known.has(file.name + ":" + file.size)).map(file => ({ id: crypto.randomUUID(), file, status: "queued" as const }));
-      return [...current, ...fresh];
-    });
-    if (incoming.length !== files.length) setProgress("Only PDF files are accepted. Unsupported files were skipped.");
+    if (running) return;
+    const incoming = Array.from(files);
+    const pdfs = incoming.filter(file => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
+    const rejected: string[] = [];
+    if (pdfs.length !== incoming.length) rejected.push("Non-PDF files were skipped.");
+    const currentKeys = new Set(items.map(item => item.file.name + ":" + item.file.size));
+    const batchKeys = new Set<string>();
+    const fresh: BatchFile[] = [];
+    for (const file of pdfs) {
+      const key = file.name + ":" + file.size;
+      if (!file.size) { rejected.push(file.name + " is empty."); continue; }
+      if (file.size > 50 * 1024 * 1024) { rejected.push(file.name + " exceeds the 50 MB per-file limit."); continue; }
+      if (currentKeys.has(key) || batchKeys.has(key)) { rejected.push(file.name + " is already in the queue."); continue; }
+      if (items.length + fresh.length >= 20) { rejected.push("The queue is limited to 20 PDFs."); break; }
+      const queuedBytes = items.reduce((sum, item) => sum + item.file.size, 0) + fresh.reduce((sum, item) => sum + item.file.size, 0);
+      if (queuedBytes + file.size > 200 * 1024 * 1024) { rejected.push("The queue is limited to 200 MB total."); break; }
+      batchKeys.add(key);
+      fresh.push({ id: crypto.randomUUID(), file, status: "queued" });
+    }
+    if (fresh.length) setItems(current => [...current, ...fresh]);
+    setProgress(rejected.length ? rejected.slice(0, 4).join(" ") + (rejected.length > 4 ? " Additional files were skipped." : "") : fresh.length ? fresh.length + " PDF file(s) added to the queue." : "No new valid PDF files were added.");
   }
 
   async function extractAll() {
@@ -174,11 +188,11 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
     </section>
     <section className="bulk-upload-panel">
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" multiple hidden onChange={event => { if (event.target.files) addFiles(event.target.files); event.target.value = ""; }} />
-      <div className="bulk-dropzone" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); addFiles(event.dataTransfer.files); }}>
+      <div className="bulk-dropzone" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); if (!running) addFiles(event.dataTransfer.files); }}>
         <Upload size={28} /><strong>Add multiple PDF files</strong><span>Drag and drop PDFs here, or browse your device.</span>
         <button type="button" onClick={() => inputRef.current?.click()} disabled={running}>Choose PDFs</button>
       </div>
-      <div className="bulk-summary"><span>{items.length} files</span><span>{(totalBytes / (1024 * 1024)).toFixed(2)} MB queued</span><span>{items.filter(item => item.status === "queued").length} pending</span><span>{items.filter(item => item.status === "done").length} completed</span><span>{items.filter(item => item.status === "error").length} failed</span></div>
+      <div className="bulk-summary"><span>{items.length}/20 files</span><span>{(totalBytes / (1024 * 1024)).toFixed(2)} / 200 MB queued</span><span>{items.filter(item => item.status === "queued").length} pending</span><span>{items.filter(item => item.status === "done").length} completed</span><span>{items.filter(item => item.status === "error").length} failed</span></div>
     </section>
     <section className="bulk-queue">
       <div className="bulk-section-title"><h2>Batch queue</h2><div><button type="button" className="bulk-secondary" onClick={() => setSelected(items.map(item => item.id))} disabled={!items.length}>Select all</button><button type="button" className="bulk-secondary" onClick={() => setSelected([])} disabled={!selected.length}>Clear</button><button type="button" className="bulk-secondary" onClick={() => { setItems(current => current.map(item => item.status === "error" ? { ...item, status: "queued", error: undefined } : item)); setProgress("Failed files moved back to the queue. Start processing to retry."); }} disabled={running || !items.some(item => item.status === "error")}>Retry failed</button><button type="button" className="bulk-secondary" onClick={() => { const removed = items.filter(item => item.status === "done").map(item => item.id); setItems(current => current.filter(item => item.status !== "done")); setSelected(current => current.filter(id => !removed.includes(id))); setExpandedFileId(null); setProgress("Completed files removed from the queue."); }} disabled={running || !items.some(item => item.status === "done")}>Remove completed</button><button type="button" className="bulk-secondary" onClick={() => { setItems([]); setSelected([]); setExpandedFileId(null); setPreviewPage({}); }} disabled={running || !items.length}>Remove all</button></div></div>
@@ -196,7 +210,7 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
        </React.Fragment>)}
       <div className="bulk-actions"><button type="button" className="bulk-primary" onClick={() => void extractAll()} disabled={running || !items.some(item => item.status !== "done")}>{running ? "Processing batch…" : ocrMode ? "Process pending / failed with OCR" : "Process pending / failed PDFs"}</button>{running && <button type="button" className="bulk-secondary" onClick={() => { cancelRequested.current = true; setProgress("Cancellation requested. The current page will finish before processing stops."); }}>Cancel batch</button>}<button type="button" className="bulk-secondary" onClick={() => void downloadZip()} disabled={!done.length || exporting}>{exporting ? "Preparing ZIP…" : "Download TXT files (ZIP)"}</button><button type="button" className="bulk-secondary" onClick={downloadCsv} disabled={!done.length}>Export combined CSV</button></div>
       {progress && <div className="bulk-progress" role="status"><p>{progress}</p>{running && <><div className="bulk-progress-label"><span>File {batchProgress.fileIndex} of {batchProgress.fileCount}</span>{batchProgress.pageCount > 0 && <span>Page {batchProgress.pageIndex} of {batchProgress.pageCount}</span>}</div><progress className="bulk-progress-bar" max={batchProgress.pageCount || 1} value={batchProgress.pageCount ? batchProgress.pageIndex : 0} /></>}</div>}
-      <p className="bulk-disclaimer">Completed files are skipped on subsequent runs; only queued and failed files are processed. Extraction uses selectable PDF text unless OCR mode is enabled. CSV and TXT exports are extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature.</p>
+      <p className="bulk-disclaimer">Completed files are skipped on subsequent runs; only queued and failed files are processed. Extraction uses selectable PDF text unless OCR mode is enabled. CSV and TXT exports are extraction outputs, not verified table structures; review them against the source documents. Files are processed in this browser and are not uploaded by this feature. Queue limits: 20 PDFs, 50 MB per file and 200 MB total.</p>
     </section>
   </main>;
 }
