@@ -34,6 +34,9 @@ function CricfyWorkspace() {
   const [selectedLanguage, setSelectedLanguage] = useState("All languages");
   const [streamFeedState, setStreamFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const sourceQueueRef = useRef<EntertainmentStream[]>([]);
+  const sourceIndexRef = useRef(0);
+  const [activeProvider, setActiveProvider] = useState("");
   const sections: CricketSection[] = ["Live", "Upcoming", "Results", "Series"];
 
   useEffect(() => {
@@ -60,6 +63,20 @@ function CricfyWorkspace() {
     return () => { mounted = false; window.clearInterval(timer); };
   }, []);
 
+  const advanceStreamSource = (reason: string) => {
+    const nextIndex = sourceIndexRef.current + 1;
+    const nextSource = sourceQueueRef.current[nextIndex];
+    if (!nextSource) {
+      setPlayerError(reason + (sourceQueueRef.current.length > 1 ? " All configured sources have failed." : ""));
+      return;
+    }
+    sourceIndexRef.current = nextIndex;
+    setStreamUrl(nextSource.streamUrl);
+    setActiveProvider(nextSource.provider || `Source ${nextIndex + 1}`);
+    setPlayerError(`Previous source failed. Trying ${nextSource.provider || `source ${nextIndex + 1}`}…`);
+    setActiveStream(nextSource.streamUrl);
+  };
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !activeStream) return;
@@ -79,7 +96,7 @@ function CricfyWorkspace() {
       if (Hls.isSupported()) {
         hls = new Hls({ enableWorker: true, lowLatencyMode: true });
         hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (data.fatal && !disposed) setPlayerError("HLS playback failed. Check the provider URL, stream availability and CORS permissions.");
+          if (data.fatal && !disposed) advanceStreamSource("HLS playback failed. Check provider availability and CORS permissions.");
         });
         hls.loadSource(activeStream);
         hls.attachMedia(video);
@@ -93,7 +110,7 @@ function CricfyWorkspace() {
     } else if (url.endsWith(".mpd")) {
       dash = MediaPlayer().create();
       dash.on("error", () => {
-        if (!disposed) setPlayerError("DASH playback failed. Check the provider URL, stream availability and browser support.");
+        if (!disposed) advanceStreamSource("DASH playback failed. Check provider availability and browser support.");
       });
       dash.initialize(video, activeStream, true);
     } else {
@@ -139,6 +156,9 @@ function CricfyWorkspace() {
     try {
       const url = new URL(streamUrl.trim());
       if (!["http:", "https:"].includes(url.protocol)) throw new Error("invalid");
+      sourceQueueRef.current = [];
+      sourceIndexRef.current = 0;
+      setActiveProvider("Direct URL");
       setPlayerError("");
       setActiveStream(url.toString());
     } catch {
@@ -213,7 +233,7 @@ function CricfyWorkspace() {
                 <small>{group.sport} · {group.sources.length} available source{group.sources.length === 1 ? "" : "s"}</small>
               </div>
               <div className="entertainment-stream-list">
-                {group.sources.map((stream, index) => <button type="button" key={stream.id} onClick={() => { setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveStream(stream.streamUrl); }}>
+                {group.sources.map((stream, index) => <button type="button" key={stream.id} onClick={() => { sourceQueueRef.current = group.sources; sourceIndexRef.current = group.sources.findIndex((item) => item.id === stream.id); setActiveProvider(stream.provider || "Selected provider"); setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveStream(stream.streamUrl); }}>
                   <span><strong>{stream.provider || `Server ${index + 1}`}</strong><small>{stream.language} · {stream.format || "Auto"}</small></span><Play size={16} />
                 </button>)}
               </div>
@@ -222,10 +242,10 @@ function CricfyWorkspace() {
           </div>}
         </section>
         <div className="entertainment-player">
-          <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live sports stream" className={activeStream ? "is-active" : "is-idle"} onError={() => setPlayerError("The stream could not be loaded. Verify the URL, provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live sports player</strong><span>Select a channel or connect an authorized HLS, DASH or direct video stream</span></div>}</div>
+          <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live sports stream" className={activeStream ? "is-active" : "is-idle"} onError={() => advanceStreamSource("The stream could not be loaded. Verify provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live sports player</strong><span>Select a channel or connect an authorized HLS, DASH or direct video stream</span></div>}</div>
           <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://your-authorized-provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
             {playerError && <p className="entertainment-player-error"><CircleAlert size={15} />{playerError}</p>}
-            <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Only use streams authorized for playback in this app. DRM and subscription controls are not bypassed.</p></div>
+            <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Only use streams authorized for playback in this app. DRM and subscription controls are not bypassed.</p>{activeStream && <p className="entertainment-stream-hint">Current source: {activeProvider || "Selected stream"} · automatic fallback tries remaining configured sources for this event.</p>}</div>
         </div>}
         </>}
         {activeTab === "Categories" && <section className="cricfy-category-grid" aria-label="Browse categories">{["Sports", "News", "Discovery", "India", "Pakistan", "Bangladesh", "Kids", "Movies", "Music"].map((category) => <button type="button" key={category} onClick={() => setActiveTab("Sports")}><span>{category === "Sports" ? <Trophy size={18} /> : category === "Movies" ? <Clapperboard size={18} /> : <Tv size={18} />}</span>{category}</button>)}</section>}
