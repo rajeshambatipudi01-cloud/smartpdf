@@ -86,6 +86,30 @@ async function createBlankFile(kind: "word" | "excel"): Promise<File> {
   );
 }
 
+type OfficeTemplate = { id: string; title: string; description: string; kind: "word" | "excel"; rows?: (string | number)[][]; paragraphs?: string[]; };
+const OFFICE_TEMPLATES: OfficeTemplate[] = [
+{ id:"resume",title:"Professional resume",description:"A structured CV with experience and skills sections.",kind:"word",paragraphs:["YOUR NAME","Professional title | email@example.com | +91 00000 00000","PROFESSIONAL SUMMARY","Write a concise summary of your experience and strengths.","WORK EXPERIENCE","Job title — Company | Month Year – Present","• Describe responsibilities and measurable achievements.","EDUCATION","Degree — Institution | Graduation year","SKILLS","Add technical skills, tools and certifications."]},
+{ id:"letter",title:"Business letter",description:"A clean business correspondence layout.",kind:"word",paragraphs:["YOUR NAME","Your address | email@example.com","Date: [Insert date]","To: [Recipient name and title]","Subject: [Enter subject]","Dear [Recipient name],","I am writing regarding [state the purpose].","Provide relevant details, context and requested action.","Sincerely,","[Your name]"]},
+{ id:"minutes",title:"Meeting minutes",description:"Capture attendees, decisions and action items.",kind:"word",paragraphs:["MEETING MINUTES","Meeting: [Meeting title]","Date and time: [Date / time]","Attendees: [Names]","AGENDA","1. [Agenda item]","DISCUSSION NOTES","• [Key discussion point]","DECISIONS","• [Decision and owner]","ACTION ITEMS","• Task: [Description] | Owner: [Name] | Due: [Date]"]},
+{ id:"report",title:"Project report",description:"A report structure for status, risks and milestones.",kind:"word",paragraphs:["PROJECT STATUS REPORT","Project: [Project name]","Reporting period: [Date range]","EXECUTIVE SUMMARY","Summarize overall progress and current project health.","PROGRESS THIS PERIOD","• [Completed milestone or deliverable]","UPCOMING MILESTONES","• [Milestone] — [Target date]","RISKS AND ISSUES","• Risk: [Description] | Impact: [Impact] | Mitigation: [Action]","NEXT STEPS","List next actions, owners and target dates."]},
+{ id:"budget",title:"Monthly budget",description:"Track planned and actual income and expenses.",kind:"excel",rows:[["Category","Planned (₹)","Actual (₹)","Variance (₹)"],["Income",0,0,"=C2-B2"],["Housing",0,0,"=B3-C3"],["Food",0,0,"=B4-C4"],["Transport",0,0,"=B5-C5"],["Utilities",0,0,"=B6-C6"],["Other",0,0,"=B7-C7"],["Total","=SUM(B2:B7)","=SUM(C2:C7)","=C8-B8"]]},
+{ id:"expenses",title:"Expense tracker",description:"Log spending by date, category and payment method.",kind:"excel",rows:[["Date","Description","Category","Payment method","Amount (₹)"],["","","Food","UPI",0],["","","Travel","Card",0],["","","Bills","UPI",0],["","","Shopping","Card",0],["","","Other","Cash",0],["","","","Total","=SUM(E2:E6)"]]},
+{ id:"invoice",title:"Sales invoice",description:"Prepare an itemized invoice with totals.",kind:"excel",rows:[["INVOICE","","",""],["Invoice number","[Enter number]","Date","[Enter date]"],["Bill to","[Customer name]","Due date","[Enter date]"],["Description","Quantity","Unit price (₹)","Amount (₹)"],["Item 1",1,0,"=B5*C5"],["Item 2",1,0,"=B6*C6"],["Item 3",1,0,"=B7*C7"],["","","Subtotal","=SUM(D5:D7)"],["","","Tax (₹)",0],["","","Total (₹)","=D8+D9"]]},
+{ id:"tracker",title:"Project tracker",description:"Monitor tasks, owners, priorities and due dates.",kind:"excel",rows:[["Task","Owner","Priority","Status","Start date","Due date","Notes"],["Define scope","","High","Not started","","",""],["Plan milestones","","High","Not started","","",""],["Implementation","","Medium","Not started","","",""],["Testing","","Medium","Not started","","",""],["Release","","High","Not started","","",""]]}
+];
+async function createOfficeTemplate(template: OfficeTemplate): Promise<File> {
+ const name=template.title.replace(/[^a-z0-9]+/gi," ").trim();
+ if(template.kind==="word"){
+  const doc=new Document({sections:[{children:(template.paragraphs||[]).map((line,index)=>new Paragraph({text:line,heading:index===0?"Title":undefined}))}]});
+  return new File([await Packer.toBlob(doc)],name+".docx",{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+ }
+ const workbook=XLSX.utils.book_new(); const sheet=XLSX.utils.aoa_to_sheet(template.rows||[[""]]);
+ sheet["!cols"]=(template.rows?.[0]||[]).map(()=>({wch:22}));
+ XLSX.utils.book_append_sheet(workbook,sheet,"Sheet1");
+ const bytes=XLSX.write(workbook,{bookType:"xlsx",type:"array"});
+ return new File([bytes],name+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -297,6 +321,11 @@ export default function OfficeEditorWorkspace({
 
   async function create(kind: "word" | "excel") {
     await openFile(await createBlankFile(kind));
+  }
+
+  async function createFromTemplate(template: OfficeTemplate) {
+    setStatus(`Preparing ${template.title}…`);
+    await openFile(await createOfficeTemplate(template));
   }
 
 
@@ -754,6 +783,21 @@ export default function OfficeEditorWorkspace({
           />
         </label>
       </div>
+
+      <section className="office-templates" aria-labelledby="office-templates-title">
+        <div className="office-templates-heading"><div><span>START FASTER</span><h2 id="office-templates-title">Template gallery</h2><p>Choose a ready-made Word document or Excel workbook to customize.</p></div></div>
+        <div className="office-template-groups">
+          {(["word","excel"] as const).map((kind) => <div className="office-template-group" key={kind}>
+            <h3>{kind==="word"?"Word templates":"Excel templates"}</h3>
+            <div className="office-template-grid">
+              {OFFICE_TEMPLATES.filter((template)=>template.kind===kind).map((template)=><button className="office-template-card" type="button" key={template.id} disabled={busy} onClick={()=>void createFromTemplate(template)}>
+                <span className={`office-template-icon ${kind}`}>{kind==="word"?<FileText size={22}/>:<Sheet size={22}/>}</span>
+                <strong>{template.title}</strong><small>{template.description}</small><span className="office-template-use">Use template →</span>
+              </button>)}
+            </div>
+          </div>)}
+        </div>
+      </section>
 
       <section className="office-library">
         <div className="office-library-heading">
