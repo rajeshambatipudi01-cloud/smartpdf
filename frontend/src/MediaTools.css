@@ -71,3 +71,14 @@
 .ra-section-checklist>div>span{font-size:12px;font-weight:700;color:#087d78}
 .ra-section-checklist>div>small{grid-column:1/-1;color:#68778b;line-height:1.45}
 @media(max-width:640px){.ra-bullet-coach,.ra-section-checklist{padding:15px}.ra-bullet-item{padding:11px}}
+
+/* Resume match, validation, templates and revision controls */
+.ra-metrics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ra-metrics-grid article,.ra-format-check,.ra-template-tools,.ra-version-tools{background:#fff;border:1px solid #e3e8f0;border-radius:13px;padding:17px}
+.ra-metrics-grid article{display:grid;gap:6px}.ra-metrics-grid article span{font-size:13px;color:#65758b;font-weight:700}.ra-metrics-grid article strong{font-size:27px;color:#17375d}.ra-metrics-grid article small{font-size:11px;color:#718096}
+.ra-format-check h2,.ra-template-tools h2,.ra-version-tools h2{font-size:17px;color:#17375d;margin:0 0 10px}
+.ra-format-check p{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:#8b5a18;margin:8px 0}.ra-format-check p svg{flex-shrink:0;margin-top:2px}.ra-format-check>small,.ra-template-tools p,.ra-version-tools p{font-size:12px;line-height:1.5;color:#718096}
+.ra-template-tools select{display:block;width:100%;max-width:360px;margin:12px 0;padding:10px;border:1px solid #ccd5e1;border-radius:8px;background:#fff;color:#26364a}
+.ra-template-tools button,.ra-version-tools button{border:0;border-radius:8px;padding:10px 13px;background:#e7f4f2;color:#087d78;font-weight:700;margin:5px 8px 0 0;cursor:pointer}
+.ra-version-tools button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.ra-metrics-grid{grid-template-columns:1fr}.ra-template-tools,.ra-version-tools,.ra-format-check{padding:14px}}
