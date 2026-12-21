@@ -212,6 +212,8 @@ app.get("/api/documents/:id/config", async (req, res) => {
   if (!meta) return res.status(404).json({ error: "Document not found." });
   const ext = path.extname(meta.name).slice(1).toLowerCase();
   const key = createHash("sha256").update(meta.id + ":" + meta.updatedAt).digest("hex");
+  meta.editorKey = key;
+  await saveMeta(meta);
   const config = {
     documentType: editorType(meta.name),
     document: {
@@ -235,7 +237,7 @@ app.post("/api/documents/:id/force-save", async (req, res) => {
   try {
     const meta = await getMeta(req.params.id);
     if (!meta) return res.status(404).json({ error: "Document not found." });
-    const key = createHash("sha256").update(meta.id + ":" + meta.updatedAt).digest("hex");
+    const key = meta.editorKey || createHash("sha256").update(meta.id + ":" + meta.updatedAt).digest("hex");
     const payload = { c: "forcesave", key };
     payload.token = sign(payload);
     const commandUrl = new URL("/command", documentServerUrl);
@@ -273,8 +275,9 @@ app.post("/api/documents/:id/copy", async (req, res) => {
     await mkdir(path.join(storageDir, id), { recursive: true });
     await writeFile(dataPath(id, name), bytes);
     const now = new Date().toISOString();
+    const { editorKey: _editorKey, ...sourceMeta } = source;
     const copy = {
-      ...source,
+      ...sourceMeta,
       id,
       name,
       size: bytes.length,
