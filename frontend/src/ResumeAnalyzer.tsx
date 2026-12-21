@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from "react";
 import { ArrowLeft, FileSearch, Upload, Download, Target, AlertCircle, CheckCircle2 } from "lucide-react";
 import * as pdfjs from "pdfjs-dist";
 import mammoth from "mammoth";
+import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 
 type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; missing:string[] };
 const terms=["aws","azure","gcp","kubernetes","docker","terraform","ansible","jenkins","github actions","ci/cd","linux","python","javascript","typescript","react","node.js","sql","api","microservices","devops","devsecops","monitoring","prometheus","grafana","security","automation","agile","communication","leadership"];
@@ -31,7 +32,7 @@ function analyse(text:string, jd:string):Report {
  return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing};
 }
 export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
- const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState("");
+ const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState("");
  async function run(file?:File) {
   const f=file||resume;if(!f)return;setResume(f);setBusy(true);setError("");setReport(null);
   try {let text="";
@@ -40,9 +41,27 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
    else if(f.name.toLowerCase().endsWith(".txt"))text=await f.text();else throw new Error("Upload a PDF, DOCX or TXT resume.");
    if(text.trim().length<30)throw new Error("Very little selectable text was found. Scanned PDFs need OCR before analysis.");
    setReport(analyse(text,jd));
+   setDraft(text);
+   setEditing(false);
   }catch(e){setError(e instanceof Error?e.message:"Could not analyze this file.");}finally{setBusy(false);}
  }
  const download=()=>{if(!report)return;const content=`ATS READINESS REVIEW (HEURISTIC)\nEstimated score: ${report.score}/100\n\nRECOMMENDATIONS\n${report.recommendations.map(x=>"- "+x).join("\n")}\n\nJOB KEYWORDS TO REVIEW\n${report.missing.join(", ")}\n\nEXTRACTED RESUME TEXT\n${report.text}`;const a=document.createElement("a");const u=URL.createObjectURL(new Blob([content],{type:"text/plain"}));a.href=u;a.download="resume-analysis.txt";a.click();URL.revokeObjectURL(u);};
+ const downloadImproved = async () => {
+  if (!report) return;
+  const lines = draft.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+  const headingNames = /^(summary|professional summary|profile|objective|skills|technical skills|experience|work history|employment|education|projects|certifications|certificates)$/i;
+  const children = lines.map(line => new Paragraph({ heading: headingNames.test(line) ? HeadingLevel.HEADING_2 : undefined, spacing: { after: 100 }, children: [new TextRun({ text: line, bold: headingNames.test(line) })] }));
+  const doc = new Document({ sections: [{ properties: {}, children }] });
+  const blob = await Packer.toBlob(doc);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a"); anchor.href = url;
+  anchor.download = (resume?.name.replace(/\\.[^.]+$/, "") || "resume") + "-improved.docx";
+  anchor.click(); URL.revokeObjectURL(url);
+ };
+ const applyEdits = () => {
+  if (draft.trim().length < 30) { setError("Resume content is too short. Keep the original content or add more detail."); return; }
+  setReport(analyse(draft,jd)); setEditing(false); setError("");
+ };
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
  const issueGroups = report ? [
   { name:"Contact", count:report.categories.find(c=>c.name==="Contact information")?.score === 5 ? 0 : 1, detail:"Contact details and profile links" },
@@ -64,19 +83,20 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
     <div className="ra-score-card">
      <h2>Your Resume Check Score</h2>
      <div className="ra-score-line"><div className="ra-gauge" style={{"--score":report.score} as CSSProperties}><strong>{report.score}</strong></div><div><b>{grade}</b><span>RESUME STRENGTH</span></div></div>
-     <button className="ra-fix-button" onClick={()=>document.getElementById("ra-recommendations")?.scrollIntoView({behavior:"smooth"})}>Fix my resume</button>
+     <button className="ra-fix-button" onClick={()=>{setEditing(true);document.getElementById("ra-editor")?.scrollIntoView({behavior:"smooth"});}}>Fix my resume</button>
      <button className="ra-rescan" onClick={()=>{setReport(null);setError("");}}>Upload &amp; rescan</button>
      <div className="ra-issue-heading">Review suggestions to see what you can fix.</div>
      {issueGroups.map(g=><div className={g.count?"ra-issue ra-issue-warning":"ra-issue ra-issue-ok"} key={g.name}><div><b>{g.count?<AlertCircle size={16}/>:<CheckCircle2 size={16}/>} {g.name}</b><span>{g.count?g.count+" issue":"No issues"}</span></div><small>{g.detail}</small></div>)}
     </div>
     <div className="ra-suggestions">
+     {editing&&<section className="ra-edit-panel" id="ra-editor"><div><h2>Edit your resume</h2><p>Make corrections below. Keep claims accurate; do not add skills or experience you cannot substantiate.</p></div><textarea value={draft} onChange={e=>setDraft(e.target.value)} spellCheck/><div className="ra-edit-actions"><button onClick={applyEdits}>Save edits &amp; rescore</button><button onClick={()=>setEditing(false)}>Cancel</button></div></section>}
      <div className="ra-suggestion-banner"><b><Target size={18}/> Resume suggestions</b><p>We reviewed your resume and identified areas to improve. Use these recommendations as a checklist.</p></div>
      <div className="ra-score-breakdown"><h2>Score breakdown</h2>{report.categories.map(c=><div className="ra-category" key={c.name}><div><b>{c.name}</b><strong>{c.score}/{c.max}</strong></div><div className="ra-track"><i style={{width:`${c.score/c.max*100}%`}}/></div><small>{c.reason}</small></div>)}</div>
      <div className="ra-recommendations" id="ra-recommendations"><h2>Recommended improvements</h2><ul>{report.recommendations.map(x=><li key={x}><CheckCircle2 size={17}/>{x}</li>)}</ul></div>
      <div className="ra-keywords"><h2>Recognized skills</h2><p>{report.keywords.length?report.keywords.join(" · "):"No recognized keywords found yet."}</p>
       {jd.trim()&&<><h2>Job-description keywords to review</h2><p>{report.missing.length?report.missing.join(" · "):"No major keyword gaps detected by this basic comparison."}</p></>}
      </div>
-     <button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button>
+     <div className="ra-download-row"><button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button><button className="ra-download" onClick={downloadImproved}><Download size={17}/> Export improved DOCX</button></div>
     </div>
    </div>
   </section>}
