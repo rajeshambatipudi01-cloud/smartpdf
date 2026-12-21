@@ -101,3 +101,6 @@
 .ra-contact-checks .is-found{background:#edf8f3;color:#176b4d}
 .ra-contact-checks .is-missing{background:#fff5e8;color:#8a5515}
 @media(max-width:640px){.ra-contact-checks{padding:14px}.ra-contact-checks>div{grid-template-columns:1fr}}
+
+.ra-recovery>div{display:flex;gap:8px;flex-wrap:wrap}
+.ra-recovery .ra-recovery-clear{background:#e7edf3;color:#34445a}
