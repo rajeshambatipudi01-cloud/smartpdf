@@ -31,6 +31,37 @@ function analyse(text:string, jd:string):Report {
  if(!recommendations.length) recommendations.push("Keep the resume tailored to each role and verify dates, titles and contact details before applying.");
  return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing};
 }
+
+function extractResumeSections(text:string):ResumeSections {
+ const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+ const headings:Record<string,keyof ResumeSections>={
+  summary:"summary","professional summary":"summary",profile:"summary",objective:"summary",
+  skills:"skills","technical skills":"skills","core skills":"skills","key skills":"skills",
+  experience:"experience","work experience":"experience","work history":"experience",employment:"experience","professional experience":"experience",
+  education:"education","academic background":"education",
+  projects:"projects","personal projects":"projects",certifications:"projects",certificates:"projects","projects & certifications":"projects"
+ };
+ const sections:ResumeSections={name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""};
+ const body:string[]=[];
+ let active:keyof ResumeSections|null=null;
+ for(const line of lines){
+  const key=headings[line.toLowerCase().replace(/[:：]$/,"").trim()];
+  if(key){active=key;continue;}
+  if(active){sections[active]+=(sections[active]?"\n":"")+line;}
+  else body.push(line);
+ }
+ const email=lines.find(line=>/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(line))||"";
+ const phone=lines.find(line=>/(?:\+?\d[\d ()-]{8,}\d)/.test(line))||"";
+ sections.name=body.find(line=>line.length<=70&&!/@/.test(line)&&!/\d{5,}/.test(line))||"";
+ sections.contact=[email,phone].filter(Boolean).join(" | ");
+ if(!sections.summary && body.length>1) sections.summary=body.slice(1,4).join("\n");
+ if(!sections.skills && /\b(skill|technology|tools)\b/i.test(text)) {
+  const skillLine=lines.find(line=>/skills|technologies|tools/i.test(line));
+  if(skillLine) sections.skills=skillLine;
+ }
+ return sections;
+}
+
 export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
  type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
  const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""});
@@ -43,6 +74,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
    if(text.trim().length<30)throw new Error("Very little selectable text was found. Scanned PDFs need OCR before analysis.");
    setReport(analyse(text,jd));
    setDraft(text);
+   setStructured(extractResumeSections(text));
    setEditing(false);
   }catch(e){setError(e instanceof Error?e.message:"Could not analyze this file.");}finally{setBusy(false);}
  }
