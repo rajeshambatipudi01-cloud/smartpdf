@@ -230,6 +230,72 @@ app.get("/api/documents/:id/config", async (req, res) => {
   res.json(config);
 });
 
+// Request an ONLYOFFICE force-save while the editor remains open.
+app.post("/api/documents/:id/force-save", async (req, res) => {
+  try {
+    const meta = await getMeta(req.params.id);
+    if (!meta) return res.status(404).json({ error: "Document not found." });
+    const key = createHash("sha256").update(meta.id + ":" + meta.updatedAt).digest("hex");
+    const payload = { c: "forcesave", key };
+    payload.token = sign(payload);
+    const commandUrl = new URL("/command", documentServerUrl);
+    const response = await fetch(commandUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json();
+    if (!response.ok) return res.status(502).json({ error: "ONLYOFFICE command service failed.", details: result });
+    if (result.error !== 0) return res.status(409).json({ error: "ONLYOFFICE could not force-save this document.", errorCode: result.error });
+    return res.json({ accepted: true, errorCode: 0, key });
+  } catch (error) {
+    console.error("[Office force-save] Failed:", error.message);
+    return res.status(502).json({ error: "Could not contact ONLYOFFICE command service." });
+  }
+});
+
+// Create a separate copy of the latest version persisted in SmartPDF storage.
+app.post("/api/documents/:id/copy", async (req, res) => {
+  try {
+    const source = await getMeta(req.params.id);
+    if (!source) return res.status(404).json({ error: "Document not found." });
+    const requestedName = req.body?.name;
+    if (typeof requestedName !== "string" || !requestedName.trim()) {
+      return res.status(400).json({ error: "A copy name is required." });
+    }
+    const name = safeName(requestedName.trim());
+    if (path.extname(name).toLowerCase() !== path.extname(source.name).toLowerCase()) {
+      return res.status(400).json({ error: "The copy must keep the original file extension." });
+    }
+    const id = randomUUID();
+    const bytes = await readFile(dataPath(source.id, source.name));
+    await mkdir(path.join(storageDir, id), { recursive: true });
+    await writeFile(dataPath(id, name), bytes);
+    const now = new Date().toISOString();
+    const copy = {
+      ...source,
+      id,
+      name,
+      size: bytes.length,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await saveMeta(copy);
+    return res.status(201).json({
+      id: copy.id,
+      name: copy.name,
+      size: copy.size,
+      editorType: editorType(copy.name),
+      createdAt: copy.createdAt,
+      updatedAt: copy.updatedAt,
+    });
+  } catch (error) {
+    console.error("[Office Save As] Failed:", error.message);
+    return res.status(500).json({ error: "Could not create document copy." });
+  }
+});
+
 app.get("/api/documents/:id/download", async (req, res) => {
   const meta = await getMeta(req.params.id);
   if (!meta) return res.status(404).json({ error: "Document not found." });
