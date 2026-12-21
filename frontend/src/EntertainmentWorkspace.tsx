@@ -167,6 +167,7 @@ function CricfyWorkspace() {
       </nav>
       <section className="entertainment-content">
         {activeTab === "Live Events" && <>
+        <div className="entertainment-controls cricfy-live-sections"><nav aria-label="Live event sections">{sections.map((item) => <button type="button" key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>{item}</button>)}</nav></div>
         <div className="entertainment-section-heading">
           <div><h2>{section === "Live" ? "Current matches" : section === "Upcoming" ? "Upcoming matches" : section === "Results" ? "Recent results" : "Cricket series"}</h2>
             <p>{feedState === "loading" ? "Loading match data..." : feedState === "missing" ? "Configure CRICKET_API_KEY in the server environment." : feedState === "error" ? "Cricket feed unavailable. Retrying automatically." : `${matches.length} current matches · provider refresh about every 15 minutes`}</p></div>
