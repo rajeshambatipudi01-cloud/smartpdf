@@ -96,3 +96,11 @@
 .entertainment-match-card p{margin:8px 0 0;line-height:1.5}
 .entertainment-feed-updated{grid-column:1/-1;text-align:right}
 @media(max-width:650px){.entertainment-match-list{grid-template-columns:1fr}}
+
+
+/* HLS/DASH player placeholder and responsive video surface */
+.entertainment-player-screen video.is-idle{display:none}
+.entertainment-player-screen video.is-active{display:block;width:100%;max-height:520px;aspect-ratio:16/9;background:#000;object-fit:contain}
+.entertainment-player-placeholder{display:flex;min-height:260px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#f8fafc}
+.entertainment-player-placeholder>span:last-child{color:#b9bdca;font-size:12px}
+@media(max-width:600px){.entertainment-player-placeholder{min-height:205px;padding:18px}}
