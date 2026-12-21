@@ -36,6 +36,7 @@ function CricfyWorkspace() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const sourceQueueRef = useRef<EntertainmentStream[]>([]);
   const sourceIndexRef = useRef(0);
+  const failoverInProgressRef = useRef(false);
   const [activeProvider, setActiveProvider] = useState("");
   const sections: CricketSection[] = ["Live", "Upcoming", "Results", "Series"];
 
@@ -64,12 +65,14 @@ function CricfyWorkspace() {
   }, []);
 
   const advanceStreamSource = (reason: string) => {
+    if (failoverInProgressRef.current) return;
     const nextIndex = sourceIndexRef.current + 1;
     const nextSource = sourceQueueRef.current[nextIndex];
     if (!nextSource) {
       setPlayerError(reason + (sourceQueueRef.current.length > 1 ? " All configured sources have failed." : ""));
       return;
     }
+    failoverInProgressRef.current = true;
     sourceIndexRef.current = nextIndex;
     setStreamUrl(nextSource.streamUrl);
     setActiveProvider(nextSource.provider || `Source ${nextIndex + 1}`);
@@ -83,6 +86,7 @@ function CricfyWorkspace() {
     let hls: Hls | null = null;
     let dash: ReturnType<ReturnType<typeof MediaPlayer>["create"]> | null = null;
     let disposed = false;
+    failoverInProgressRef.current = false;
     const url = activeStream.split("?")[0].toLowerCase();
 
     const startPlayback = () => {
