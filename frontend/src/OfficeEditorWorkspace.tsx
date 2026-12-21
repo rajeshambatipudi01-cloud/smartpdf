@@ -97,8 +97,8 @@ const OFFICE_TEMPLATES: OfficeTemplate[] = [
 { id:"invoice",title:"Sales invoice",description:"Prepare an itemized invoice with totals.",kind:"excel",rows:[["INVOICE","","",""],["Invoice number","[Enter number]","Date","[Enter date]"],["Bill to","[Customer name]","Due date","[Enter date]"],["Description","Quantity","Unit price (₹)","Amount (₹)"],["Item 1",1,0,"=B5*C5"],["Item 2",1,0,"=B6*C6"],["Item 3",1,0,"=B7*C7"],["","","Subtotal","=SUM(D5:D7)"],["","","Tax (₹)",0],["","","Total (₹)","=D8+D9"]]},
 { id:"tracker",title:"Project tracker",description:"Monitor tasks, owners, priorities and due dates.",kind:"excel",rows:[["Task","Owner","Priority","Status","Start date","Due date","Notes"],["Define scope","","High","Not started","","",""],["Plan milestones","","High","Not started","","",""],["Implementation","","Medium","Not started","","",""],["Testing","","Medium","Not started","","",""],["Release","","High","Not started","","",""]]}
 ];
-async function createOfficeTemplate(template: OfficeTemplate): Promise<File> {
- const name=template.title.replace(/[^a-z0-9]+/gi," ").trim();
+async function createOfficeTemplate(template: OfficeTemplate, customName = template.title): Promise<File> {
+ const name=customName.replace(/[^a-z0-9]+/gi," ").trim() || template.title;
  if(template.kind==="word"){
   const doc=new Document({sections:[{children:(template.paragraphs||[]).map((line,index)=>new Paragraph({text:line,heading:index===0?"Title":undefined}))}]});
   return new File([await Packer.toBlob(doc)],name+".docx",{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
