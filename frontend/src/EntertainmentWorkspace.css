@@ -104,3 +104,17 @@
 .entertainment-player-placeholder{display:flex;min-height:260px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:#f8fafc}
 .entertainment-player-placeholder>span:last-child{color:#b9bdca;font-size:12px}
 @media(max-width:600px){.entertainment-player-placeholder{min-height:205px;padding:18px}}
+
+
+/* Authorized live-stream catalog */
+.entertainment-stream-catalog{margin:18px 0;padding:16px;border:1px solid var(--sa-border,#e3e8f1);border-radius:14px;background:var(--sa-card,#fff)}
+.entertainment-stream-catalog h2{margin:0;font-size:16px}
+.entertainment-stream-catalog p{margin:5px 0 0;color:var(--sa-muted,#78859a);font-size:12px;line-height:1.5}
+.entertainment-stream-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.entertainment-stream-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:12px;border:1px solid var(--sa-border,#e3e8f1);border-radius:10px;background:var(--sa-bg,#f5f7fb);color:inherit;text-align:left;cursor:pointer}
+.entertainment-stream-list button span{min-width:0}
+.entertainment-stream-list strong,.entertainment-stream-list small{display:block;overflow-wrap:anywhere}
+.entertainment-stream-list strong{font-size:12px}
+.entertainment-stream-list small{margin-top:4px;color:var(--sa-muted,#78859a);font-size:10px}
+.entertainment-stream-list button svg{flex-shrink:0;color:var(--sa-accent,#315de8)}
+@media(max-width:600px){.entertainment-stream-list{grid-template-columns:1fr}}
