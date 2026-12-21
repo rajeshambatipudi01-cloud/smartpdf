@@ -144,3 +144,14 @@
 .cricfy-category-grid button{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:10px 12px;border:1px solid #28644b;border-radius:12px;background:#202724;color:#f1f5f2;text-align:left;font-size:12px;font-weight:700;cursor:pointer}
 .cricfy-category-grid button span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #2d9166;border-radius:50%;background:#133b2c;color:#42d397}
 @media(max-width:520px){.cricfy-bottom-tabs{gap:3px;padding:5px}.cricfy-bottom-tabs button{flex-direction:column;gap:4px;padding:8px 4px;font-size:10px}.cricfy-category-grid{gap:7px}.cricfy-category-grid button{min-height:54px;padding:8px;font-size:11px}}
+
+
+/* Event grouping with selectable alternate authorized stream providers */
+.entertainment-stream-groups{display:grid;gap:12px;margin-top:14px}
+.entertainment-stream-group{min-width:0;padding:12px;border:1px solid #315b4c;border-radius:11px;background:#1c2420}
+.entertainment-stream-group-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
+.entertainment-stream-group-heading strong{color:#f2f5f3;font-size:12px}
+.entertainment-stream-group-heading small{color:#a9b9b0;font-size:10px;text-align:right}
+.entertainment-stream-group .entertainment-stream-list{margin-top:0}
+.entertainment-stream-group .entertainment-stream-list button{background:#202724}
+@media(max-width:600px){.entertainment-stream-group{padding:10px}.entertainment-stream-group-heading{flex-direction:column;gap:4px}.entertainment-stream-group-heading small{text-align:left}}
