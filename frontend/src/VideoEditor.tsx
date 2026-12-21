@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Download, Film, Scissors, Upload } from "lucide-react";
 
 export default function VideoEditor({ onBack }: { onBack: () => void }) {
