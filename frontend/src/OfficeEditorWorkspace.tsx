@@ -443,6 +443,11 @@ export default function OfficeEditorWorkspace({
     try {
       const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/force-save`, { method: "POST" });
       const data = await response.json();
+      if (!response.ok && data.errorCode === 4) {
+        setSaveStatus("No new changes to save");
+        setStatus("ONLYOFFICE reports there are no new changes pending for force-save.");
+        return true;
+      }
       if (!response.ok) {
         const code = data.errorCode !== undefined && data.errorCode !== null ? ` (error code ${data.errorCode})` : "";
         throw new Error((data.error || "Save request failed.") + code);
