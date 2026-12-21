@@ -178,6 +178,45 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   "EDUCATION", structured.education,
   "PROJECTS & CERTIFICATIONS", structured.projects
  ].filter(Boolean).join("\n");
+ const downloadAnalysisPDF = () => {
+  if (!report) return;
+  const pdf = new jsPDF({ unit: "mm", format: "a4" });
+  const left = 16, right = 16, width = 210 - left - right, bottom = 280;
+  let y = 18;
+  const addLine = (value: string, bold = false, size = 9) => {
+   pdf.setFont("helvetica", bold ? "bold" : "normal");
+   pdf.setFontSize(size);
+   pdf.setTextColor(38, 54, 74);
+   const wrapped = pdf.splitTextToSize(value, width) as string[];
+   for (const line of wrapped) {
+    if (y > bottom) { pdf.addPage(); y = 18; }
+    pdf.text(line, left, y);
+    y += size >= 14 ? 8 : 5;
+   }
+  };
+  addLine("SMARTPDF — ATS RESUME READINESS REVIEW", true, 15);
+  addLine("Rule-based estimate; not an employer ATS score or hiring prediction.", false, 8);
+  y += 3;
+  addLine(`Estimated resume score: ${report.score}/100`, true, 12);
+  addLine(`Job-description keyword overlap: ${report.jobMatch === null ? "Not provided" : report.jobMatch + "%"}`, true, 10);
+  y += 2;
+  const section = (heading: string, lines: string[]) => {
+   y += 3; addLine(heading, true, 11);
+   lines.forEach(line => addLine(line));
+  };
+  section("SCORE BREAKDOWN", report.categories.map(item => `• ${item.name}: ${item.score}/${item.max} — ${item.reason}`));
+  section("RECOMMENDATIONS", report.recommendations.length ? report.recommendations.map(item => "• " + item) : ["No additional recommendations from current checks."]);
+  section("MATCHED JOB-DESCRIPTION KEYWORDS", [report.matchedKeywords.join(", ") || "None detected"]);
+  section("KEYWORDS NOT DETECTED", [report.missing.join(", ") || "None detected"]);
+  section("FORMATTING CHECKS", report.formattingWarnings.map(item => "• " + item));
+  section("EXPERIENCE BULLETS TO REVIEW", report.bulletSuggestions.length ? report.bulletSuggestions.flatMap(item => [item.original, "Issue: " + item.issue, "Review prompt: " + item.prompt]) : ["No obvious issues detected by basic checks."]);
+  const totalPages = pdf.getNumberOfPages();
+  for (let page = 1; page <= totalPages; page++) {
+   pdf.setPage(page); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(120, 130, 145);
+   pdf.text(`Page ${page} of ${totalPages}`, 194, 290, { align: "right" });
+  }
+  pdf.save("smartpdf-ats-analysis.pdf");
+ };
  const downloadImproved = async () => {
   if (!report) return;
   const exportText = editing ? composeStructuredResume() : draft;
@@ -314,7 +353,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
       {jd.trim()&&<><h2>Matched job-description keywords ({report.matchedKeywords.length})</h2><p className="ra-keyword-match">{report.matchedKeywords.length?report.matchedKeywords.join(" · " ):"No matching keywords detected."}</p><h2>Missing job-description keywords ({report.missing.length})</h2><p className="ra-keyword-missing">{report.missing.length?report.missing.join(" · "):"No keyword gaps detected by this basic comparison."}</p><small>Keyword overlap is a simple text comparison. It does not understand context, synonyms, proficiency or whether a skill is genuinely demonstrated.</small></>}
      </div>
      <div className="ra-version-tools"><h2>Resume versions</h2><p>{versions.length} locally saved revision(s) in this browser.</p><button type="button" onClick={saveVersion} disabled={!draft.trim()}>Save current version</button>{versions.length>0&&<button type="button" onClick={()=>{const previous=versions[versions.length-1];setDraft(previous);setStructured(extractResumeSections(previous));setReport(analyse(previous,jd));setEditing(true);}}>Restore latest saved version</button>}</div>
-     <div className="ra-download-row"><button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button><button className="ra-download" onClick={downloadImproved}><Download size={17}/> Export improved DOCX</button><button className="ra-download" onClick={downloadPDF}><Download size={17}/> Export improved PDF</button></div>
+     <div className="ra-download-row"><button className="ra-download" onClick={download}><Download size={17}/> Download analysis TXT</button><button className="ra-download" onClick={downloadAnalysisPDF}><Download size={17}/> Download analysis PDF</button><button className="ra-download" onClick={downloadImproved}><Download size={17}/> Export improved DOCX</button><button className="ra-download" onClick={downloadPDF}><Download size={17}/> Export improved PDF</button></div>
     </div>
    </div>
   </section>}
