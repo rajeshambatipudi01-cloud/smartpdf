@@ -114,8 +114,42 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
    setEditing(false);
   }catch(e){setError(e instanceof Error?e.message:"Could not analyze this file.");}finally{setBusy(false);}
  }
- const download=()=>{if(!report)return;const content=`ATS READINESS REVIEW (HEURISTIC)\nEstimated score: ${report.score}/100\n\nRECOMMENDATIONS\n${report.recommendations.map(x=>"- "+x).join("\n")}\n\nJOB KEYWORDS TO REVIEW\n${report.missing.join(", ")}\n\nEXTRACTED RESUME TEXT\n${report.text}`;const a=document.createElement("a");const u=URL.createObjectURL(new Blob([content],{type:"text/plain"}));a.href=u;a.download="resume-analysis.txt";a.click();URL.revokeObjectURL(u);};
- const composeStructuredResume = () => [
+ const download=()=>{
+  if(!report)return;
+  const sections=[
+   "SMARTPDF — ATS RESUME READINESS REVIEW",
+   "Rule-based estimate. Not an employer ATS score or hiring prediction.",
+   "",
+   `Estimated resume score: ${report.score}/100`,
+   `Job-description keyword overlap: ${report.jobMatch===null?"Not provided":report.jobMatch+"%"}`,
+   "",
+   "SCORE BREAKDOWN",
+   ...report.categories.map(item=>`- ${item.name}: ${item.score}/${item.max} — ${item.reason}`),
+   "",
+   "RECOMMENDATIONS",
+   ...(report.recommendations.length?report.recommendations.map(item=>"- "+item):["- No additional recommendations from the current checks."]),
+   "",
+   "MATCHED JOB-DESCRIPTION KEYWORDS",
+   report.matchedKeywords.join(", ")||"None detected",
+   "",
+   "JOB-DESCRIPTION KEYWORDS NOT DETECTED",
+   report.missing.join(", ")||"None detected",
+   "",
+   "FORMATTING CHECKS",
+   ...report.formattingWarnings.map(item=>"- "+item),
+   "",
+   "EXPERIENCE BULLETS TO REVIEW",
+   ...(report.bulletSuggestions.length?report.bulletSuggestions.flatMap(item=>[`- ${item.original}`,`  Issue: ${item.issue}`,`  Review prompt: ${item.prompt}`]):["- No obvious issues detected by the basic checks."]),
+   "",
+   "EXTRACTED RESUME TEXT",
+   report.text
+  ];
+  const blob=new Blob([sections.join("\\n")],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement("a");
+  anchor.href=url;anchor.download="smartpdf-ats-analysis.txt";anchor.click();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }; const composeStructuredResume = () => [
   structured.name, structured.contact,
   "SUMMARY", structured.summary,
   "SKILLS", structured.skills,
