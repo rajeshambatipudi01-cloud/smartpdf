@@ -4,7 +4,7 @@ import cors from "cors";
 import multer from "multer";
 import jwt from "jsonwebtoken";
 import { randomUUID, createHash } from "node:crypto";
-import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, readdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,7 +35,7 @@ const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, [".docx", ".xlsx", ".pptx", ".doc", ".xls", ".ppt", ".odt", ".ods", ".csv", ".rtf", ".txt"].includes(ext));
+    cb(null, [".docx", ".xlsx", ".pptx", ".doc", ".xls", ".ppt", ".odt", ".ods", ".csv", ".rtf"].includes(ext));
   }
 });
 
@@ -52,9 +52,12 @@ async function saveMeta(meta) {
 }
 function editorType(name) {
   const ext = path.extname(name).toLowerCase();
+
   if ([".xlsx", ".xls", ".ods", ".csv"].includes(ext)) return "cell";
   if ([".pptx", ".ppt"].includes(ext)) return "slide";
-  return "word";
+  if ([".docx", ".doc", ".odt", ".rtf"].includes(ext)) return "word";
+
+  return "unsupported";
 }
 function sign(payload) {
   return jwt.sign(payload, documentServerSecret, { algorithm: "HS256", expiresIn: "5m" });
@@ -65,6 +68,58 @@ function publicUrl(route) {
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "smartpdf-office-server" }));
 
+// List all saved Office documents.
+app.get("/api/documents", async (_req, res, next) => {
+  try {
+    const entries = await readdir(storageDir, { withFileTypes: true });
+    const documents = [];
+
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+
+      const meta = await getMeta(entry.name);
+      if (!meta) continue;
+
+      const type = editorType(meta.name);
+      if (type === "unsupported" || type === "slide") continue;
+
+      documents.push({
+        id: meta.id,
+        name: meta.name,
+        size: meta.size,
+        editorType: editorType(meta.name),
+        createdAt: meta.createdAt,
+        updatedAt: meta.updatedAt,
+      });
+    }
+
+    documents.sort((a, b) =>
+      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
+
+    res.json({ documents, total: documents.length });
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+app.get("/api/documents/:id/status", async (req, res) => {
+  try {
+    const meta = await getMeta(req.params.id);
+    if (!meta) {
+      return res.status(404).json({ error: "Document not found." });
+    }
+    return res.json({
+      id: meta.id,
+      updatedAt: meta.updatedAt,
+      size: meta.size,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: "Could not read document save status." });
+  }
+});
+
 app.post("/api/documents", upload.single("file"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "Choose a supported Office document." });
   const id = randomUUID();
@@ -74,6 +129,82 @@ app.post("/api/documents", upload.single("file"), async (req, res) => {
   const meta = { id, name, size: req.file.size, contentType: req.file.mimetype, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
   await saveMeta(meta);
   res.status(201).json({ id, name, size: meta.size, editorType: editorType(name) });
+});
+
+
+
+// Delete multiple saved Office documents.
+app.post("/api/documents/bulk-delete", async (req, res) => {
+  const ids = req.body?.ids;
+
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 100) {
+    return res.status(400).json({ error: "Provide between 1 and 100 document IDs." });
+  }
+
+  if (ids.some((id) => typeof id !== "string" || !/^[a-f0-9-]{36}$/i.test(id))) {
+    return res.status(400).json({ error: "One or more document IDs are invalid." });
+  }
+
+  const uniqueIds = [...new Set(ids)];
+  const results = [];
+
+  for (const id of uniqueIds) {
+    const meta = await getMeta(id);
+    if (!meta) {
+      results.push({ id, deleted: false, reason: "Not found" });
+      continue;
+    }
+
+    await rm(path.join(storageDir, meta.id), { recursive: true, force: false });
+    results.push({ id, deleted: true });
+  }
+
+  res.json({
+    deleted: results.filter((item) => item.deleted).length,
+    results,
+  });
+});
+
+// Rename a saved Office document without changing its ID.
+app.patch("/api/documents/:id", async (req, res) => {
+  const meta = await getMeta(req.params.id);
+  if (!meta) return res.status(404).json({ error: "Document not found." });
+
+  const requestedName = req.body?.name;
+  if (typeof requestedName !== "string" || !requestedName.trim()) {
+    return res.status(400).json({ error: "A document name is required." });
+  }
+
+  const name = safeName(requestedName.trim());
+  if (path.extname(name).toLowerCase() !== path.extname(meta.name).toLowerCase()) {
+    return res.status(400).json({ error: "Changing the file extension is not allowed." });
+  }
+
+  const oldPath = dataPath(meta.id, meta.name);
+  const newPath = dataPath(meta.id, name);
+
+  try {
+    await stat(newPath);
+    return res.status(409).json({ error: "A file with that name already exists." });
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+
+  await rename(oldPath, newPath);
+  meta.name = name;
+  meta.updatedAt = new Date().toISOString();
+  await saveMeta(meta);
+
+  res.json({ id: meta.id, name: meta.name, size: meta.size, updatedAt: meta.updatedAt });
+});
+
+// Delete one saved Office document.
+app.delete("/api/documents/:id", async (req, res) => {
+  const meta = await getMeta(req.params.id);
+  if (!meta) return res.status(404).json({ error: "Document not found." });
+
+  await rm(path.join(storageDir, meta.id), { recursive: true, force: false });
+  res.json({ success: true, id: meta.id });
 });
 
 app.get("/api/documents/:id/config", async (req, res) => {
@@ -99,6 +230,72 @@ app.get("/api/documents/:id/config", async (req, res) => {
   res.json(config);
 });
 
+// Request an ONLYOFFICE force-save while the editor remains open.
+app.post("/api/documents/:id/force-save", async (req, res) => {
+  try {
+    const meta = await getMeta(req.params.id);
+    if (!meta) return res.status(404).json({ error: "Document not found." });
+    const key = createHash("sha256").update(meta.id + ":" + meta.updatedAt).digest("hex");
+    const payload = { c: "forcesave", key };
+    payload.token = sign(payload);
+    const commandUrl = new URL("/command", documentServerUrl);
+    const response = await fetch(commandUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json();
+    if (!response.ok) return res.status(502).json({ error: "ONLYOFFICE command service failed.", details: result });
+    if (result.error !== 0) return res.status(409).json({ error: "ONLYOFFICE could not force-save this document.", errorCode: result.error });
+    return res.json({ accepted: true, errorCode: 0, key });
+  } catch (error) {
+    console.error("[Office force-save] Failed:", error.message);
+    return res.status(502).json({ error: "Could not contact ONLYOFFICE command service." });
+  }
+});
+
+// Create a separate copy of the latest version persisted in SmartPDF storage.
+app.post("/api/documents/:id/copy", async (req, res) => {
+  try {
+    const source = await getMeta(req.params.id);
+    if (!source) return res.status(404).json({ error: "Document not found." });
+    const requestedName = req.body?.name;
+    if (typeof requestedName !== "string" || !requestedName.trim()) {
+      return res.status(400).json({ error: "A copy name is required." });
+    }
+    const name = safeName(requestedName.trim());
+    if (path.extname(name).toLowerCase() !== path.extname(source.name).toLowerCase()) {
+      return res.status(400).json({ error: "The copy must keep the original file extension." });
+    }
+    const id = randomUUID();
+    const bytes = await readFile(dataPath(source.id, source.name));
+    await mkdir(path.join(storageDir, id), { recursive: true });
+    await writeFile(dataPath(id, name), bytes);
+    const now = new Date().toISOString();
+    const copy = {
+      ...source,
+      id,
+      name,
+      size: bytes.length,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await saveMeta(copy);
+    return res.status(201).json({
+      id: copy.id,
+      name: copy.name,
+      size: copy.size,
+      editorType: editorType(copy.name),
+      createdAt: copy.createdAt,
+      updatedAt: copy.updatedAt,
+    });
+  } catch (error) {
+    console.error("[Office Save As] Failed:", error.message);
+    return res.status(500).json({ error: "Could not create document copy." });
+  }
+});
+
 app.get("/api/documents/:id/download", async (req, res) => {
   const meta = await getMeta(req.params.id);
   if (!meta) return res.status(404).json({ error: "Document not found." });
@@ -106,32 +303,62 @@ app.get("/api/documents/:id/download", async (req, res) => {
 });
 
 app.post("/api/documents/:id/callback", async (req, res) => {
+  console.log("[Office callback] Received:", {
+    documentId: req.params.id,
+    status: req.body?.status,
+    hasBodyToken: Boolean(req.body?.token),
+    hasAuthorizationHeader: Boolean(req.headers.authorization),
+  });
+
   const meta = await getMeta(req.params.id);
   if (!meta) return res.status(404).json({ error: "Document not found." });
   const token = req.body?.token || req.headers.authorization?.replace(/^Bearer\s+/i, "");
   try {
     if (!token) throw new Error("Missing callback token");
     jwt.verify(token, documentServerSecret, { algorithms: ["HS256"] });
-  } catch {
+    console.log("[Office callback] JWT verified.");
+  } catch (error) {
+    console.error("[Office callback] JWT verification failed:", error.message);
     return res.status(403).json({ error: "Invalid callback token." });
   }
   const status = Number(req.body?.status);
   if ([2, 6].includes(status)) {
     const downloadUrl = req.body?.url;
     if (typeof downloadUrl !== "string") return res.status(400).json({ error: "Missing saved document URL." });
-    const allowedHost = new URL(documentServerUrl).host;
     const source = new URL(downloadUrl);
-    if (source.host !== allowedHost || !["http:", "https:"].includes(source.protocol)) {
+    const allowedHosts = new Set([
+      new URL(documentServerUrl).host,
+      new URL(process.env.DOCUMENT_SERVER_PUBLIC_URL || documentServerUrl).host,
+    ]);
+
+    if (
+      !["http:", "https:"].includes(source.protocol) ||
+      !allowedHosts.has(source.host)
+    ) {
       return res.status(400).json({ error: "Unexpected document server download host." });
     }
+    console.log("[Office callback] Downloading saved file:", {
+      host: source.host,
+      protocol: source.protocol,
+    });
+
     const response = await fetch(source, { signal: AbortSignal.timeout(30000) });
-    if (!response.ok) return res.status(502).json({ error: "Could not retrieve saved document from editor server." });
+    console.log("[Office callback] Download response:", response.status);
+
+    if (!response.ok) {
+      return res.status(502).json({ error: "Could not retrieve saved document from editor server." });
+    }
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.length > 50 * 1024 * 1024) return res.status(413).json({ error: "Saved document exceeds 50 MB." });
     await writeFile(dataPath(meta.id, meta.name), bytes);
     meta.size = bytes.length;
     meta.updatedAt = new Date().toISOString();
     await saveMeta(meta);
+    console.log("[Office callback] Document saved:", {
+      documentId: meta.id,
+      size: meta.size,
+      updatedAt: meta.updatedAt,
+    });
   }
   res.json({ error: 0 });
 });

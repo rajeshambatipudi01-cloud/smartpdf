@@ -1,2 +1,796 @@
 .office-home,.office-workspace{min-height:100vh;background:#f3f6fb;color:#172033;padding:24px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}.office-home header{max-width:1000px;margin:0 auto 28px}.office-home header>button,.office-topbar>button{display:inline-flex;align-items:center;gap:8px;border:1px solid #d7deea;background:white;border-radius:9px;padding:10px 13px;cursor:pointer}.office-home header>span,.office-topbar>div>span{display:block;color:#64748b;font-size:11px;font-weight:800;letter-spacing:.12em;margin-top:25px}.office-home h1{font-size:clamp(26px,4vw,40px);margin:8px 0}.office-home header p{color:#64748b;max-width:680px}.office-choice-grid{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.office-choice-grid button{background:white;border:1px solid #dce3ee;border-radius:16px;padding:28px;text-align:left;min-height:230px;cursor:pointer;color:#172033}.office-choice-grid button>svg{color:#2563eb}.office-choice-grid h2{margin:18px 0 8px}.office-choice-grid p{color:#64748b;min-height:42px}.office-choice-grid strong{color:#2563eb}.office-workspace{padding:0;display:flex;flex-direction:column;min-height:100vh}.office-topbar{display:flex;align-items:center;gap:18px;padding:12px 18px;background:white;border-bottom:1px solid #dce3ee}.office-topbar>div{flex:1;min-width:0}.office-topbar>div>span{margin:0 0 4px}.office-topbar input{border:0;font-size:17px;font-weight:700;max-width:100%;outline:none}.office-primary{background:#2563eb!important;color:white;border-color:#2563eb!important}.office-toolbar,.excel-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;background:white;border-bottom:1px solid #dce3ee}.office-toolbar button,.excel-toolbar button{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #dce3ee;background:#fff;border-radius:7px;cursor:pointer}.office-separator{height:25px;border-left:1px solid #dce3ee;margin:0 5px}.word-page{width:min(850px,calc(100% - 32px));margin:24px auto;background:white;min-height:800px;padding:72px;box-shadow:0 3px 20px #17203312;box-sizing:border-box}.word-editable{min-height:650px;outline:none;line-height:1.65;font-family:Arial,sans-serif;font-size:16px}.word-editable h1{font-size:28px}.office-status{padding:10px 18px;background:#fff;border-top:1px solid #dce3ee;color:#64748b;font-size:12px;margin-top:auto}.excel-toolbar label{display:flex;align-items:center;gap:6px;color:#64748b;font-size:13px}.excel-toolbar input{padding:8px;border:1px solid #dce3ee;border-radius:6px;min-width:65px}.excel-toolbar input[aria-label="Selected cell value"]{flex:1;min-width:180px}.excel-grid-wrap{overflow:auto;flex:1;background:white}.excel-grid{border-collapse:collapse;min-width:100%;font-size:13px}.excel-grid th{background:#f1f5f9;color:#475569;font-weight:600;min-width:105px;height:28px;border:1px solid #dce3ee}.excel-grid th:first-child{min-width:42px;position:sticky;left:0}.excel-grid td{padding:0;border:1px solid #e2e8f0}.excel-grid td input{width:100%;height:29px;border:0;padding:4px 7px;box-sizing:border-box;outline:none;background:transparent}.excel-grid td.selected{outline:2px solid #2563eb;outline-offset:-2px}.excel-sheetbar{display:flex;gap:5px;padding:8px 14px;background:#f8fafc;border-top:1px solid #dce3ee;overflow:auto}.excel-sheetbar button{padding:8px 12px;border:1px solid #dce3ee;background:white;border-radius:6px;white-space:nowrap}.excel-sheetbar button.active{border-color:#2563eb;color:#2563eb}.excel-sheetbar button:last-child{display:flex;align-items:center;gap:5px}@media(max-width:650px){.office-home,.office-home header{padding:16px}.office-choice-grid{grid-template-columns:1fr}.office-topbar{flex-wrap:wrap}.office-topbar>div{order:3;flex-basis:100%}.office-topbar .office-primary{margin-left:auto}.word-page{padding:28px 20px;min-height:650px}.office-toolbar{gap:5px;padding:8px}.excel-toolbar{padding:8px}.office-status{font-size:11px}}
 .office-live-editor{height:100dvh;display:flex;flex-direction:column;background:#eef2f7}.office-live-header{display:flex;align-items:center;gap:16px;padding:10px 16px;background:#fff;border-bottom:1px solid #dce3ee}.office-live-header button{display:flex;align-items:center;gap:7px;border:1px solid #dce3ee;background:white;border-radius:8px;padding:9px 12px}.office-live-header strong{font-size:14px}.office-live-header span{margin-left:auto;color:#64748b;font-size:12px}.office-live-frame{flex:1;min-height:0;width:100%}.office-live-frame>div{height:100%!important;width:100%!important}.office-upload-card{background:white;border:1px dashed #94a3b8;border-radius:16px;padding:28px;min-height:230px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;cursor:pointer;color:#172033}.office-upload-card svg{color:#2563eb}.office-upload-card p{color:#64748b}.office-warning,.office-error{display:flex;align-items:center;gap:10px;margin:18px auto;max-width:1000px;padding:12px 15px;border-radius:9px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412}.office-error{background:#fef2f2;border-color:#fecaca;color:#991b1b}.office-spin{animation:office-spin 1s linear infinite}@keyframes office-spin{to{transform:rotate(360deg)}}@media(max-width:650px){.office-live-header{gap:8px;padding:8px}.office-live-header span{display:none}.office-live-header strong{font-size:12px;margin-left:auto}.office-live-editor{height:calc(100dvh - 0px)}}
+
+/* =========================================
+   SMARTPDF OFFICE DOCUMENT LIBRARY
+========================================= */
+
+.office-library {
+  width: 100%;
+  max-width: 1000px;
+  margin: 32px auto 24px;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+}
+
+.office-library-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.office-library-heading h2 {
+  margin: 0;
+  font-size: 21px;
+  color: #172033;
+}
+
+.office-library-heading p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.office-library-heading > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #dce3ee;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.office-library-heading > button:hover {
+  background: #f1f5f9;
+}
+
+.office-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.office-document-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.office-document-item:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.07);
+}
+
+.office-document-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+
+.office-document-icon.word {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.office-document-icon.excel {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.office-document-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.office-document-info > strong {
+  display: block;
+  overflow: hidden;
+  color: #172033;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.office-document-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.office-document-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.office-document-item > button {
+  flex: 0 0 auto;
+  padding: 9px 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.office-document-item > button:hover {
+  background: #1d4ed8;
+}
+
+.office-document-item > button:disabled,
+.office-library-heading > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.office-empty-library {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 170px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.office-empty-library p {
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .office-library {
+    margin: 22px auto;
+    padding: 16px;
+    border-radius: 13px;
+  }
+
+  .office-library-heading {
+    align-items: flex-start;
+  }
+
+  .office-library-heading h2 {
+    font-size: 18px;
+  }
+
+  .office-document-item {
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .office-document-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  .office-document-info > strong {
+    font-size: 12px;
+  }
+
+  .office-document-meta {
+    gap: 5px 10px;
+    font-size: 11px;
+  }
+
+  .office-document-item > button {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+}
+
+
+/* Office document management */
+.office-library-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 12px;
+}
+
+.office-library-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 10px;
+  background: var(--card-background, #fff);
+}
+
+.office-library-search input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.office-library-search button {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 4px;
+}
+
+.office-library-controls select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 10px;
+  background: var(--card-background, #fff);
+  color: inherit;
+}
+
+.office-bulk-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 10px;
+}
+
+.office-bulk-actions label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.office-bulk-actions span {
+  margin-right: auto;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.office-bulk-actions button,
+.office-document-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.office-document-checkbox,
+.office-bulk-actions input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.office-document-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.office-document-actions button {
+  min-height: 38px;
+  padding: 7px 10px;
+}
+
+.office-rename-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(0 0 0 / 55%);
+}
+
+.office-rename-dialog {
+  width: min(100%, 440px);
+  padding: 22px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 14px;
+  background: var(--card-background, #fff);
+  color: var(--text-color, #111827);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+}
+
+.office-rename-dialog h3 {
+  margin: 0 0 18px;
+}
+
+.office-rename-dialog label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.office-rename-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+
+.office-rename-dialog p {
+  margin: 9px 0 18px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.office-rename-dialog > div {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.office-rename-dialog button {
+  min-height: 42px;
+  padding: 8px 14px;
+}
+
+/* Mobile and tablet layout */
+@media (max-width: 700px) {
+  .office-library {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .office-library-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .office-library-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .office-library-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .office-library-controls select {
+    width: 100%;
+  }
+
+  .office-document-item {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .office-document-info {
+    min-width: 0;
+  }
+
+  .office-document-info > strong {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .office-document-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .office-document-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .office-document-actions button {
+    min-width: 0;
+    min-height: 42px;
+  }
+
+  .office-bulk-actions {
+    align-items: center;
+  }
+
+  .office-bulk-actions button {
+    min-height: 42px;
+  }
+
+  .office-live-editor {
+    width: 100%;
+    height: 100dvh;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .office-live-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .office-live-frame {
+    width: 100%;
+    height: calc(100dvh - 76px);
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 380px) {
+  .office-library-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .office-library-search {
+    grid-column: auto;
+  }
+
+  .office-document-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .office-document-actions button span {
+    font-size: 12px;
+  }
+}
+
+/* SmartPDF Office — hybrid dashboard theme */
+.office-home {
+  min-height: 100vh;
+  padding: 0 0 36px;
+  background: #f3f6fb;
+  color: #172033;
+}
+
+.office-nav {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 5%;
+  background: #101b33;
+  color: #fff;
+  border-bottom: 1px solid #263653;
+  box-sizing: border-box;
+}
+
+.office-nav button {
+  cursor: pointer;
+  font: inherit;
+}
+
+.office-nav .office-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.office-brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #3978f6;
+  color: #fff;
+  font-size: 19px;
+}
+
+.office-brand small {
+  display: block;
+  margin-top: 2px;
+  color: #9eacc4;
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+
+.office-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.office-nav-links button,
+.office-nav-back {
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #c4cee0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.office-nav-links button:hover,
+.office-nav-links button.active {
+  background: #202f4c;
+  color: #fff;
+}
+
+.office-nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-color: #394966;
+  color: #fff;
+}
+
+.office-nav-back:hover {
+  background: #202f4c;
+}
+
+.office-dashboard-heading {
+  max-width: 1200px !important;
+  margin: 0 auto 26px !important;
+  padding: 34px 28px 0;
+  box-sizing: border-box;
+}
+
+.office-dashboard-heading > button {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: #64748b;
+}
+
+.office-dashboard-heading > span {
+  margin-top: 28px !important;
+  color: #3978f6 !important;
+}
+
+.office-dashboard-heading h1 {
+  color: #14213a;
+  letter-spacing: -1.2px;
+}
+
+.office-dashboard-heading p {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.office-choice-grid {
+  max-width: 1144px;
+  padding: 0 28px;
+  box-sizing: border-box;
+}
+
+.office-choice-grid > button,
+.office-upload-card {
+  min-height: 210px;
+  border-radius: 16px;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.office-choice-grid > button:hover,
+.office-upload-card:hover {
+  transform: translateY(-3px);
+  border-color: #9bb9f7;
+  box-shadow: 0 12px 30px #17203312;
+}
+
+.office-library {
+  max-width: 1088px;
+  margin: 28px auto 0;
+  border: 1px solid #e1e7f0;
+  border-radius: 16px;
+  box-shadow: 0 5px 22px #17203308;
+}
+
+.office-live-editor {
+  background: #eef2f7;
+}
+
+.office-live-header {
+  min-height: 60px;
+  background: #101b33;
+  border-bottom: 1px solid #263653;
+  color: #fff;
+}
+
+.office-live-header button {
+  background: #202f4c;
+  border-color: #394966;
+  color: #fff;
+}
+
+.office-live-header button:hover {
+  background: #2b3d5d;
+}
+
+.office-live-header span {
+  color: #aab8ce;
+}
+
+.office-live-frame {
+  background: #eef2f7;
+}
+
+/* Responsive navigation and workspace */
+@media (max-width: 760px) {
+  .office-nav {
+    min-height: auto;
+    padding: 12px 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .office-nav .office-brand {
+    flex: 1;
+  }
+
+  .office-nav-links {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    padding-top: 4px;
+  }
+
+  .office-nav-links button {
+    white-space: nowrap;
+    min-height: 40px;
+  }
+
+  .office-nav-back {
+    padding: 8px 10px;
+  }
+
+  .office-dashboard-heading {
+    padding: 24px 18px 0;
+    margin-bottom: 20px !important;
+  }
+
+  .office-dashboard-heading > span {
+    margin-top: 22px !important;
+  }
+
+  .office-choice-grid {
+    padding: 0 16px;
+    gap: 14px;
+  }
+
+  .office-library {
+    margin: 22px 16px 0;
+    width: auto;
+  }
+
+  .office-live-header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .office-nav {
+    padding: 11px 12px;
+  }
+
+  .office-nav-back {
+    font-size: 12px;
+  }
+
+  .office-dashboard-heading {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .office-choice-grid {
+    padding: 0 12px;
+  }
+
+  .office-library {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+}
+
+/* Use SmartPDF's global navigation; avoid a duplicate Office navbar */
+.office-nav {
+  display: none !important;
+}
+
+
+
+/* SMARTPDF OFFICE — MOBILE FIRST LAYOUT */
+@media screen and (max-width: 760px) {
+  .office-home,
+  .office-workspace {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  .office-home header {
+    margin-bottom: 18px !important;
+  }
+
+  .office-choice-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    gap: 12px !important;
+  }
+
+  .office-choice-grid > button,
+  .office-choice-grid > label {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 175px !important;
+    padding: 20px !important;
+    box-sizing: border-box !important;
+  }
+
+  .office-library {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  .office-library-heading {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .office-live-header {
+    flex-wrap: wrap !important;
+  }
+
+  .office-live-frame {
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow: auto !important;
+  }
+}

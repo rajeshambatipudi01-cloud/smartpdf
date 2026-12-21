@@ -5040,3 +5040,865 @@ html[data-statement-theme] .dashboard-main .tool-library-empty {
   #root .dashboard-main .topbar { flex-wrap:wrap !important; }
   #root .dashboard-main .topbar-search { order:3; flex:1 1 100% !important; }
 }
+
+/* =====================================================
+   SMARTPDF — DESKTOP TOP NAVIGATION
+   Existing mobile drawer and application routing retained.
+===================================================== */
+
+@media screen and (min-width: 761px) {
+  #root .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: #f5f7fb;
+  }
+
+  #root .app-shell > aside.sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    min-height: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 0 28px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: #101b33;
+    border: 0;
+    border-bottom: 1px solid #263550;
+    scrollbar-width: thin;
+  }
+
+  #root .app-shell > aside.sidebar .brand {
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0 22px 0 0;
+    margin-right: 8px;
+    border-right: 1px solid #33415b;
+  }
+
+  #root .app-shell > aside.sidebar .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: #4169f5;
+    border-radius: 11px;
+  }
+
+  #root .app-shell > aside.sidebar .brand strong {
+    color: #fff;
+    font-size: 15px;
+  }
+
+  #root .app-shell > aside.sidebar .brand span {
+    color: #9eabc3;
+    font-size: 10px;
+  }
+
+  #root .app-shell > aside.sidebar .side-label {
+    display: none;
+  }
+
+  #root .app-shell > aside.sidebar > .nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 40px;
+    padding: 0 12px;
+    gap: 8px;
+    white-space: nowrap;
+    color: #bdc8dc;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  #root .app-shell > aside.sidebar > .nav-item:hover,
+  #root .app-shell > aside.sidebar > .nav-item.active {
+    color: #fff;
+    background: #263858;
+  }
+
+  #root .app-shell > aside.sidebar > .nav-item.active {
+    box-shadow: inset 0 -2px 0 #7293ff;
+  }
+
+  #root .app-shell > aside.sidebar > .nav-item svg {
+    flex: 0 0 auto;
+    color: #91a9e9;
+  }
+
+  #root .app-shell > aside.sidebar .sidebar-bottom {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    margin: 0 0 0 auto;
+  }
+
+  #root .app-shell > aside.sidebar .sidebar-bottom > .nav-item {
+    width: auto;
+    min-height: 40px;
+    padding: 0 11px;
+    color: #bdc8dc;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  #root .app-shell > aside.sidebar .sidebar-bottom > .nav-item:hover,
+  #root .app-shell > aside.sidebar .sidebar-bottom > .nav-item.active {
+    color: #fff;
+    background: #263858;
+  }
+
+  #root .app-shell > aside.sidebar .privacy-card {
+    display: none;
+  }
+
+  #root .app-shell > main.dashboard-main {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+    padding: 0 clamp(20px, 4vw, 58px) 45px;
+    background: #f5f7fb;
+  }
+
+  #root .dashboard-main > .topbar {
+    position: relative;
+    min-height: 72px;
+    height: 72px;
+    background: #f5f7fb;
+    border-bottom: 1px solid #e6eaf1;
+  }
+
+  #root .dashboard-main .topbar-search {
+    width: min(440px, 42vw);
+  }
+
+  #root .dashboard-main .topbar .icon-button {
+    color: #52627b;
+  }
+
+  #root .dashboard-main .topbar .icon-button:hover {
+    color: #315de8;
+    background: #e9eefb;
+  }
+
+  #root .dashboard-main .topbar .avatar {
+    background: #e4eaff;
+    color: #315de8;
+  }
+}
+
+@media screen and (min-width: 761px) and (max-width: 1050px) {
+  #root .app-shell > aside.sidebar {
+    gap: 5px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  #root .app-shell > aside.sidebar .brand {
+    padding-right: 12px;
+    margin-right: 2px;
+  }
+
+  #root .app-shell > aside.sidebar > .nav-item {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 11px;
+  }
+
+  #root .app-shell > aside.sidebar .sidebar-bottom > .nav-item {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 11px;
+  }
+}
+
+
+/* =====================================================
+   SMARTPDF HYBRID DASHBOARD — FINAL LIGHT WORKSPACE
+   Navy navigation remains unchanged.
+===================================================== */
+
+@media screen and (min-width: 761px) {
+  #root .app-shell > main.dashboard-main {
+    background: #f5f7fb !important;
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main > .topbar {
+    background: #f5f7fb !important;
+    border-bottom: 1px solid #e3e9f2 !important;
+  }
+
+  #root .dashboard-main .topbar-search {
+    background: #fff !important;
+    border: 1px solid #dce4ef !important;
+    border-radius: 11px;
+  }
+
+  #root .dashboard-main .topbar-search input {
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main .welcome.dashboard-hero {
+    background: linear-gradient(120deg, #142747, #203d68) !important;
+    color: #fff !important;
+    border: 1px solid #29466f !important;
+  }
+
+  #root .dashboard-main .dashboard-overview-stats > article,
+  #root .dashboard-main .dashboard-upload,
+  #root .dashboard-main .dashboard-tool-card,
+  #root .dashboard-main .recent-document-row,
+  #root .dashboard-main .empty-state {
+    background: #fff !important;
+    border: 1px solid #e1e7f0 !important;
+    color: #17243a !important;
+    box-shadow: 0 3px 12px rgba(23, 36, 58, .035);
+  }
+
+  #root .dashboard-main .dashboard-overview-stats > article:hover,
+  #root .dashboard-main .dashboard-tool-card:hover {
+    border-color: #9bb7f5 !important;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, .09);
+    transform: translateY(-2px);
+  }
+
+  #root .dashboard-main .dashboard-stat-card small,
+  #root .dashboard-main .dashboard-stat-card > div > span,
+  #root .dashboard-main .dashboard-tool-copy small,
+  #root .dashboard-main .recent-document-details span,
+  #root .dashboard-main .dashboard-upload p,
+  #root .dashboard-main .upload-hint {
+    color: #718096 !important;
+  }
+
+  #root .dashboard-main .dashboard-stat-card strong,
+  #root .dashboard-main .dashboard-tool-copy strong,
+  #root .dashboard-main .recent-document-details strong,
+  #root .dashboard-main .section-heading h2 {
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main .dashboard-upload {
+    border: 1.5px dashed #b8c9e4 !important;
+  }
+
+  #root .dashboard-main .dashboard-upload:hover,
+  #root .dashboard-main .dashboard-upload.drag-active {
+    background: #f8fbff !important;
+    border-color: #4169f5 !important;
+  }
+
+  #root .dashboard-main .dashboard-section-kicker,
+  #root .dashboard-main .eyebrow {
+    color: #3971e8;
+  }
+
+  #root .dashboard-main .dashboard-hero .eyebrow {
+    color: #8db5ff !important;
+  }
+
+  #root .dashboard-main .dashboard-hero h1,
+  #root .dashboard-main .dashboard-hero p {
+    color: #fff !important;
+  }
+
+  #root .dashboard-main .recent-section {
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main .recent-section .empty-state strong {
+    color: #263750 !important;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  #root .app-shell > main.dashboard-main {
+    background: #f5f7fb !important;
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main .dashboard-overview-stats > article,
+  #root .dashboard-main .dashboard-upload,
+  #root .dashboard-main .dashboard-tool-card,
+  #root .dashboard-main .recent-document-row,
+  #root .dashboard-main .empty-state {
+    background: #fff !important;
+    border: 1px solid #e1e7f0 !important;
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main .dashboard-stat-card strong,
+  #root .dashboard-main .dashboard-tool-copy strong,
+  #root .dashboard-main .recent-document-details strong,
+  #root .dashboard-main .section-heading h2 {
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main .dashboard-hero {
+    background: linear-gradient(120deg, #142747, #203d68) !important;
+    color: #fff !important;
+  }
+}
+
+
+/* Dashboard upload panel — contrast and visual polish */
+@media screen and (min-width: 761px) {
+  #root .dashboard-main .dashboard-upload h2 {
+    color: #17243a !important;
+    font-size: 18px;
+    font-weight: 750;
+  }
+
+  #root .dashboard-main .dashboard-upload p {
+    color: #64748b !important;
+  }
+
+  #root .dashboard-main .dashboard-upload .upload-hint {
+    color: #8290a5 !important;
+  }
+
+  #root .dashboard-main .dashboard-upload .upload-icon {
+    background: #e8f0ff !important;
+    color: #315de8 !important;
+  }
+
+  #root .dashboard-main .dashboard-overview-stats > article {
+    min-height: 90px;
+    border-radius: 14px;
+  }
+
+  #root .dashboard-main .dashboard-tool-card {
+    min-height: 82px;
+    border-radius: 13px;
+  }
+
+  #root .dashboard-main .dashboard-tools-section {
+    margin-top: 30px;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  #root .dashboard-main .dashboard-upload h2 {
+    color: #17243a !important;
+  }
+
+  #root .dashboard-main .dashboard-upload p {
+    color: #64748b !important;
+  }
+}
+
+/* SmartPDF dashboard — Office workspace shortcuts */
+.dashboard-office-shortcuts {
+  margin: 28px 0;
+}
+
+.office-shortcuts-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.office-shortcuts-heading h2 {
+  margin: 5px 0;
+  color: #17243a;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.office-shortcuts-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.office-online-badge {
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: #e8f7ef;
+  color: #16804a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.office-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.office-shortcut-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 116px;
+  padding: 22px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #e1e7f0;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.office-shortcut-card:hover {
+  transform: translateY(-3px);
+  border-color: #9bb7f5;
+  box-shadow: 0 10px 25px rgba(37, 99, 235, .09);
+}
+
+.office-shortcut-icon {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  flex: 0 0 49px;
+  border-radius: 13px;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.word-shortcut .office-shortcut-icon {
+  color: #2563eb;
+  background: #eaf1ff;
+}
+
+.excel-shortcut .office-shortcut-icon {
+  color: #16804a;
+  background: #e5f7ed;
+}
+
+.office-shortcut-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.office-shortcut-copy strong {
+  color: #17243a;
+  font-size: 16px;
+}
+
+.office-shortcut-copy small {
+  color: #718096;
+  font-size: 12px;
+}
+
+.office-shortcut-copy b {
+  margin-top: 5px;
+  color: #315de8;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .office-shortcuts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .office-shortcuts-heading {
+    align-items: flex-start;
+  }
+
+  .office-shortcut-card {
+    min-height: 96px;
+    padding: 16px;
+  }
+}
+
+/* Compact PDF upload area */
+#root .dashboard-main .dashboard-upload {
+  min-height: 190px;
+  padding: 22px;
+  gap: 9px;
+}
+
+#root .dashboard-main .dashboard-upload .upload-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+}
+
+#root .dashboard-main .dashboard-upload h2 {
+  margin: 2px 0;
+  font-size: 18px;
+}
+
+#root .dashboard-main .dashboard-upload p {
+  margin: 0 0 5px;
+}
+
+#root .dashboard-main .dashboard-upload .upload-hint {
+  margin-top: 1px;
+}
+
+@media (max-width: 760px) {
+  #root .dashboard-main .dashboard-upload {
+    min-height: 175px;
+    padding: 18px 12px;
+  }
+}
+
+/* =====================================================
+   SMARTPDF — LIGHT RECENT DOCUMENTS
+===================================================== */
+
+@media screen and (min-width: 761px) {
+  #root .app-shell > main.dashboard-main {
+    padding-top: 18px;
+  }
+}
+
+#root .dashboard-main .recent-section {
+  margin-top: 32px;
+}
+
+#root .dashboard-main .recent-document-list {
+  gap: 12px;
+}
+
+#root .dashboard-main .recent-document-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  min-height: 82px;
+  background: #fff !important;
+  border: 1px solid #e1e7f0 !important;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(23, 36, 58, .035);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+#root .dashboard-main .recent-document-row:hover {
+  background: #fff !important;
+  border-color: #9bb7f5 !important;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, .08);
+  transform: translateY(-2px);
+}
+
+#root .dashboard-main .recent-document-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  background: #eaf1ff !important;
+  border: 1px solid #d6e4ff !important;
+  border-radius: 12px;
+  color: #315de8 !important;
+}
+
+#root .dashboard-main .recent-document-details strong {
+  color: #17243a !important;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#root .dashboard-main .recent-document-details span {
+  color: #718096 !important;
+  font-size: 11px;
+}
+
+#root .dashboard-main .recent-document-details i {
+  color: #a0aec0 !important;
+}
+
+#root .dashboard-main .recent-document-actions {
+  gap: 8px;
+}
+
+#root .dashboard-main .recent-document-actions .primary-button,
+#root .dashboard-main .recent-document-actions .secondary-button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+#root .dashboard-main .recent-document-actions .secondary-button {
+  background: #f5f7fb !important;
+  border: 1px solid #e1e7f0 !important;
+  color: #40516a !important;
+}
+
+#root .dashboard-main .recent-document-actions .secondary-button:hover {
+  background: #eaf1ff !important;
+  border-color: #b8caf0 !important;
+  color: #2455c5 !important;
+}
+
+#root .dashboard-main .recent-section .empty-state {
+  background: #fff !important;
+  border: 1px dashed #cbd6e5 !important;
+  border-radius: 14px;
+  color: #718096 !important;
+  padding: 30px;
+}
+
+#root .dashboard-main .recent-section .empty-state strong {
+  color: #17243a !important;
+  font-size: 15px;
+}
+
+/* Mobile document actions */
+@media screen and (max-width: 760px) {
+  #root .dashboard-main .recent-document-row {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  #root .dashboard-main .recent-document-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 0;
+  }
+
+  #root .dashboard-main .recent-document-actions button {
+    flex: 1;
+  }
+}
+
+/* =====================================================
+   SMARTPDF — MOBILE HEADER AND DASHBOARD REFINEMENT
+===================================================== */
+
+@media screen and (max-width: 760px) {
+
+  #root .app-shell > main.dashboard-main {
+    padding-top: 0 !important;
+  }
+
+  /* Dark mobile header */
+  #root .dashboard-main .topbar {
+    position: relative;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 -14px 16px !important;
+    padding: 10px 14px 12px !important;
+    width: calc(100% + 28px) !important;
+    box-sizing: border-box !important;
+    background: #101b33 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #263550 !important;
+    border-radius: 0 0 13px 13px;
+  }
+
+  /* Hamburger */
+  #root .dashboard-main .mobile-menu-button {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 43px !important;
+    height: 43px !important;
+    flex: 0 0 43px !important;
+    padding: 0 !important;
+    color: #fff !important;
+    background: #203858 !important;
+    border: 1px solid #385477 !important;
+    border-radius: 11px !important;
+  }
+
+  #root .dashboard-main .mobile-menu-button:hover {
+    background: #2a4770 !important;
+  }
+
+  /* Notification and profile */
+  #root .dashboard-main .top-actions {
+    margin-left: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+  }
+
+  #root .dashboard-main .top-actions .icon-button {
+    width: 39px !important;
+    height: 39px !important;
+    color: #dce7fa !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  #root .dashboard-main .top-actions .avatar {
+    width: 39px !important;
+    height: 39px !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    background: #29466f !important;
+    color: #fff !important;
+  }
+
+  /* Search row */
+  #root .dashboard-main .topbar-search {
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-height: 43px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+    background: #17243a !important;
+    border: 1px solid #344761 !important;
+    border-radius: 11px !important;
+    color: #aebed5 !important;
+  }
+
+  #root .dashboard-main .topbar-search input {
+    color: #fff !important;
+    font-size: 13px !important;
+  }
+
+  #root .dashboard-main .topbar-search input::placeholder {
+    color: #91a2bb !important;
+  }
+
+  /* Welcome panel */
+  #root .dashboard-main .dashboard-hero {
+    padding: 19px 16px !important;
+    margin-top: 0 !important;
+    border-radius: 17px !important;
+  }
+
+  #root .dashboard-main .dashboard-hero h1 {
+    font-size: clamp(23px, 6vw, 29px) !important;
+    line-height: 1.2 !important;
+    margin: 7px 0 !important;
+  }
+
+  #root .dashboard-main .dashboard-hero p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+
+  #root .dashboard-main .dashboard-hero .primary-button {
+    width: 100% !important;
+    justify-content: center !important;
+    margin-top: 8px;
+  }
+
+  /* Compact statistics */
+  #root .dashboard-main .dashboard-overview-stats {
+    gap: 10px !important;
+    margin-top: 13px !important;
+  }
+
+  #root .dashboard-main .dashboard-overview-stats > article {
+    min-height: 76px !important;
+    padding: 12px 14px !important;
+    border-radius: 13px !important;
+  }
+
+  #root .dashboard-main .dashboard-stat-icon {
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+  }
+
+  #root .dashboard-main .dashboard-stat-card strong {
+    font-size: 19px !important;
+  }
+
+  /* Compact upload panel */
+  #root .dashboard-main .dashboard-upload {
+    min-height: 165px !important;
+    margin-top: 13px !important;
+    padding: 17px 12px !important;
+  }
+
+  #root .dashboard-main .dashboard-upload .upload-icon {
+    width: 39px !important;
+    height: 39px !important;
+  }
+
+  /* Office cards */
+  #root .dashboard-main .office-shortcuts-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  #root .dashboard-main .office-shortcut-card {
+    min-height: 88px !important;
+    padding: 14px !important;
+  }
+
+  #root .dashboard-main .dashboard-office-shortcuts {
+    margin: 22px 0 !important;
+  }
+
+  /* Prevent tool grid overflow */
+  #root .dashboard-main .dashboard-tools-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+
+
+
+/* SMARTPDF MOBILE NAVIGATION FIX */
+@media screen and (max-width: 760px) {
+  html, body, #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+  }
+
+  #root .app-shell {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  #root .app-shell > aside.sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    z-index: 2000 !important;
+    width: min(82vw, 290px) !important;
+    height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    transform: translateX(-105%) !important;
+    transition: transform .25s ease !important;
+    overflow-y: auto !important;
+  }
+
+  #root .app-shell > aside.sidebar.mobile-open {
+    transform: translateX(0) !important;
+  }
+
+  #root .app-shell > main.dashboard-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    margin-left: 0 !important;
+  }
+
+  #root .mobile-menu-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  #root .dashboard-main .topbar {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}

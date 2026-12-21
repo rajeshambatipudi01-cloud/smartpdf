@@ -680,6 +680,45 @@ useEffect(() => {
               <span className="upload-hint">Supported format: PDF</span>
             </section>
 
+            <section className="dashboard-office-shortcuts">
+              <div className="office-shortcuts-heading">
+                <div>
+                  <span className="dashboard-section-kicker">OFFICE WORKSPACE</span>
+                  <h2>Create and edit documents</h2>
+                  <p>Work with Word documents and Excel spreadsheets online.</p>
+                </div>
+                <span className="office-online-badge">Online editor</span>
+              </div>
+
+              <div className="office-shortcuts-grid">
+                <button
+                  type="button"
+                  className="office-shortcut-card word-shortcut"
+                  onClick={() => setActiveView("office-editor")}
+                >
+                  <span className="office-shortcut-icon">W</span>
+                  <span className="office-shortcut-copy">
+                    <strong>Word document</strong>
+                    <small>Create or edit DOCX documents</small>
+                    <b>Open Word workspace →</b>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="office-shortcut-card excel-shortcut"
+                  onClick={() => setActiveView("office-editor")}
+                >
+                  <span className="office-shortcut-icon">X</span>
+                  <span className="office-shortcut-copy">
+                    <strong>Excel workbook</strong>
+                    <small>Create or edit XLSX spreadsheets</small>
+                    <b>Open Excel workspace →</b>
+                  </span>
+                </button>
+              </div>
+            </section>
+
             <section className="dashboard-tools-section">
               <div className="section-heading dashboard-tools-heading">
                 <div>

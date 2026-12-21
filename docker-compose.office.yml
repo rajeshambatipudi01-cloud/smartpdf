@@ -27,8 +27,9 @@ services:
       - "3001:3001"
     environment:
       PORT: 3001
-      APP_PUBLIC_URL: http://office-api:3001/
+      APP_PUBLIC_URL: https://shiny-space-spork-pg9959rx455c7jp4-3001.app.github.dev/
       DOCUMENT_SERVER_URL: http://onlyoffice-documentserver/
+      DOCUMENT_SERVER_PUBLIC_URL: https://shiny-space-spork-pg9959rx455c7jp4-8080.app.github.dev
       DOCUMENT_SERVER_JWT_SECRET: ${DOCUMENT_SERVER_JWT_SECRET:?Set DOCUMENT_SERVER_JWT_SECRET in root .env}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
       OFFICE_STORAGE_DIR: /app/storage
