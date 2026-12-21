@@ -151,7 +151,34 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   pdf.save((resume?.name.replace(/\\.[^.]+$/, "") || "resume") + "-improved.pdf");
  };
  const saveVersion=()=>{const current=editing?composeStructuredResume():draft;const next=[...versions.slice(-9),current];setVersions(next);localStorage.setItem("smartpdf.resume.versions",JSON.stringify(next));};
- const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\nDescribe your contribution and verified outcome."}));setEditing(true);};
+ const applyTemplate=()=>{
+  const presets:Record<string,{summary:string;skills:string;experience:string;education:string;projects:string}>={
+   classic:{
+    summary:"Write a 2–3 sentence summary aligned to the target role, highlighting relevant experience and strengths.",
+    skills:"List role-relevant skills, tools and methods. Group related skills where useful.",
+    experience:"Job Title | Company | City | MM/YYYY – MM/YYYY\n• Action verb + responsibility + tools + verified outcome.",
+    education:"Degree | Institution | Graduation Year",
+    projects:"Project Name | Date\n• State your contribution, technologies used and verified result."
+   },
+   technical:{
+    summary:"Summarize your technical specialization, years of relevant experience, platforms and strongest delivery outcomes.",
+    skills:"Cloud / Platforms:\nInfrastructure as Code:\nContainers / Orchestration:\nCI/CD:\nScripting / Programming:\nMonitoring / Security:",
+    experience:"Role | Company | MM/YYYY – MM/YYYY\nEnvironment: List the platforms and tools you actually used.\n• Describe the technical problem, implementation and measurable verified result.",
+    education:"Degree | Institution | Graduation Year\nRelevant coursework (optional):",
+    projects:"Technical Project | Technologies | Date\n• Architecture / implementation:\n• Your contribution and verified outcome:"
+   },
+   graduate:{
+    summary:"Recent graduate / early-career candidate focused on [target role]. Highlight relevant coursework, practical projects and strengths.",
+    skills:"Technical skills:\nTools and platforms:\nProfessional skills:",
+    experience:"Internship / Part-time Role | Organization | Dates\n• Describe your contribution and outcome. If you have no work experience, remove this section and expand projects.",
+    education:"Degree | Institution | Graduation Year\nRelevant coursework:\nAcademic achievement (if applicable):",
+    projects:"Academic / Personal Project | Date\n• Objective:\n• Tools used:\n• Your contribution and result:"
+   }
+  };
+  const preset=presets[template]||presets.classic;
+  setStructured(v=>({...v,summary:v.summary||preset.summary,skills:v.skills||preset.skills,experience:v.experience||preset.experience,education:v.education||preset.education,projects:v.projects||preset.projects}));
+  setEditing(true);
+ };
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
  const issueGroups = report ? [
   { name:"Contact", count:report.categories.find(c=>c.name==="Contact information")?.score === 5 ? 0 : 1, detail:"Contact details and profile links" },
