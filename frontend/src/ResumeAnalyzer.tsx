@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowLeft, FileSearch, Upload, Download, Target, AlertCircle, CheckCircle2 } from "lucide-react";
 import * as pdfjs from "pdfjs-dist";
 import mammoth from "mammoth";
@@ -63,7 +63,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
    <div className="ra-review-card">
     <div className="ra-score-card">
      <h2>Your Resume Check Score</h2>
-     <div className="ra-score-line"><div className="ra-gauge" style={{"--score":report.score} as React.CSSProperties}><strong>{report.score}</strong></div><div><b>{grade}</b><span>RESUME STRENGTH</span></div></div>
+     <div className="ra-score-line"><div className="ra-gauge" style={{"--score":report.score} as CSSProperties}><strong>{report.score}</strong></div><div><b>{grade}</b><span>RESUME STRENGTH</span></div></div>
      <button className="ra-fix-button" onClick={()=>document.getElementById("ra-recommendations")?.scrollIntoView({behavior:"smooth"})}>Fix my resume</button>
      <button className="ra-rescan" onClick={()=>{setReport(null);setError("");}}>Upload &amp; rescan</button>
      <div className="ra-issue-heading">Review suggestions to see what you can fix.</div>
