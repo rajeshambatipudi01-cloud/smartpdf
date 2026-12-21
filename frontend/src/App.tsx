@@ -38,6 +38,7 @@ import {
   Trash2,
   Crop,
   Menu,
+  Clapperboard,
 } from "lucide-react";
 
 import type * as pdfjsLibTypes from "pdfjs-dist";
