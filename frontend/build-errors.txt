@@ -1,0 +1,7 @@
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+src/ReleaseCompletionWorkspace.tsx(40,25): error TS2339: Property 'destroy' does not exist on type 'PDFDocumentProxy'.
+src/ReleaseCompletionWorkspace.tsx(50,72): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/ReleaseCompletionWorkspace.tsx(50,143): error TS2322: Type 'number' is not assignable to type 'never'.

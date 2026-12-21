@@ -1,85 +1,873 @@
-import { useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { DocumentEditor } from "@onlyoffice/document-editor-react";
 import { Document, Packer, Paragraph } from "docx";
 import * as XLSX from "xlsx";
-import { ArrowLeft, FileText, Sheet, Upload, LoaderCircle, AlertTriangle } from "lucide-react";
+import {
+  ArrowLeft,
+  FileText,
+  Sheet,
+  Upload,
+  LoaderCircle,
+  AlertTriangle,
+  RefreshCw,
+  Clock,
+  HardDrive,
+  Search,
+  Download,
+  Pencil,
+  Trash2,
+  X,
+} from "lucide-react";
 import "./OfficeEditorWorkspace.css";
 
-type OfficeConfig = Record<string, unknown> & { documentType?: string };
+type OfficeConfig = Record<string, unknown> & {
+  documentType?: string;
+};
 
-const API_URL = (import.meta.env.VITE_OFFICE_API_URL || "http://localhost:3001").replace(/\/$/, "");
-const DOCUMENT_SERVER_URL = import.meta.env.VITE_DOCUMENT_SERVER_URL as string | undefined;
+type OfficeDocument = {
+  id: string;
+  name: string;
+  size: number;
+  editorType: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+const API_URL = (
+  import.meta.env.VITE_OFFICE_API_URL || "http://localhost:3001"
+).replace(/\/$/, "");
+
+const DOCUMENT_SERVER_URL = import.meta.env
+  .VITE_DOCUMENT_SERVER_URL as string | undefined;
 
 async function createBlankFile(kind: "word" | "excel"): Promise<File> {
   if (kind === "word") {
-    const doc = new Document({ sections: [{ children: [new Paragraph("Start writing your document here.")] }] });
-    return new File([await Packer.toBlob(doc)], "Untitled document.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    const doc = new Document({
+  sections: [
+    {
+      children: [
+        new Paragraph("Start writing your document here."),
+      ],
+    },
+  ],
+});
+
+    return new File(
+      [await Packer.toBlob(doc)],
+      "Untitled document.docx",
+      {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      },
+    );
   }
+
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([[""]]), "Sheet1");
-  const bytes = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-  return new File([bytes], "Untitled workbook.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.aoa_to_sheet([[""]]),
+    "Sheet1",
+  );
+
+  const bytes = XLSX.write(workbook, {
+    bookType: "xlsx",
+    type: "array",
+  });
+
+  return new File(
+    [bytes],
+    "Untitled workbook.xlsx",
+    {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    },
+  );
 }
 
-export default function OfficeEditorWorkspace({ onBack }: { onBack: () => void }) {
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Unknown date"
+    : date.toLocaleString();
+}
+
+export default function OfficeEditorWorkspace({
+  onBack,
+}: {
+  onBack: () => void;
+}) {
   const [config, setConfig] = useState<OfficeConfig | null>(null);
   const [mode, setMode] = useState<"word" | "excel" | null>(null);
+  const [documents, setDocuments] = useState<OfficeDocument[]>([]);
   const [busy, setBusy] = useState(false);
+  const [loadingLibrary, setLoadingLibrary] = useState(true);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"all" | "word" | "excel">("all");
+  const [sortBy, setSortBy] = useState<"date" | "name" | "size">("date");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [renaming, setRenaming] = useState<OfficeDocument | null>(null);
+  const [renameValue, setRenameValue] = useState("");
   const [error, setError] = useState("");
-  const [status, setStatus] = useState("Choose Word or Excel to create a file, or open an existing Office document.");
+  const [status, setStatus] = useState(
+    "Create a Word or Excel file, or open a saved document.",
+  );
+  const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState("Waiting for save confirmation");
+
+
+  const loadDocuments = useCallback(async () => {
+    setLoadingLibrary(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_URL}/api/documents`);
+
+      if (!response.ok) {
+        throw new Error("Unable to load saved documents.");
+      }
+
+      const data = await response.json() as {
+        documents: OfficeDocument[];
+      };
+
+      setDocuments(
+        data.documents.filter(
+          (doc) =>
+            doc.editorType === "word" ||
+            doc.editorType === "cell",
+        ),
+      );
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Could not load document library.",
+      );
+    } finally {
+      setLoadingLibrary(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDocuments();
+  }, [loadDocuments]);
+
+
+  useEffect(() => {
+    if (!activeDocumentId) return;
+
+    let cancelled = false;
+
+    const checkSaveStatus = async () => {
+      try {
+        const response = await fetch(
+          `${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/status`,
+        );
+        if (!response.ok) throw new Error("Save status unavailable");
+
+        const data = await response.json() as { updatedAt: string };
+        if (cancelled || !data.updatedAt) return;
+
+        if (lastSavedAt && data.updatedAt !== lastSavedAt) {
+          setLastSavedAt(data.updatedAt);
+          setSaveStatus("Saved");
+          void loadDocuments();
+        }
+      } catch {
+        if (!cancelled) setSaveStatus("Save status unavailable");
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      void checkSaveStatus();
+    }, 2500);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [activeDocumentId, lastSavedAt, loadDocuments]);
+
+  async function openExistingDocument(id: string) {
+    setBusy(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/documents/${encodeURIComponent(id)}/config`,
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Could not open document.");
+      }
+
+      const next = await response.json() as OfficeConfig;
+      const statusResponse = await fetch(
+        `${API_URL}/api/documents/${encodeURIComponent(id)}/status`,
+      );
+      if (!statusResponse.ok) throw new Error("Could not read initial save status.");
+      const initialSave = await statusResponse.json() as { updatedAt: string };
+      setActiveDocumentId(id);
+      setLastSavedAt(initialSave.updatedAt);
+      setSaveStatus("Saved");
+      const selected = documents.find((doc) => doc.id === id);
+
+      setMode(selected?.editorType === "cell" ? "excel" : "word");
+      setConfig(next);
+      setStatus("Saved document opened in ONLYOFFICE.");
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Could not open document.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function openFile(file: File) {
-    setBusy(true); setError(""); setConfig(null);
+    setBusy(true);
+    setError("");
+
     try {
       const form = new FormData();
       form.append("file", file);
-      const upload = await fetch(API_URL + "/api/documents", { method: "POST", body: form });
-      if (!upload.ok) throw new Error((await upload.json()).error || "Upload failed.");
-      const saved = await upload.json() as { id: string; editorType: string; name: string };
-      const response = await fetch(API_URL + "/api/documents/" + encodeURIComponent(saved.id) + "/config");
-      if (!response.ok) throw new Error((await response.json()).error || "Could not create editor configuration.");
+
+      const upload = await fetch(`${API_URL}/api/documents`, {
+        method: "POST",
+        body: form,
+      });
+
+      if (!upload.ok) {
+        const data = await upload.json();
+        throw new Error(data.error || "Upload failed.");
+      }
+
+      const saved = await upload.json() as {
+        id: string;
+        name: string;
+        editorType: string;
+      };
+
+      const response = await fetch(
+        `${API_URL}/api/documents/${encodeURIComponent(saved.id)}/config`,
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Could not create editor configuration.");
+      }
+
       const next = await response.json() as OfficeConfig;
+      const statusResponse = await fetch(
+        `${API_URL}/api/documents/${encodeURIComponent(saved.id)}/status`,
+      );
+      if (!statusResponse.ok) throw new Error("Could not read initial save status.");
+      const initialSave = await statusResponse.json() as { updatedAt: string };
+      setActiveDocumentId(saved.id);
+      setLastSavedAt(initialSave.updatedAt);
+      setSaveStatus("Saved");
+
       setMode(saved.editorType === "cell" ? "excel" : "word");
       setConfig(next);
-      setStatus("Document opened in ONLYOFFICE. Changes are saved by the document server callback.");
+      setStatus(`${saved.name} uploaded and opened.`);
+
+      void loadDocuments();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not open the document.");
-    } finally { setBusy(false); }
+      setError(
+        e instanceof Error ? e.message : "Could not open document.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function create(kind: "word" | "excel") {
-    setMode(kind);
-    setBusy(true);
-    try { await openFile(await createBlankFile(kind)); }
-    finally { setBusy(false); }
+    await openFile(await createBlankFile(kind));
   }
+
+
+  const visibleDocuments = documents
+    .filter((doc) => {
+      const matchesSearch = doc.name.toLowerCase().includes(search.toLowerCase());
+      const matchesFilter =
+        filter === "all" ||
+        (filter === "word" && doc.editorType === "word") ||
+        (filter === "excel" && doc.editorType === "cell");
+      return matchesSearch && matchesFilter;
+    })
+    .sort((a, b) => {
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      if (sortBy === "size") return b.size - a.size;
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    const visibleIds = visibleDocuments.map((doc) => doc.id);
+    const allSelected = visibleIds.length > 0 &&
+      visibleIds.every((id) => selectedIds.includes(id));
+
+    setSelectedIds((current) =>
+      allSelected
+        ? current.filter((id) => !visibleIds.includes(id))
+        : [...new Set([...current, ...visibleIds])]
+    );
+  };
+
+  const downloadDocument = async (id: string) => {
+    try {
+      setError("");
+      setStatus("Preparing download...");
+
+      const response = await fetch(
+        `${API_URL}/api/documents/${encodeURIComponent(id)}/download`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Download failed: HTTP ${response.status}`);
+      }
+
+      const blob = await response.blob();
+
+      if (blob.size === 0) {
+        throw new Error("Downloaded file is empty.");
+      }
+
+      const disposition = response.headers.get("content-disposition");
+      const filename =
+        disposition?.match(/filename="?([^"]+)"?/i)?.[1] || "document";
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+      setStatus("Document downloaded successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Download failed.");
+      setStatus("");
+    }
+  };
+
+  const saveRename = async () => {
+    if (!renaming || !renameValue.trim()) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/documents/${renaming.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: renameValue.trim() }),
+        }
+      );
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Rename failed.");
+
+      setRenaming(null);
+      setRenameValue("");
+      await loadDocuments();
+      setStatus("Document renamed successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Rename failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteDocument = async (doc: OfficeDocument) => {
+    if (!window.confirm(`Delete "${doc.name}" permanently?`)) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/documents/${doc.id}`,
+        { method: "DELETE" }
+      );
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Delete failed.");
+
+      setSelectedIds((current) => current.filter((id) => id !== doc.id));
+      await loadDocuments();
+      setStatus("Document deleted.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteSelectedDocuments = async () => {
+    if (!selectedIds.length) return;
+    if (!window.confirm(`Permanently delete ${selectedIds.length} selected document(s)?`)) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_URL}/api/documents/bulk-delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Bulk delete failed.");
+
+      setSelectedIds([]);
+      await loadDocuments();
+      setStatus(`${data.deleted ?? 0} document(s) deleted.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk delete failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (config) {
-    if (!DOCUMENT_SERVER_URL) return <main className="office-home"><p className="office-error">Set VITE_DOCUMENT_SERVER_URL in frontend/.env.local and restart Vite.</p></main>;
-    return <main className="office-live-editor">
-      <header className="office-live-header"><button onClick={() => { setConfig(null); setMode(null); }}><ArrowLeft size={17}/> Office files</button><strong>{mode === "excel" ? "SmartPDF Excel" : "SmartPDF Word"}</strong><span>Powered by ONLYOFFICE Docs</span></header>
-      <div className="office-live-frame">
-        <DocumentEditor id="smartpdf-office-editor" documentServerUrl={DOCUMENT_SERVER_URL} config={config as never} onLoadComponentError={(code, description) => setError("Editor load error " + code + ": " + description)} />
-      </div>
-      {error && <div className="office-error" role="alert">{error}</div>}
-    </main>;
+    if (!DOCUMENT_SERVER_URL) {
+      return (
+        <main className="office-home">
+          <p className="office-error">
+            Set VITE_DOCUMENT_SERVER_URL in frontend/.env and restart Vite.
+          </p>
+        </main>
+      );
+    }
+
+    return (
+      <main className="office-live-editor">
+        <header className="office-live-header">
+          <button
+            onClick={() => {
+              setConfig(null);
+              setMode(null);
+              setActiveDocumentId(null);
+              setLastSavedAt(null);
+              setSaveStatus("No document open");
+              void loadDocuments();
+            }}
+          >
+            <ArrowLeft size={17} />
+            Office files
+          </button>
+
+          <strong>
+            {mode === "excel" ? "SmartPDF Excel" : "SmartPDF Word"}
+          </strong>
+
+          <span className="office-save-status">
+            {saveStatus}
+            {lastSavedAt ? ` · ${new Date(lastSavedAt).toLocaleTimeString()}` : ""}
+          </span>
+          <span>Powered by ONLYOFFICE Docs</span>
+        </header>
+
+        <div className="office-live-frame">
+          <DocumentEditor
+            id="smartpdf-office-editor"
+            documentServerUrl={DOCUMENT_SERVER_URL}
+            config={config as never}
+            events_onDocumentReady={() => {
+              setError("");
+              setSaveStatus("Editor ready");
+            }}
+            events_onDocumentStateChange={(event: object) => {
+              const state = event as { data?: boolean };
+              if (state.data === true) {
+                setSaveStatus("Unsaved changes");
+              } else if (state.data === false) {
+                setSaveStatus("Saved in editor");
+              }
+            }}
+            events_onError={(event: object) => {
+              console.error("[SmartPDF ONLYOFFICE error]", event);
+              setError("The document editor reported an error. Check the browser console.");
+            }}
+            events_onWarning={(event: object) => {
+              console.warn("[SmartPDF ONLYOFFICE warning]", event);
+            }}
+            onLoadComponentError={(code, description) =>
+              setError(`Editor load error ${code}: ${description}`)
+            }
+          />
+        </div>
+
+        {error && (
+          <div className="office-error" role="alert">
+            {error}
+          </div>
+        )}
+      </main>
+    );
   }
 
-  return <main className="office-home">
-    <header>
-      <button onClick={onBack}><ArrowLeft size={17}/> Document tools</button>
-      <span>SMARTPDF · OFFICE SUITE</span>
-      <h1>Word and Excel online</h1>
-      <p>Full document editing is provided by your configured ONLYOFFICE Document Server. Create a new file or open an existing Office document.</p>
-    </header>
-    <div className="office-choice-grid">
-      <button disabled={busy} onClick={() => void create("word")}><FileText size={32}/><h2>Create Word document</h2><p>Start a new DOCX document with the full editor ribbon.</p><strong>Create Word →</strong></button>
-      <button disabled={busy} onClick={() => void create("excel")}><Sheet size={32}/><h2>Create Excel workbook</h2><p>Start a new XLSX workbook with spreadsheet tools.</p><strong>Create Excel →</strong></button>
-      <label className="office-upload-card"><Upload size={30}/><h2>Open existing file</h2><p>Import DOCX, XLSX, PPTX, ODT, ODS and other supported formats.</p><strong>Select Office file →</strong><input hidden type="file" accept=".docx,.xlsx,.pptx,.doc,.xls,.ppt,.odt,.ods,.csv,.rtf,.txt" disabled={busy} onChange={e => { const file=e.target.files?.[0]; if(file) void openFile(file); e.currentTarget.value=""; }}/></label>
-    </div>
-    {busy && <p className="office-status"><LoaderCircle className="office-spin" size={16}/> Preparing document…</p>}
-    {error && <div className="office-error" role="alert"><AlertTriangle size={17}/>{error}</div>}
-    {!DOCUMENT_SERVER_URL && <div className="office-warning"><AlertTriangle size={17}/> ONLYOFFICE Document Server is not configured yet. Set VITE_DOCUMENT_SERVER_URL and start the backend and Document Server before opening files.</div>}
-    <p className="office-status">{status}</p>
-  </main>;
+  return (
+    <main className="office-home">
+      <nav className="office-nav" aria-label="Office navigation">
+        <button className="office-brand" type="button" onClick={onBack}>
+          <span className="office-brand-mark">S</span>
+          <span>SmartPDF <small>OFFICE</small></span>
+        </button>
+
+        <div className="office-nav-links">
+          <button type="button" className="active">Workspace</button>
+          <button type="button" onClick={() => void create("word")}>
+            New Word
+          </button>
+          <button type="button" onClick={() => void create("excel")}>
+            New Excel
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="office-nav-back"
+          onClick={onBack}
+        >
+          <ArrowLeft size={16} />
+          All tools
+        </button>
+      </nav>
+
+      <header className="office-dashboard-heading">
+        <button onClick={onBack}>
+
+          <ArrowLeft size={17} />
+          Document tools
+        </button>
+
+        <span>SMARTPDF · OFFICE SUITE</span>
+        <h1>Word and Excel online</h1>
+        <p>
+          Create new files, upload Office documents, or continue
+          editing your saved documents.
+        </p>
+      </header>
+
+      <div className="office-choice-grid">
+        <button disabled={busy} onClick={() => void create("word")}>
+          <FileText size={32} />
+          <h2>Create Word document</h2>
+          <p>Start a new DOCX document.</p>
+          <strong>Create Word →</strong>
+        </button>
+
+        <button disabled={busy} onClick={() => void create("excel")}>
+          <Sheet size={32} />
+          <h2>Create Excel workbook</h2>
+          <p>Start a new XLSX workbook.</p>
+          <strong>Create Excel →</strong>
+        </button>
+
+        <label className="office-upload-card">
+          <Upload size={30} />
+          <h2>Open existing file</h2>
+          <p>Import DOCX, XLSX, PPTX, ODT, ODS and other supported formats.</p>
+          <strong>Select Office file →</strong>
+
+          <input
+            hidden
+            type="file"
+            accept=".docx,.xlsx,.pptx,.doc,.xls,.ppt,.odt,.ods,.csv,.rtf"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void openFile(file);
+              e.currentTarget.value = "";
+            }}
+          />
+        </label>
+      </div>
+
+      <section className="office-library">
+        <div className="office-library-heading">
+          <div>
+            <h2>My Office documents</h2>
+            <p>{documents.length} saved documents</p>
+          </div>
+
+          <button
+            onClick={() => void loadDocuments()}
+            disabled={loadingLibrary || busy}
+            title="Refresh documents"
+          >
+            <RefreshCw size={16} />
+            Refresh
+          </button>
+        </div>
+
+        <div className="office-library-controls">
+          <div className="office-library-search">
+            <Search size={17} />
+            <input
+              type="search"
+              placeholder="Search documents..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search documents"
+            />
+            {search && (
+              <button
+                type="button"
+                title="Clear search"
+                onClick={() => setSearch("")}
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as typeof filter)}
+            aria-label="Filter document type"
+          >
+            <option value="all">All files</option>
+            <option value="word">Word documents</option>
+            <option value="excel">Excel workbooks</option>
+          </select>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            aria-label="Sort documents"
+          >
+            <option value="date">Recently updated</option>
+            <option value="name">Name</option>
+            <option value="size">File size</option>
+          </select>
+        </div>
+
+        {!loadingLibrary && documents.length > 0 && (
+          <div className="office-bulk-actions">
+            <label>
+              <input
+                type="checkbox"
+                checked={
+                  visibleDocuments.length > 0 &&
+                  visibleDocuments.every((doc) => selectedIds.includes(doc.id))
+                }
+                onChange={toggleSelectAll}
+                aria-label="Select all visible documents"
+              />
+              Select all ({visibleDocuments.length})
+            </label>
+
+            <span>{selectedIds.length} selected</span>
+
+            <button
+              type="button"
+              disabled={busy || selectedIds.length === 0}
+              onClick={() => void deleteSelectedDocuments()}
+            >
+              <Trash2 size={15} />
+              Delete selected
+            </button>
+          </div>
+        )}
+
+        {loadingLibrary ? (
+          <p className="office-status">
+            <LoaderCircle className="office-spin" size={16} />
+            Loading documents…
+          </p>
+        ) : documents.length === 0 ? (
+          <div className="office-empty-library">
+            <FileText size={30} />
+            <p>No saved Word or Excel documents yet.</p>
+          </div>
+        ) : visibleDocuments.length === 0 ? (
+          <div className="office-empty-library">
+            <Search size={28} />
+            <p>No documents match your search or filter.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setFilter("all");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        ) : (
+          <div className="office-document-list">
+            {visibleDocuments.map((doc) => (
+              <article className="office-document-item" key={doc.id}>
+                <input
+                  className="office-document-checkbox"
+                  type="checkbox"
+                  checked={selectedIds.includes(doc.id)}
+                  onChange={() => toggleSelected(doc.id)}
+                  aria-label={`Select ${doc.name}`}
+                />
+
+                <div
+                  className={`office-document-icon ${
+                    doc.editorType === "cell" ? "excel" : "word"
+                  }`}
+                >
+                  {doc.editorType === "cell" ? (
+                    <Sheet size={23} />
+                  ) : (
+                    <FileText size={23} />
+                  )}
+                </div>
+
+                <div className="office-document-info">
+                  <strong title={doc.name}>{doc.name}</strong>
+
+                  <div className="office-document-meta">
+                    <span>
+                      {doc.editorType === "cell"
+                        ? "Excel workbook"
+                        : "Word document"}
+                    </span>
+                    <span>
+                      <HardDrive size={13} />
+                      {formatSize(doc.size)}
+                    </span>
+                    <span>
+                      <Clock size={13} />
+                      {formatDate(doc.updatedAt)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="office-document-actions">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void openExistingDocument(doc.id)}
+                    title="Open document"
+                  >
+                    Open
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => downloadDocument(doc.id)}
+                    title="Download document"
+                  >
+                    <Download size={16} />
+                    <span>Download</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setRenaming(doc);
+                      setRenameValue(doc.name);
+                    }}
+                    title="Rename document"
+                  >
+                    <Pencil size={16} />
+                    <span>Rename</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void deleteDocument(doc)}
+                    title="Delete document"
+                  >
+                    <Trash2 size={16} />
+                    <span>Delete</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {renaming && (
+        <div className="office-rename-overlay">
+          <form
+            className="office-rename-dialog"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveRename();
+            }}
+          >
+            <h3>Rename document</h3>
+            <label htmlFor="office-rename-input">File name</label>
+            <input
+              id="office-rename-input"
+              autoFocus
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+              maxLength={150}
+              required
+            />
+            <p>The existing file extension must remain unchanged.</p>
+            <div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setRenaming(null);
+                  setRenameValue("");
+                }}
+              >
+                Cancel
+              </button>
+              <button type="submit" disabled={busy || !renameValue.trim()}>
+                Save name
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {busy && (
+        <p className="office-status">
+          <LoaderCircle className="office-spin" size={16} />
+          Preparing document…
+        </p>
+      )}
+
+      {error && (
+        <div className="office-error" role="alert">
+          <AlertTriangle size={17} />
+          {error}
+        </div>
+      )}
+
+      {!DOCUMENT_SERVER_URL && (
+        <div className="office-warning">
+          <AlertTriangle size={17} />
+          ONLYOFFICE Document Server is not configured.
+        </div>
+      )}
+
+      <p className="office-status">{status}</p>
+    </main>
+  );
 }
