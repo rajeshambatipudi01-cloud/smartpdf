@@ -108,10 +108,28 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
   };
 
   const chooseFiles = (selected: File[]) => {
+    if (busy) return;
     clearResults();
-    setFiles(selected.filter(file => file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name)));
-    setFailures([]);
     setError("");
+    const accepted: File[] = [];
+    const rejected: Failure[] = [];
+    const imageFiles = selected.filter(file => file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name));
+    if (imageFiles.length > 30) setError("A maximum of 30 images can be selected per batch. The first 30 supported images will be used.");
+    imageFiles.slice(0, 30).forEach((file, index) => {
+      if (file.size === 0) rejected.push({ id: `empty-${index}-${file.name}`, name: file.name, message: "File is empty." });
+      else if (file.size > 25 * 1024 * 1024) rejected.push({ id: `large-${index}-${file.name}`, name: file.name, message: "File exceeds the 25 MB per-image limit." });
+      else accepted.push(file);
+    });
+    const totalBytes = accepted.reduce((sum, file) => sum + file.size, 0);
+    if (totalBytes > 100 * 1024 * 1024) {
+      setFiles([]);
+      setFailures([...rejected, { id: "batch-limit", name: "Selected batch", message: "Combined image size exceeds 100 MB. Select a smaller batch." }]);
+      setError("Combined image size exceeds the 100 MB batch limit.");
+      return;
+    }
+    setFiles(accepted);
+    setFailures(rejected);
+    if (!imageFiles.length && selected.length) setError("No supported image files were found.");
   };
 
   const compress = async () => {
@@ -198,7 +216,7 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
       </div>
       <div className="image-converter-card">
         <h3>Choose images</h3>
-        <p>Images are processed locally in your browser. Output is JPEG.</p>
+        <p>Images are processed locally in your browser. Output is JPEG. Up to 30 files, 25 MB each and 100 MB total per batch.</p>
         <input ref={inputRef} type="file" accept="image/*,.heic,.heif" multiple hidden
           onChange={event => { chooseFiles(Array.from(event.target.files || [])); event.target.value = ""; }} />
         <div
@@ -242,7 +260,7 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
           <progress aria-label="Image compression progress" value={progress.done} max={Math.max(progress.total, 1)} style={{ width: "100%", marginTop: 8 }} />
           <button type="button" className="secondary-button" onClick={() => { cancelRequested.current = true; }} style={{ marginTop: 8 }}>Stop after current image</button>
         </>}
-        <button className="secondary-button" disabled={busy} onClick={() => { chooseFiles([]); if (inputRef.current) inputRef.current.value = ""; }} style={{ marginLeft: 8 }}><RefreshCw size={15} /> Reset</button>
+        <button className="secondary-button" disabled={busy} onClick={() => { chooseFiles([]); setFailures([]); if (inputRef.current) inputRef.current.value = ""; }} style={{ marginLeft: 8 }}><RefreshCw size={15} /> Clear selection &amp; reset</button>
         {error && <p role="alert" style={{ color: "#b42318" }}>{error}</p>}
         {results.length > 0 && <div style={{ marginTop: 26 }}>
           <h3>Compression results</h3>

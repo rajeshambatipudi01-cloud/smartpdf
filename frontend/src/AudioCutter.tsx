@@ -71,6 +71,7 @@ export default function AudioCutter({ onBack }: Props) {
   const [currentTime, setCurrentTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [peaks, setPeaks] = useState<number[]>([]);
@@ -79,12 +80,15 @@ export default function AudioCutter({ onBack }: Props) {
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   async function loadAudio(next?: File) {
-    if (!next) return;
+    if (!next || loading || busy) return;
     setError(""); setMessage("");
     if (!/\.(mp3|wav|m4a|aac|ogg|webm)$/i.test(next.name)) {
       setError("Choose an MP3, WAV, M4A, AAC, OGG or WebM audio file.");
       return;
     }
+    if (next.size === 0) { setError("The selected audio file is empty."); return; }
+    if (next.size > 50 * 1024 * 1024) { setError("Audio files are limited to 50 MB to reduce browser memory use."); return; }
+    setLoading(true);
     const nextUrl = URL.createObjectURL(next);
     setFile(next); setUrl(nextUrl); setDuration(0); setStart(0); setEnd(0);
     setDecoded(null); setPeaks([]); setCurrentTime(0);
@@ -111,8 +115,8 @@ export default function AudioCutter({ onBack }: Props) {
       } finally { await context.close(); }
     } catch (err) {
       setError(err instanceof Error ? err.message : "This audio could not be decoded by your browser.");
-      setFile(null); setUrl("");
-    }
+      setFile(null); setUrl(""); setDecoded(null); setDuration(0); setEnd(0); setPeaks([]);
+    } finally { setLoading(false); }
   }
 
   function setBoundary(which: "start" | "end", value: number) {
@@ -169,8 +173,8 @@ export default function AudioCutter({ onBack }: Props) {
     </header>
     <section className="audio-editor-card">
       <input ref={inputRef} hidden type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.webm,audio/*" onChange={event => { void loadAudio(event.target.files?.[0]); event.target.value = ""; }} />
-      <button type="button" className="audio-dropzone" onClick={() => inputRef.current?.click()}>
-        <UploadCloud size={25} /><strong>{file ? file.name : "Choose an audio file"}</strong><span>MP3, WAV, M4A, AAC, OGG or WebM</span>
+      <button type="button" className="audio-dropzone" onClick={() => inputRef.current?.click()} disabled={loading || busy}>
+        <UploadCloud size={25} /><strong>{loading ? "Loading and decoding audio…" : file ? file.name : "Choose an audio file"}</strong><span>MP3, WAV, M4A, AAC, OGG or WebM</span>
       </button>
       {decoded && <>
         <div className="audio-wave-wrap">
@@ -223,11 +227,11 @@ export default function AudioCutter({ onBack }: Props) {
           <label><input type="checkbox" checked={fadeOut} onChange={event => setFadeOut(event.target.checked)} />Fade out</label>
         </div>
         <div className="audio-output-row"><span>Final output</span><strong>{formatTime(outputDuration)}</strong><button className="audio-reset" onClick={() => { setStart(0); setEnd(duration); setMode("extract"); setFadeIn(false); setFadeOut(false); }}><RotateCcw size={15} /> Reset</button></div>
-        <button className="audio-export-button" onClick={() => void exportClip()} disabled={busy || outputDuration <= 0}><Download size={18} />{busy ? "Processing audio..." : "Export MP3"}</button>
+        <button className="audio-export-button" onClick={() => void exportClip()} disabled={busy || loading || outputDuration <= 0}><Download size={18} />{busy ? "Processing audio..." : "Export MP3"}</button>
       </>}
       {error && <p className="audio-feedback error" role="alert">{error}</p>}
       {message && <p className="audio-feedback success" role="status">{message}</p>}
-      <p className="audio-privacy-note"><Music2 size={14} /> Audio is decoded and encoded locally in your browser. Your original file is not modified.</p>
+      <p className="audio-privacy-note"><Music2 size={14} /> Audio is decoded and encoded locally in your browser. Your original file is not modified. Files over 50 MB are rejected to limit browser memory use.</p>
     </section>
   </main>;
 }

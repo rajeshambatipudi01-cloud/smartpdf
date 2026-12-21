@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import "./MediaTools.css";
 import {
   ImageUp,
   LayoutDashboard,
@@ -84,6 +85,8 @@ const PDFMetadataEditor = React.lazy(
 const AudioCutter = React.lazy(
   () => import("./AudioCutter")
 );
+const VideoEditor = React.lazy(() => import("./VideoEditor"));
+const ResumeAnalyzer = React.lazy(() => import("./ResumeAnalyzer"));
 const PDFProtect = React.lazy(
   () => import("./PDFProtect")
 );
@@ -186,6 +189,7 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "document-library"
     "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library" | "entertainment"
   >("dashboard");
 
@@ -255,10 +259,12 @@ useEffect(() => {
     ["Protect PDF", "Protect a PDF with a password.", "pdf-protect", "🔒", "pink"],
     ["Unlock PDF", "Unlock a PDF you are authorized to access.", "pdf-unlock", "🔓", "lime"],
     ["PDF OCR", "Recognize text in scanned PDF pages.", "pdf-ocr", "🔎", "yellow"],
-  ] : activeView === "audio-library" ? [
-    ["MP3 Cutter", "Trim audio files and export a selected section.", "audio-cutter", "🎵", "pink"],
+  ] : activeView === "media-library" ? [
+    ["MP3 Cutter", "Trim, extract or remove audio sections and export MP3.", "audio-cutter", "🎵", "pink"],
+    ["Video Editor", "Preview and trim video clips in your browser.", "video-editor", "🎬", "purple"],
   ] : [
     ["Document Intelligence", "Compare PDFs, analyze text and review bank transactions.", "release-tools", "🧠", "blue"],
+    ["ATS Resume Analyzer", "Score resume structure, inspect keywords and get job-specific recommendations.", "resume-analyzer", "🎯", "purple"],
     ["Online Word & Excel", "Create and edit Word documents and Excel workbooks in your browser.", "office-editor", "📊", "green"],
     ["Document Analysis", "Inspect PDF metadata, text and page statistics.", "document-analysis", "🔍", "blue"],
   ];
@@ -268,6 +274,8 @@ useEffect(() => {
     if (["pdf-merge", "pdf-split", "pdf-rotate", "pdf-watermark", "pdf-organizer", "pdf-page-numbers"].includes(target)) return "Organize";
     if (["pdf-ocr", "pdf-to-text", "document-analysis"].includes(target)) return "Analyze";
     if (target.includes("compress")) return "Optimize";
+    if (["audio-cutter"].includes(target)) return "Audio";
+    if (["video-editor"].includes(target)) return "Video";
     return "Convert";
   };
   const [toolCategoryFilter, setToolCategoryFilter] = useState("All");
@@ -277,7 +285,7 @@ useEffect(() => {
     `${name} ${description}`.toLowerCase().includes(toolSearchTerm.trim().toLowerCase())
   );
 
-  function openToolLibrary(view: "image-library" | "pdf-library" | "audio-library" | "document-library") {
+  function openToolLibrary(view: "image-library" | "pdf-library" | "media-library" | "document-library") {
     setToolCategoryFilter("All");
     setToolSearchTerm("");
     setActiveView(view);
@@ -337,7 +345,7 @@ useEffect(() => {
 
         <button className={`nav-item nav-category ${activeView === "image-library" ? "active" : ""}`} onClick={() => openToolLibrary("image-library")}><ImageUp size={18} /> Image tools</button>
         <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
-        <button className={`nav-item nav-category ${activeView === "audio-library" ? "active" : ""}`} onClick={() => openToolLibrary("audio-library")}><Scissors size={18} /> Audio tools</button>
+        <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
         <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
         <button className={`nav-item nav-category ${activeView === "entertainment" ? "active" : ""}`} onClick={() => setActiveView("entertainment")}><Clapperboard size={18} /> FilmIn & Cricfy</button>
 
@@ -389,11 +397,11 @@ useEffect(() => {
           </div>
         </header>
 
-       {["image-library", "pdf-library", "audio-library", "document-library"].includes(activeView) ? (
+       {["image-library", "pdf-library", "media-library", "document-library"].includes(activeView) ? (
           <section className="tool-library-page">
             <div className="tool-library-heading">
               <span className="tool-library-eyebrow">TOOL LIBRARY</span>
-              <h1>{activeView === "image-library" ? "Image tools" : activeView === "pdf-library" ? "PDF & conversion tools" : activeView === "audio-library" ? "Audio tools" : "Document tools"}</h1>
+              <h1>{activeView === "image-library" ? "Image tools" : activeView === "pdf-library" ? "PDF & conversion tools" : activeView === "media-library" ? "Media tools" : "Document tools"}</h1>
               <p>Select a tool, add your files and start working.</p>
               <div className="tool-library-controls">
                 <label className="tool-library-search">
@@ -506,6 +514,14 @@ useEffect(() => {
         ) : activeView === "audio-cutter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading MP3 Cutter...</div>}>
             <AudioCutter onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "video-editor" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Video Editor...</div>}>
+            <VideoEditor onBack={() => setActiveView("document-library")} />
+          </React.Suspense>
+        ) : activeView === "resume-analyzer" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading ATS Resume Analyzer...</div>}>
+            <ResumeAnalyzer onBack={() => setActiveView("document-library")} />
           </React.Suspense>
         ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>

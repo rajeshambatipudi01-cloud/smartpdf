@@ -25,6 +25,8 @@ type OfficeConfig = Record<string, unknown> & {
   documentType?: string;
 };
 
+type OfficeVersion = { id: string; createdAt: string; reason: string; size: number; name: string };
+
 type OfficeDocument = {
   id: string;
   name: string;
@@ -84,6 +86,30 @@ async function createBlankFile(kind: "word" | "excel"): Promise<File> {
   );
 }
 
+type OfficeTemplate = { id: string; title: string; description: string; kind: "word" | "excel"; rows?: (string | number)[][]; paragraphs?: string[]; };
+const OFFICE_TEMPLATES: OfficeTemplate[] = [
+{ id:"resume",title:"Professional resume",description:"A structured CV with experience and skills sections.",kind:"word",paragraphs:["YOUR NAME","Professional title | email@example.com | +91 00000 00000","PROFESSIONAL SUMMARY","Write a concise summary of your experience and strengths.","WORK EXPERIENCE","Job title — Company | Month Year – Present","• Describe responsibilities and measurable achievements.","EDUCATION","Degree — Institution | Graduation year","SKILLS","Add technical skills, tools and certifications."]},
+{ id:"letter",title:"Business letter",description:"A clean business correspondence layout.",kind:"word",paragraphs:["YOUR NAME","Your address | email@example.com","Date: [Insert date]","To: [Recipient name and title]","Subject: [Enter subject]","Dear [Recipient name],","I am writing regarding [state the purpose].","Provide relevant details, context and requested action.","Sincerely,","[Your name]"]},
+{ id:"minutes",title:"Meeting minutes",description:"Capture attendees, decisions and action items.",kind:"word",paragraphs:["MEETING MINUTES","Meeting: [Meeting title]","Date and time: [Date / time]","Attendees: [Names]","AGENDA","1. [Agenda item]","DISCUSSION NOTES","• [Key discussion point]","DECISIONS","• [Decision and owner]","ACTION ITEMS","• Task: [Description] | Owner: [Name] | Due: [Date]"]},
+{ id:"report",title:"Project report",description:"A report structure for status, risks and milestones.",kind:"word",paragraphs:["PROJECT STATUS REPORT","Project: [Project name]","Reporting period: [Date range]","EXECUTIVE SUMMARY","Summarize overall progress and current project health.","PROGRESS THIS PERIOD","• [Completed milestone or deliverable]","UPCOMING MILESTONES","• [Milestone] — [Target date]","RISKS AND ISSUES","• Risk: [Description] | Impact: [Impact] | Mitigation: [Action]","NEXT STEPS","List next actions, owners and target dates."]},
+{ id:"budget",title:"Monthly budget",description:"Track planned and actual income and expenses.",kind:"excel",rows:[["Category","Planned (₹)","Actual (₹)","Variance (₹)"],["Income",0,0,"=C2-B2"],["Housing",0,0,"=B3-C3"],["Food",0,0,"=B4-C4"],["Transport",0,0,"=B5-C5"],["Utilities",0,0,"=B6-C6"],["Other",0,0,"=B7-C7"],["Total","=SUM(B2:B7)","=SUM(C2:C7)","=C8-B8"]]},
+{ id:"expenses",title:"Expense tracker",description:"Log spending by date, category and payment method.",kind:"excel",rows:[["Date","Description","Category","Payment method","Amount (₹)"],["","","Food","UPI",0],["","","Travel","Card",0],["","","Bills","UPI",0],["","","Shopping","Card",0],["","","Other","Cash",0],["","","","Total","=SUM(E2:E6)"]]},
+{ id:"invoice",title:"Sales invoice",description:"Prepare an itemized invoice with totals.",kind:"excel",rows:[["INVOICE","","",""],["Invoice number","[Enter number]","Date","[Enter date]"],["Bill to","[Customer name]","Due date","[Enter date]"],["Description","Quantity","Unit price (₹)","Amount (₹)"],["Item 1",1,0,"=B5*C5"],["Item 2",1,0,"=B6*C6"],["Item 3",1,0,"=B7*C7"],["","","Subtotal","=SUM(D5:D7)"],["","","Tax (₹)",0],["","","Total (₹)","=D8+D9"]]},
+{ id:"tracker",title:"Project tracker",description:"Monitor tasks, owners, priorities and due dates.",kind:"excel",rows:[["Task","Owner","Priority","Status","Start date","Due date","Notes"],["Define scope","","High","Not started","","",""],["Plan milestones","","High","Not started","","",""],["Implementation","","Medium","Not started","","",""],["Testing","","Medium","Not started","","",""],["Release","","High","Not started","","",""]]}
+];
+async function createOfficeTemplate(template: OfficeTemplate, customName = template.title): Promise<File> {
+ const name=customName.replace(/[^a-z0-9]+/gi," ").trim() || template.title;
+ if(template.kind==="word"){
+  const doc=new Document({sections:[{children:(template.paragraphs||[]).map((line,index)=>new Paragraph({text:line,heading:index===0?"Title":undefined}))}]});
+  return new File([await Packer.toBlob(doc)],name+".docx",{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+ }
+ const workbook=XLSX.utils.book_new(); const sheet=XLSX.utils.aoa_to_sheet(template.rows||[[""]]);
+ sheet["!cols"]=(template.rows?.[0]||[]).map(()=>({wch:22}));
+ XLSX.utils.book_append_sheet(workbook,sheet,"Sheet1");
+ const bytes=XLSX.write(workbook,{bookType:"xlsx",type:"array"});
+ return new File([bytes],name+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -120,6 +146,25 @@ export default function OfficeEditorWorkspace({
   const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState("Waiting for save confirmation");
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [versionPanelOpen, setVersionPanelOpen] = useState(false);
+  const [versions, setVersions] = useState<OfficeVersion[]>([]);
+  const [loadingVersions, setLoadingVersions] = useState(false);
+  const [restoringVersion, setRestoringVersion] = useState<string | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<OfficeTemplate | null>(null);
+  const [templateFileName, setTemplateFileName] = useState("");
+  const [templateCategory, setTemplateCategory] = useState<"all" | "word" | "excel">("all");
+  const [templateSearch, setTemplateSearch] = useState("");
+  const [favoriteTemplateIds, setFavoriteTemplateIds] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem("smartpdf.office.templateFavorites");
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string" && OFFICE_TEMPLATES.some((template) => template.id === id)) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showFavoriteTemplatesOnly, setShowFavoriteTemplatesOnly] = useState(false);
 
 
   const loadDocuments = useCallback(async () => {
@@ -159,6 +204,24 @@ export default function OfficeEditorWorkspace({
     void loadDocuments();
   }, [loadDocuments]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("smartpdf.office.templateFavorites", JSON.stringify(favoriteTemplateIds));
+    } catch {
+      // Favorites remain available for the current session when storage is blocked.
+    }
+  }, [favoriteTemplateIds]);
+
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const warnBeforeExit = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeExit);
+    return () => window.removeEventListener("beforeunload", warnBeforeExit);
+  }, [hasUnsavedChanges]);
 
   useEffect(() => {
     if (!activeDocumentId) return;
@@ -293,6 +356,20 @@ export default function OfficeEditorWorkspace({
     await openFile(await createBlankFile(kind));
   }
 
+  async function createFromTemplate(template: OfficeTemplate) {
+    setSelectedTemplate(template);
+    setTemplateFileName(template.title);
+  }
+
+  async function confirmTemplateCreation() {
+    if (!selectedTemplate || !templateFileName.trim()) return;
+    const template = selectedTemplate;
+    const fileName = templateFileName.trim();
+    setSelectedTemplate(null);
+    setStatus(`Preparing ${fileName}…`);
+    await openFile(await createOfficeTemplate(template, fileName));
+  }
+
 
   const visibleDocuments = documents
     .filter((doc) => {
@@ -377,7 +454,16 @@ export default function OfficeEditorWorkspace({
     try {
       const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/force-save`, { method: "POST" });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Save request failed.");
+      if (!response.ok && data.errorCode === 4) {
+        setSaveStatus("No new changes to save");
+        setHasUnsavedChanges(false);
+        setStatus("ONLYOFFICE reports there are no new changes pending for force-save.");
+        return true;
+      }
+      if (!response.ok) {
+        const code = data.errorCode !== undefined && data.errorCode !== null ? ` (error code ${data.errorCode})` : "";
+        throw new Error((data.error || "Save request failed.") + code);
+      }
       if (data.errorCode && data.errorCode !== 0) throw new Error(`ONLYOFFICE save error: ${data.errorCode}`);
       setSaveStatus("Save requested · waiting for confirmation");
       const before = lastSavedAt;
@@ -389,21 +475,63 @@ export default function OfficeEditorWorkspace({
         if (current.updatedAt && current.updatedAt !== before) {
           setLastSavedAt(current.updatedAt);
           setSaveStatus("Saved");
+          setHasUnsavedChanges(false);
           await loadDocuments();
-          return;
+          return true;
         }
       }
       setSaveStatus("Save requested · confirmation pending");
+      return false;
     } catch (err) {
       setSaveStatus("Save failed");
       setError(err instanceof Error ? err.message : "Could not save document.");
+      return false;
+    }
+  };
+
+  const loadVersions = async () => {
+    if (!activeDocumentId) return;
+    setLoadingVersions(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/versions`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load version history.");
+      setVersions(Array.isArray(data.versions) ? data.versions : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load version history.");
+    } finally {
+      setLoadingVersions(false);
+    }
+  };
+
+  const restoreVersion = async (version: OfficeVersion) => {
+    if (!activeDocumentId || !window.confirm(`Restore the version saved ${new Date(version.createdAt).toLocaleString()}? The current document will first be preserved as a recovery version.`)) return;
+    setRestoringVersion(version.id);
+    setError("");
+    try {
+      const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/versions/${encodeURIComponent(version.id)}/restore`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Restore failed.");
+      const configResponse = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/config`);
+      const nextConfig = await configResponse.json();
+      if (!configResponse.ok) throw new Error(nextConfig.error || "Restored, but the editor could not reload.");
+      setConfig(nextConfig);
+      setLastSavedAt(data.updatedAt || null);
+      setSaveStatus("Previous version restored");
+      await loadVersions();
+      await loadDocuments();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not restore version.");
+    } finally {
+      setRestoringVersion(null);
     }
   };
 
   const renameActiveDocument = async () => {
     if (!activeDocumentId) return;
     const current = documents.find((doc) => doc.id === activeDocumentId);
-    const extension = current?.name.match(/\\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
+    const extension = current?.name.match(/\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
     const proposed = window.prompt("Rename document", current?.name || `Untitled${extension}`);
     if (!proposed || proposed.trim() === current?.name) return;
     try {
@@ -423,11 +551,12 @@ export default function OfficeEditorWorkspace({
   const saveAs = async () => {
     if (!activeDocumentId) return;
     const current = documents.find((doc) => doc.id === activeDocumentId);
-    const extension = current?.name.match(/\\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
+    const extension = current?.name.match(/\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
     const proposed = window.prompt("Save a copy as", `Copy of ${current?.name || `Untitled${extension}`}`);
     if (!proposed?.trim()) return;
     try {
-      await requestSave();
+      const saved = await requestSave();
+      if (!saved) throw new Error("Save confirmation is still pending. Retry Save As after the document is saved.");
       const name = proposed.trim().toLowerCase().endsWith(extension) ? proposed.trim() : proposed.trim() + extension;
       const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/copy`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
@@ -537,8 +666,10 @@ export default function OfficeEditorWorkspace({
         <header className="office-live-header">
           <button
             onClick={() => {
+              if (hasUnsavedChanges && !window.confirm("You have unsaved changes. Leave the editor anyway?")) return;
               setConfig(null);
               setMode(null);
+              setHasUnsavedChanges(false);
               setActiveDocumentId(null);
               setLastSavedAt(null);
               setSaveStatus("No document open");
@@ -560,6 +691,7 @@ export default function OfficeEditorWorkspace({
           <div className="office-editor-actions">
             <button type="button" onClick={() => void requestSave()} disabled={busy || !activeDocumentId}>Save</button>
             <button type="button" onClick={() => void saveAs()} disabled={busy || !activeDocumentId}>Save As</button>
+            <button type="button" onClick={() => { setVersionPanelOpen((open) => !open); if (!versionPanelOpen) void loadVersions(); }} disabled={!activeDocumentId}>Version history</button>
             <button type="button" onClick={() => void renameActiveDocument()} disabled={busy || !activeDocumentId}>Rename</button>
             <button type="button" onClick={() => activeDocumentId && void downloadDocument(activeDocumentId)} disabled={busy || !activeDocumentId}>Download {mode === "excel" ? "XLSX" : "DOCX"}</button>
           </div>
@@ -578,9 +710,11 @@ export default function OfficeEditorWorkspace({
             events_onDocumentStateChange={(event: object) => {
               const state = event as { data?: boolean };
               if (state.data === true) {
+                setHasUnsavedChanges(true);
                 setSaveStatus("Unsaved changes");
               } else if (state.data === false) {
-                setSaveStatus("Saved in editor");
+                setHasUnsavedChanges(false);
+                setSaveStatus("No pending editor changes");
               }
             }}
             events_onError={(event: object) => {
@@ -596,6 +730,26 @@ export default function OfficeEditorWorkspace({
           />
         </div>
 
+        {versionPanelOpen && (
+          <aside className="office-version-panel" aria-label="Document version history">
+            <div className="office-version-heading">
+              <div><strong>Version history</strong><p>Saved document snapshots</p></div>
+              <button type="button" onClick={() => setVersionPanelOpen(false)} aria-label="Close version history">×</button>
+            </div>
+            {loadingVersions ? <p>Loading versions…</p> : versions.length === 0 ? (
+              <p className="office-version-empty">No saved snapshots yet. A snapshot is created when ONLYOFFICE saves a document.</p>
+            ) : (
+              <div className="office-version-list">
+                {versions.map((version) => (
+                  <article className="office-version-item" key={version.id}>
+                    <div><strong>{new Date(version.createdAt).toLocaleString()}</strong><span>{version.reason} · {(version.size / 1024).toFixed(1)} KB</span></div>
+                    <button type="button" disabled={restoringVersion !== null} onClick={() => void restoreVersion(version)}>{restoringVersion === version.id ? "Restoring…" : "Restore"}</button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </aside>
+        )}
         {error && (
           <div className="office-error" role="alert">
             {error}
@@ -682,6 +836,57 @@ export default function OfficeEditorWorkspace({
           />
         </label>
       </div>
+
+      <section className="office-templates" aria-labelledby="office-templates-title">
+        <div className="office-templates-heading"><div><span>START FASTER</span><h2 id="office-templates-title">Template gallery</h2><p>Choose a ready-made Word document or Excel workbook to customize.</p></div></div>
+        <div className="office-template-toolbar">
+          <div className="office-template-tabs" role="group" aria-label="Template category">
+            {(["all","word","excel"] as const).map((category)=><button type="button" key={category} className={templateCategory===category?"active":""} onClick={()=>setTemplateCategory(category)}>{category==="all"?"All templates":category==="word"?"Word":"Excel"}</button>)}
+          </div>
+          <button type="button" className="office-template-favorites-filter" aria-pressed={showFavoriteTemplatesOnly} onClick={()=>setShowFavoriteTemplatesOnly((value)=>!value)}>★ Favorites {showFavoriteTemplatesOnly?"✓":""}</button>
+          <input type="search" value={templateSearch} onChange={(event)=>setTemplateSearch(event.target.value)} placeholder="Search templates…" aria-label="Search templates"/>
+        </div>
+        <div className="office-template-grid">
+          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(!showFavoriteTemplatesOnly||favoriteTemplateIds.includes(template.id))&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).map((template)=><article className="office-template-card" key={template.id}>
+            <button className="office-template-favorite" type="button" aria-label={favoriteTemplateIds.includes(template.id)?"Remove from favorites":"Add to favorites"} aria-pressed={favoriteTemplateIds.includes(template.id)} onClick={()=>setFavoriteTemplateIds((current)=>current.includes(template.id)?current.filter((id)=>id!==template.id):[...current,template.id])}>{favoriteTemplateIds.includes(template.id)?"★":"☆"}</button>
+            <span className={`office-template-icon ${template.kind}`}>{template.kind==="word"?<FileText size={22}/>:<Sheet size={22}/>}</span>
+            <strong>{template.title}</strong><small>{template.description}</small>
+            <span className="office-template-kind">{template.kind==="word"?"Word document":"Excel workbook"}</span>
+            <button className="office-template-use" type="button" disabled={busy} onClick={()=>createFromTemplate(template)}>Preview template →</button>
+          </article>)}
+          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(!showFavoriteTemplatesOnly||favoriteTemplateIds.includes(template.id))&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).length===0&&<p className="office-template-no-results">No templates match this search.</p>}
+        </div>
+      </section>
+
+      {selectedTemplate && (
+        <div className="office-template-overlay" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSelectedTemplate(null);
+        }}>
+          <section className="office-template-dialog" role="dialog" aria-modal="true" aria-labelledby="office-template-dialog-title">
+            <header className="office-template-dialog-heading">
+              <div><span>{selectedTemplate.kind === "word" ? "WORD DOCUMENT" : "EXCEL WORKBOOK"}</span><h2 id="office-template-dialog-title">{selectedTemplate.title}</h2><p>{selectedTemplate.description}</p></div>
+              <button type="button" aria-label="Close preview" onClick={() => setSelectedTemplate(null)}><X size={20}/></button>
+            </header>
+            <label className="office-template-name-label" htmlFor="office-template-name">File name</label>
+            <input id="office-template-name" className="office-template-name-input" value={templateFileName} maxLength={100} onChange={(event) => setTemplateFileName(event.target.value)} />
+            <div className="office-template-preview">
+              {selectedTemplate.kind === "word" ? (
+                <div className="office-template-paper">
+                  {(selectedTemplate.paragraphs || []).map((line,index)=><p className={index===0?"office-preview-title":/^[A-Z][A-Z ]+$/.test(line)?"office-preview-heading":""} key={index}>{line}</p>)}
+                </div>
+              ) : (
+                <div className="office-template-sheet-wrap"><table className="office-template-sheet"><tbody>
+                  {(selectedTemplate.rows || []).map((row,rowIndex)=><tr key={rowIndex}>{row.map((cell,cellIndex)=><td key={cellIndex} className={rowIndex===0?"office-preview-cell-heading":""}>{String(cell)}</td>)}</tr>)}
+                </tbody></table></div>
+              )}
+            </div>
+            <footer className="office-template-dialog-actions">
+              <button type="button" className="office-template-cancel" onClick={() => setSelectedTemplate(null)}>Cancel</button>
+              <button type="button" className="office-template-create" disabled={!templateFileName.trim() || busy} onClick={() => void confirmTemplateCreation()}>Create and open {selectedTemplate.kind === "word" ? "Word" : "Excel"} file</button>
+            </footer>
+          </section>
+        </div>
+      )}
 
       <section className="office-library">
         <div className="office-library-heading">

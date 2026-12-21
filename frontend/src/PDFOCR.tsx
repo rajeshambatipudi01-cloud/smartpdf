@@ -28,6 +28,7 @@ export default function PDFOCR({ onBack }: Props) {
   const [activeMatch, setActiveMatch] = useState(0);
 
   function chooseFile(next?: File) {
+    if (busy) return;
     setError("");
     setResult("");
     setOcrPages([]);
@@ -40,6 +41,8 @@ export default function PDFOCR({ onBack }: Props) {
       setError("Choose a valid PDF file.");
       return;
     }
+    if (next.size === 0) { setError("The selected PDF is empty."); return; }
+    if (next.size > 50 * 1024 * 1024) { setError("PDF OCR is limited to 50 MB per file."); return; }
     setFile(next);
   }
 
@@ -54,6 +57,7 @@ export default function PDFOCR({ onBack }: Props) {
     try {
       setStatus("Opening PDF...");
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      if (pdf.numPages > 100) throw new Error("PDF OCR is limited to 100 pages per file. Split the PDF and process smaller files.");
       worker = await createWorker(language, 1, {
         logger: event => {
           if (event.status === "recognizing text") setStatus("Recognizing text...");
@@ -248,10 +252,10 @@ export default function PDFOCR({ onBack }: Props) {
       </header>
       <section style={{ padding: 24, border: "1px solid var(--border, #dce2ec)", borderRadius: 16, background: "var(--card, #fff)", display: "grid", gap: 18 }}>
         <input ref={inputRef} hidden type="file" accept="application/pdf,.pdf" onChange={event => { chooseFile(event.target.files?.[0]); event.target.value = ""; }} />
-        <button type="button" onClick={() => inputRef.current?.click()} style={{ width: "100%", minHeight: 115, border: "2px dashed #b9c4d8", borderRadius: 14, background: "#f8faff", color: "#334155", cursor: "pointer", display: "grid", placeContent: "center", gap: 8 }}>
+        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} style={{ width: "100%", minHeight: 115, border: "2px dashed #b9c4d8", borderRadius: 14, background: "#f8faff", color: "#334155", cursor: "pointer", display: "grid", placeContent: "center", gap: 8 }}>
           <UploadCloud size={29} />
           <strong>{file ? file.name : "Choose a scanned PDF"}</strong>
-          <span style={{ color: "#78849a" }}>OCR runs locally in your browser</span>
+          <span style={{ color: "#78849a" }}>OCR runs locally · Maximum 50 MB and 100 pages</span>
         </button>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
           <label style={{ display: "grid", gap: 7, fontWeight: 600, fontSize: 14 }}>
