@@ -43,16 +43,43 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   }catch(e){setError(e instanceof Error?e.message:"Could not analyze this file.");}finally{setBusy(false);}
  }
  const download=()=>{if(!report)return;const content=`ATS READINESS REVIEW (HEURISTIC)\nEstimated score: ${report.score}/100\n\nRECOMMENDATIONS\n${report.recommendations.map(x=>"- "+x).join("\n")}\n\nJOB KEYWORDS TO REVIEW\n${report.missing.join(", ")}\n\nEXTRACTED RESUME TEXT\n${report.text}`;const a=document.createElement("a");const u=URL.createObjectURL(new Blob([content],{type:"text/plain"}));a.href=u;a.download="resume-analysis.txt";a.click();URL.revokeObjectURL(u);};
- return <main className="resume-analyzer-page"><header className="ra-header"><button onClick={onBack}><ArrowLeft size={18}/> Back</button><div><h1><FileSearch size={24}/> ATS Resume Analyzer</h1><p>Resume structure, keyword coverage and job-description gap review.</p></div></header>
- <section className="ra-upload"><label><Upload size={22}/> <strong>{resume?resume.name:"Upload resume"}</strong><span>PDF, DOCX or TXT · text-based PDF recommended</span><input type="file" accept=".pdf,.docx,.txt" onChange={e=>{const f=e.target.files?.[0];if(f)run(f);}}/></label>
- <label className="ra-jd">Target job description (optional)<textarea value={jd} onChange={e=>setJd(e.target.value)} placeholder="Paste the job description to compare its keywords with your resume…"/></label>
- <button disabled={!resume||busy} onClick={()=>run()}>{busy?"Analyzing…":"Analyze resume"}</button></section>
- {error&&<p className="ra-error"><AlertCircle size={18}/>{error}</p>}
- {report&&<section className="ra-report"><div className="ra-score"><div><span>Estimated ATS readiness</span><strong>{report.score}<small>/100</small></strong><p>Heuristic screening estimate, not an employer ATS result.</p></div><Target size={34}/></div>
- <h2>Score breakdown</h2>{report.categories.map(c=><div className="ra-category" key={c.name}><div><b>{c.name}</b><strong>{c.score}/{c.max}</strong></div><div className="ra-track"><i style={{width:`${c.score/c.max*100}%`}}/></div><small>{c.reason}</small></div>)}
- <h2>Recommended improvements</h2><ul>{report.recommendations.map(x=><li key={x}><CheckCircle2 size={17}/>{x}</li>)}</ul>
- <h2>Recognized skills</h2><p>{report.keywords.length?report.keywords.join(" · "):"No recognized keywords found yet."}</p>
- {jd.trim()&&<><h2>Job-description keywords to review</h2><p>{report.missing.length?report.missing.join(" · "):"No major keyword gaps detected by this basic comparison."}</p></>}
- <button onClick={download}><Download size={17}/> Download analysis</button></section>}
- <aside className="ra-disclaimer">This is a transparent rule-based estimate, not an AI model or a guarantee of passing an employer’s ATS. Different ATS products parse and rank resumes differently. Scanned PDFs are not OCR-processed in this release.</aside></main>;
+ const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
+ const issueGroups = report ? [
+  { name:"Contact", count:report.categories.find(c=>c.name==="Contact information")?.score === 5 ? 0 : 1, detail:"Contact details and profile links" },
+  { name:"Professional Summary", count:/summary|profile|objective/i.test(report.text) ? 0 : 1, detail:"A clear, targeted opening summary" },
+  { name:"Skills", count:report.categories.find(c=>c.name==="Skills & keywords")?.score === 30 ? 0 : 1, detail:"Relevant skills and job-description keywords" },
+  { name:"Work History", count:report.categories.find(c=>c.name==="Experience relevance")?.score === 25 ? 0 : 1, detail:"Role dates, responsibilities and outcomes" },
+  { name:"Education", count:report.categories.find(c=>c.name==="Education & certifications")?.score === 10 ? 0 : 1, detail:"Education and relevant certifications" },
+ ] : [];
+ return <main className="resume-analyzer-page">
+  <header className="ra-header"><button onClick={onBack}><ArrowLeft size={18}/> Back</button><div><h1><FileSearch size={24}/> ATS Resume Checker</h1><p>Review your resume, identify issues and improve it for a target role.</p></div></header>
+  <section className="ra-upload">
+   <label><Upload size={22}/> <strong>{resume?resume.name:"Upload your resume"}</strong><span>PDF, DOCX or TXT · text-based PDF recommended</span><input type="file" accept=".pdf,.docx,.txt" onChange={e=>{const file=e.target.files?.[0];if(file)run(file);}}/></label>
+   <label className="ra-jd">Target job description (optional)<textarea value={jd} onChange={e=>setJd(e.target.value)} placeholder="Paste the job description to compare keywords and skills…"/></label>
+   <button disabled={!resume||busy} onClick={()=>run()}>{busy?"Analyzing…":"Analyze resume"}</button>
+  </section>
+  {error&&<p className="ra-error"><AlertCircle size={18}/>{error}</p>}
+  {report&&<section className="ra-results">
+   <div className="ra-review-card">
+    <div className="ra-score-card">
+     <h2>Your Resume Check Score</h2>
+     <div className="ra-score-line"><div className="ra-gauge" style={{"--score":report.score} as React.CSSProperties}><strong>{report.score}</strong></div><div><b>{grade}</b><span>RESUME STRENGTH</span></div></div>
+     <button className="ra-fix-button" onClick={()=>document.getElementById("ra-recommendations")?.scrollIntoView({behavior:"smooth"})}>Fix my resume</button>
+     <button className="ra-rescan" onClick={()=>{setReport(null);setError("");}}>Upload &amp; rescan</button>
+     <div className="ra-issue-heading">Review suggestions to see what you can fix.</div>
+     {issueGroups.map(g=><div className={g.count?"ra-issue ra-issue-warning":"ra-issue ra-issue-ok"} key={g.name}><div><b>{g.count?<AlertCircle size={16}/>:<CheckCircle2 size={16}/>} {g.name}</b><span>{g.count?g.count+" issue":"No issues"}</span></div><small>{g.detail}</small></div>)}
+    </div>
+    <div className="ra-suggestions">
+     <div className="ra-suggestion-banner"><b><Target size={18}/> Resume suggestions</b><p>We reviewed your resume and identified areas to improve. Use these recommendations as a checklist.</p></div>
+     <div className="ra-score-breakdown"><h2>Score breakdown</h2>{report.categories.map(c=><div className="ra-category" key={c.name}><div><b>{c.name}</b><strong>{c.score}/{c.max}</strong></div><div className="ra-track"><i style={{width:`${c.score/c.max*100}%`}}/></div><small>{c.reason}</small></div>)}</div>
+     <div className="ra-recommendations" id="ra-recommendations"><h2>Recommended improvements</h2><ul>{report.recommendations.map(x=><li key={x}><CheckCircle2 size={17}/>{x}</li>)}</ul></div>
+     <div className="ra-keywords"><h2>Recognized skills</h2><p>{report.keywords.length?report.keywords.join(" · "):"No recognized keywords found yet."}</p>
+      {jd.trim()&&<><h2>Job-description keywords to review</h2><p>{report.missing.length?report.missing.join(" · "):"No major keyword gaps detected by this basic comparison."}</p></>}
+     </div>
+     <button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button>
+    </div>
+   </div>
+  </section>}
+  <aside className="ra-disclaimer">This is a rule-based estimate, not an AI model or a guarantee of passing an employer’s ATS. Different ATS products parse and rank resumes differently. Scanned PDFs are not OCR-processed in this release.</aside>
+ </main>;
 }
