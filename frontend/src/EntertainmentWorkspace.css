@@ -118,3 +118,11 @@
 .entertainment-stream-list small{margin-top:4px;color:var(--sa-muted,#78859a);font-size:10px}
 .entertainment-stream-list button svg{flex-shrink:0;color:var(--sa-accent,#315de8)}
 @media(max-width:600px){.entertainment-stream-list{grid-template-columns:1fr}}
+
+/* Multi-sport catalogue filters */
+.entertainment-sport-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}
+.entertainment-sport-filter button{padding:9px 14px;border:1px solid var(--sa-border,#e3e8f1);border-radius:999px;background:var(--sa-card,#fff);color:var(--sa-muted,#78859a);font-size:12px;font-weight:700;cursor:pointer}
+.entertainment-sport-filter button.active{border-color:var(--sa-accent,#315de8);background:var(--sa-accent-soft,#edf2ff);color:var(--sa-accent,#315de8)}
+.entertainment-stream-filters{display:flex;justify-content:flex-end;margin-top:12px}
+.entertainment-stream-filters label{display:flex;align-items:center;gap:8px;color:var(--sa-muted,#78859a);font-size:11px}
+.entertainment-stream-filters select{max-width:190px;padding:8px 10px;border:1px solid var(--sa-border,#e3e8f1);border-radius:8px;background:var(--sa-bg,#f5f7fb);color:inherit}
