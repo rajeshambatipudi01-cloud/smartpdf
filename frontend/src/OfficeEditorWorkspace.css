@@ -794,3 +794,38 @@
     overflow: auto !important;
   }
 }
+
+
+/* In-editor SmartPDF document actions */
+.office-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-left: auto;
+}
+.office-editor-actions button {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid #52627c;
+  border-radius: 7px;
+  background: #202f4c;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.office-editor-actions button:hover:not(:disabled) { background: #31466a; }
+.office-editor-actions button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .office-editor-actions {
+    order: 4;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .office-editor-actions button { flex: 0 0 auto; min-height: 38px; }
+}
