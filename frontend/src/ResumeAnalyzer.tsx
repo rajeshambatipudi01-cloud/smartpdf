@@ -6,7 +6,7 @@ import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 import { jsPDF } from "jspdf";
 
 type BulletSuggestion = { original:string; issue:string; prompt:string };
-type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[]; jobMatch:number|null; formattingWarnings:string[] };
+type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; matchedKeywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[]; jobMatch:number|null; formattingWarnings:string[] };
 const terms=["aws","azure","gcp","kubernetes","docker","terraform","ansible","jenkins","github actions","ci/cd","linux","python","javascript","typescript","react","node.js","sql","api","microservices","devops","devsecops","monitoring","prometheus","grafana","security","automation","agile","communication","leadership"];
 const has=(s:string, re:RegExp)=>re.test(s);
 function analyse(text:string, jd:string):Report {
@@ -14,9 +14,9 @@ function analyse(text:string, jd:string):Report {
  const contact=Number(has(t,/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i))+Number(has(t,/(\+?\d[\d ()-]{8,}\d)/));
  const sections=["experience","work history","employment","education","skills","technical skills","projects","certifications"].filter(x=>t.includes(x)).length;
  const skills=terms.filter(k=>t.includes(k)); const jdTerms=Array.from(new Set((jd.toLowerCase().match(/[a-z][a-z0-9+#./-]{2,}/g)||[]).filter(x=>!["the","and","for","with","you","will","our","are","this","that","from","have","your","years","experience","work","role","required","skills"].includes(x))));
- const missing=jdTerms.filter(k=>!t.includes(k)).slice(0,18);
- const matchedTerms=jdTerms.filter(k=>t.includes(k)).length;
- const jobMatch=jd.trim()?Math.round((matchedTerms/Math.max(jdTerms.length,1))*100):null;
+ const matchedKeywords=jdTerms.filter(k=>t.includes(k));
+ const missing=jdTerms.filter(k=>!t.includes(k));
+ const jobMatch=jd.trim()?Math.round((matchedKeywords.length/Math.max(jdTerms.length,1))*100):null;
  const formattingWarnings:string[]=[];
  if(/\t{2,}|\s{4,}\S/.test(text)) formattingWarnings.push("Possible multi-column or manually spaced text detected. Confirm the document reads correctly from top to bottom.");
  if((text.match(/\|/g)||[]).length>8) formattingWarnings.push("Many pipe separators detected. Avoid using text tables to align resume content.");
@@ -48,7 +48,7 @@ function analyse(text:string, jd:string):Report {
  if(!has(t,/experience|employment|work history/i)) recommendations.push("Add a reverse-chronological work experience section with role, employer and dates.");
  if(jd.trim() && missing.length) recommendations.push("Review the job description keywords below and add only the skills you genuinely have, with evidence in experience or projects.");
  if(!recommendations.length) recommendations.push("Keep the resume tailored to each role and verify dates, titles and contact details before applying.");
- return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing,bulletSuggestions,jobMatch,formattingWarnings};
+ return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,matchedKeywords,missing,bulletSuggestions,jobMatch,formattingWarnings};
 }
 
 type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
@@ -254,7 +254,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
       ["Projects & certifications",structured.projects,"State your contribution, technology and outcome; include only earned credentials."]
      ].map(([name,value,tip])=><div key={name}><b>{name}</b><span>{String(value).trim()?"Detected":"Needs review"}</span><small>{tip}</small></div>)}</div>
      <div className="ra-keywords"><h2>Recognized skills</h2><p>{report.keywords.length?report.keywords.join(" · "):"No recognized keywords found yet."}</p>
-      {jd.trim()&&<><h2>Job-description keywords to review</h2><p>{report.missing.length?report.missing.join(" · "):"No major keyword gaps detected by this basic comparison."}</p></>}
+      {jd.trim()&&<><h2>Matched job-description keywords ({report.matchedKeywords.length})</h2><p className="ra-keyword-match">{report.matchedKeywords.length?report.matchedKeywords.join(" · " ):"No matching keywords detected."}</p><h2>Missing job-description keywords ({report.missing.length})</h2><p className="ra-keyword-missing">{report.missing.length?report.missing.join(" · "):"No keyword gaps detected by this basic comparison."}</p><small>Keyword overlap is a simple text comparison. It does not understand context, synonyms, proficiency or whether a skill is genuinely demonstrated.</small></>}
      </div>
      <div className="ra-version-tools"><h2>Resume versions</h2><p>{versions.length} locally saved revision(s) in this browser.</p><button type="button" onClick={saveVersion} disabled={!draft.trim()}>Save current version</button>{versions.length>0&&<button type="button" onClick={()=>{const previous=versions[versions.length-1];setDraft(previous);setStructured(extractResumeSections(previous));setReport(analyse(previous,jd));setEditing(true);}}>Restore latest saved version</button>}</div>
      <div className="ra-download-row"><button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button><button className="ra-download" onClick={downloadImproved}><Download size={17}/> Export improved DOCX</button><button className="ra-download" onClick={downloadPDF}><Download size={17}/> Export improved PDF</button></div>
