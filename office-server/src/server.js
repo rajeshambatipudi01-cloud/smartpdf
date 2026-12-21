@@ -4,7 +4,7 @@ import cors from "cors";
 import multer from "multer";
 import jwt from "jsonwebtoken";
 import { randomUUID, createHash } from "node:crypto";
-import { mkdir, readFile, writeFile, readdir, rename, rm, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, readdir, rename, rm, stat, copyFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -232,6 +232,83 @@ app.get("/api/documents/:id/config", async (req, res) => {
   res.json(config);
 });
 
+// Version history: each saved callback stores an immutable copy of the previous file.
+const versionsDir = (id) => path.join(storageDir, id, "versions");
+async function createVersionSnapshot(meta, reason = "Autosave") {
+  const sourcePath = dataPath(meta.id, meta.name);
+  try { await stat(sourcePath); } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+  const id = randomUUID();
+  const directory = versionsDir(meta.id);
+  await mkdir(directory, { recursive: true });
+  const fileName = `${id}${path.extname(meta.name)}`;
+  const snapshotPath = path.join(directory, fileName);
+  await copyFile(sourcePath, snapshotPath);
+  const snapshot = {
+    id,
+    documentId: meta.id,
+    name: meta.name,
+    size: (await stat(snapshotPath)).size,
+    createdAt: new Date().toISOString(),
+    reason,
+    fileName,
+  };
+  await writeFile(path.join(directory, `${id}.json`), JSON.stringify(snapshot, null, 2));
+  return snapshot;
+}
+
+app.get("/api/documents/:id/versions", async (req, res) => {
+  const meta = await getMeta(req.params.id);
+  if (!meta) return res.status(404).json({ error: "Document not found." });
+  try {
+    const directory = versionsDir(meta.id);
+    await mkdir(directory, { recursive: true });
+    const entries = await readdir(directory);
+    const versions = [];
+    for (const entry of entries.filter((name) => name.endsWith(".json"))) {
+      try { versions.push(JSON.parse(await readFile(path.join(directory, entry), "utf8"))); } catch {}
+    }
+    versions.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return res.json({ versions, total: versions.length });
+  } catch (error) {
+    console.error("[Office versions] Failed:", error.message);
+    return res.status(500).json({ error: "Could not load version history." });
+  }
+});
+
+// Restore an earlier snapshot. First preserve the current file as a recovery point.
+app.post("/api/documents/:id/versions/:versionId/restore", async (req, res) => {
+  try {
+    const meta = await getMeta(req.params.id);
+    if (!meta) return res.status(404).json({ error: "Document not found." });
+    if (!/^[a-f0-9-]{36}$/i.test(req.params.versionId)) {
+      return res.status(400).json({ error: "Invalid version ID." });
+    }
+    const directory = versionsDir(meta.id);
+    const snapshotPath = path.join(directory, `${req.params.versionId}${path.extname(meta.name)}`);
+    const snapshotMetaPath = path.join(directory, `${req.params.versionId}.json`);
+    let snapshot;
+    try { snapshot = JSON.parse(await readFile(snapshotMetaPath, "utf8")); }
+    catch { return res.status(404).json({ error: "Version not found." }); }
+    if (snapshot.documentId !== meta.id || snapshot.fileName !== path.basename(snapshotPath)) {
+      return res.status(400).json({ error: "Version does not belong to this document." });
+    }
+    await createVersionSnapshot(meta, "Before restore");
+    const bytes = await readFile(snapshotPath);
+    await writeFile(dataPath(meta.id, meta.name), bytes);
+    meta.size = bytes.length;
+    meta.updatedAt = new Date().toISOString();
+    delete meta.editorKey;
+    await saveMeta(meta);
+    return res.json({ success: true, restoredVersionId: snapshot.id, updatedAt: meta.updatedAt, size: meta.size });
+  } catch (error) {
+    console.error("[Office restore] Failed:", error.message);
+    return res.status(500).json({ error: "Could not restore this document version." });
+  }
+});
+
 // Request an ONLYOFFICE force-save while the editor remains open.
 app.post("/api/documents/:id/force-save", async (req, res) => {
   try {
@@ -353,6 +430,7 @@ app.post("/api/documents/:id/callback", async (req, res) => {
     }
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.length > 50 * 1024 * 1024) return res.status(413).json({ error: "Saved document exceeds 50 MB." });
+    await createVersionSnapshot(meta, "Autosave");
     await writeFile(dataPath(meta.id, meta.name), bytes);
     meta.size = bytes.length;
     meta.updatedAt = new Date().toISOString();
