@@ -1091,3 +1091,18 @@
   .office-template-dialog-actions { display:grid; grid-template-columns:1fr; }
   .office-template-dialog-actions button { width:100%; }
 }
+
+
+/* Template category, search and favorites controls */
+.office-template-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:20px 0 14px; }
+.office-template-tabs { display:flex; flex-wrap:wrap; gap:6px; }
+.office-template-tabs button { min-height:35px; padding:7px 12px; border:1px solid #dbe2ea; border-radius:8px; background:#fff; color:#475569; font-size:12px; font-weight:650; cursor:pointer; }
+.office-template-tabs button.active { border-color:#2563eb; background:#eff6ff; color:#1d4ed8; }
+.office-template-toolbar > input { width:min(260px,100%); min-height:36px; box-sizing:border-box; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; color:#172033; background:#fff; font:inherit; font-size:12px; }
+.office-template-card { position:relative; }
+.office-template-favorite { position:absolute; top:10px; right:10px; width:30px; height:30px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; color:#d28a12; font-size:20px; line-height:1; cursor:pointer; }
+.office-template-kind { color:#64748b; font-size:10px; font-weight:650; }
+.office-template-card .office-template-use { padding:0; border:0; background:transparent; text-align:left; cursor:pointer; }
+.office-template-card .office-template-use:disabled { opacity:.5; cursor:wait; }
+.office-template-no-results { grid-column:1/-1; margin:8px 0; color:#64748b; font-size:13px; }
+@media(max-width:650px) { .office-template-toolbar { align-items:stretch; } .office-template-toolbar > input { width:100%; } }
