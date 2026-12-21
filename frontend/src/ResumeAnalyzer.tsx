@@ -32,7 +32,8 @@ function analyse(text:string, jd:string):Report {
  return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing};
 }
 export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
- type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };\n const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""});
+ type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
+ const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""});
  async function run(file?:File) {
   const f=file||resume;if(!f)return;setResume(f);setBusy(true);setError("");setReport(null);
   try {let text="";
