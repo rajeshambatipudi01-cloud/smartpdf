@@ -16,3 +16,55 @@
 .entertainment-section-heading{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px}.entertainment-section-heading h2{margin:0;font-size:18px}.entertainment-section-heading p{margin:4px 0 0;color:var(--sa-muted,#78859a);font-size:12px}.entertainment-date{font-size:11px;color:var(--sa-muted,#78859a)}
 .entertainment-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.entertainment-category-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:125px;padding:15px;border:1px solid var(--sa-border,#e3e8f1);border-radius:13px;background:var(--sa-card,#fff);color:inherit;text-align:left;cursor:pointer}.entertainment-category-card>span{color:#8060d8}.entertainment-category-card small{color:var(--sa-muted,#78859a);font-size:11px}.entertainment-empty{grid-column:1/-1;color:var(--sa-muted,#78859a)}.entertainment-footer{margin-top:24px;color:var(--sa-muted,#78859a);font-size:10px;text-align:center}
 @media(max-width:760px){.entertainment-page{padding:15px 12px 28px}.entertainment-header{flex-wrap:wrap}.entertainment-brand{order:-1;width:100%}.entertainment-status{font-size:10px}.entertainment-intro{align-items:stretch;flex-direction:column}.entertainment-search{width:100%}.entertainment-controls{align-items:flex-start;flex-direction:column}.entertainment-switcher{margin:18px 0}.entertainment-switcher button{padding:12px 9px}.entertainment-feature{align-items:flex-start;padding:15px}.entertainment-feature h2{font-size:16px}.entertainment-player-screen{min-height:205px}.entertainment-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Mobile interaction and overflow fixes for the entertainment workspace. */
+.entertainment-page {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+.entertainment-page *,
+.entertainment-page *::before,
+.entertainment-page *::after { box-sizing: border-box; }
+.entertainment-header,
+.entertainment-intro,
+.entertainment-controls,
+.entertainment-content { min-width: 0; max-width: 100%; }
+.entertainment-switcher {
+  position: relative;
+  z-index: 20;
+  width: min(100%, 620px);
+  min-width: 0;
+  pointer-events: auto;
+}
+.entertainment-switcher button {
+  position: relative;
+  z-index: 21;
+  min-width: 0;
+  width: 100%;
+  min-height: 54px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.entertainment-switcher button > span { min-width: 0; }
+.entertainment-intro > div { min-width: 0; }
+.entertainment-intro h1,
+.entertainment-intro p,
+.entertainment-feature h2,
+.entertainment-feature p { overflow-wrap: anywhere; }
+.entertainment-category-grid { min-width: 0; }
+.entertainment-category-card { min-width: 0; }
+@media (max-width: 760px) {
+  .entertainment-page { padding-left: 12px; padding-right: 12px; }
+  .entertainment-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .entertainment-switcher button { gap: 7px; padding: 12px 8px; }
+  .entertainment-feature { min-width: 0; }
+  .entertainment-feature > div:last-child { min-width: 0; }
+  .entertainment-player { width: 100%; max-width: 100%; }
+  .entertainment-player-note p { overflow-wrap: anywhere; }
+  .entertainment-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
