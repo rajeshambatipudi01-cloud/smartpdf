@@ -114,8 +114,16 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
    setDraft(saved.draft);setStructured(sections);setReport(analyse(saved.draft,jd));setEditing(true);setError("");
   } catch { setError("The locally saved resume draft could not be restored."); }
  };
+ const clearSelectedResume=()=>{
+  setResume(null);setReport(null);setError("");
+ };
  async function run(file?:File) {
-  const f=file||resume;if(!f)return;setResume(f);setBusy(true);setError("");setReport(null);
+  const f=file||resume;if(!f)return;
+  const extension=f.name.toLowerCase().split(".").pop();
+  if(!["pdf","docx","txt"].includes(extension||"")){setError("Unsupported file type. Choose a PDF, DOCX or TXT resume.");return;}
+  if(f.size>10*1024*1024){setError("Resume file exceeds the 10 MB limit. Upload a smaller file.");return;}
+  if(f.size===0){setError("The selected file is empty. Choose another resume.");return;}
+  setResume(f);setBusy(true);setError("");setReport(null);
   try {let text="";
    if(f.name.toLowerCase().endsWith(".pdf")){const data=await f.arrayBuffer();const doc=await pdfjs.getDocument({data}).promise;for(let p=1;p<=doc.numPages;p++){const page=await doc.getPage(p);const content=await page.getTextContent();text+=(content.items as Array<{str?:string}>).map(x=>x.str||"").join(" ")+"\n";}}
    else if(f.name.toLowerCase().endsWith(".docx")){const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});text=result.value;}
@@ -255,7 +263,8 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   <header className="ra-header"><button onClick={onBack}><ArrowLeft size={18}/> Back</button><div><h1><FileSearch size={24}/> ATS Resume Checker</h1><p>Review your resume, identify issues and improve it for a target role.</p></div></header>
   <section className="ra-upload">
    {hasRecovery&&<div className="ra-recovery"><span>A locally autosaved resume draft is available in this browser.</span><div><button type="button" onClick={restoreAutosave}>Restore saved draft</button><button type="button" className="ra-recovery-clear" onClick={clearAutosave}>Clear saved copy</button></div></div>}
-   <label><Upload size={22}/> <strong>{resume?resume.name:"Upload your resume"}</strong><span>PDF, DOCX or TXT · text-based PDF recommended</span><input type="file" accept=".pdf,.docx,.txt" onChange={e=>{const file=e.target.files?.[0];if(file)run(file);}}/></label>
+   <label className="ra-file-picker"><Upload size={22}/> <strong>{resume?resume.name:"Upload your resume"}</strong><span>PDF, DOCX or TXT · maximum 10 MB · text-based PDF recommended</span><input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={e=>{const file=e.target.files?.[0];if(file)run(file);e.currentTarget.value="";}}/></label>
+   {resume&&<button type="button" className="ra-clear-file" onClick={clearSelectedResume} disabled={busy}>Remove selected file</button>}
    <label className="ra-jd">Target job description (optional)<textarea value={jd} onChange={e=>{const value=e.target.value;setJd(value);setReport(previous=>previous?analyse(previous.text,value):previous);}} placeholder="Paste the job description to compare keywords and skills…"/></label>
    <button disabled={!resume||busy} onClick={()=>run()}>{busy?"Analyzing…":"Analyze resume"}</button>
   </section>
