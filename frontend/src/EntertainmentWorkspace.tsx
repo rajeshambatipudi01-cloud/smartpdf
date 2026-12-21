@@ -204,6 +204,7 @@ function CricfyWorkspace() {
             {playerError && <p className="entertainment-player-error"><CircleAlert size={15} />{playerError}</p>}
             <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Only use streams authorized for playback in this app. DRM and subscription controls are not bypassed.</p></div>
         </div>}
+        </>}
         {activeTab === "Categories" && <section className="cricfy-category-grid" aria-label="Browse categories">{["Sports", "News", "Discovery", "India", "Pakistan", "Bangladesh", "Kids", "Movies", "Music"].map((category) => <button type="button" key={category} onClick={() => setActiveTab("Sports")}><span>{category === "Sports" ? <Trophy size={18} /> : category === "Movies" ? <Clapperboard size={18} /> : <Tv size={18} />}</span>{category}</button>)}</section>}
       </section>
     </>
