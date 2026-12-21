@@ -199,12 +199,12 @@ function CricfyWorkspace() {
           </>}
         {activeTab === "Categories" && <section className="cricfy-category-grid" aria-label="Browse categories">{["Sports", "News", "Discovery", "India", "Pakistan", "Bangladesh", "Kids", "Movies", "Music"].map((category) => <button type="button" key={category} onClick={() => setActiveTab("Sports")}><span>{category === "Sports" ? <Trophy size={18} /> : category === "Movies" ? <Clapperboard size={18} /> : <Tv size={18} />}</span>{category}</button>)}</section>}
       </section>
-        <div className="entertainment-player">
+        {activeTab === "Sports" && <div className="entertainment-player">
           <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live sports stream" className={activeStream ? "is-active" : "is-idle"} onError={() => setPlayerError("The stream could not be loaded. Verify the URL, provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live sports player</strong><span>Select a channel or connect an authorized HLS, DASH or direct video stream</span></div>}</div>
           <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://your-authorized-provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
             {playerError && <p className="entertainment-player-error"><CircleAlert size={15} />{playerError}</p>}
             <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Only use streams authorized for playback in this app. DRM and subscription controls are not bypassed.</p></div>
-        </div>
+        </div>}
       </section>
     </>
   );
