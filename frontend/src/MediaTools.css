@@ -30,3 +30,23 @@
 .ra-track{height:8px;background:#edf1f6;border-radius:8px;margin:7px 0}.ra-track i{display:block;height:100%;background:#315de8;border-radius:8px}
 .ra-report ul{padding:0;list-style:none;display:grid;gap:12px}.ra-report li{display:flex;gap:9px;line-height:1.5}.ra-report li svg{flex-shrink:0;color:#21845b}
 @media(max-width:640px){.video-editor-page,.resume-analyzer-page{padding:18px 12px}.video-editor-header,.ra-header{align-items:flex-start;gap:10px}.video-editor-header h1,.ra-header h1{font-size:20px}.ve-trim label{grid-template-columns:55px 55px 1fr}.ve-file{display:grid}.ra-score strong{font-size:40px}}
+
+/* ATS checker report layout */
+.ra-results{margin-top:20px}.ra-review-card{display:grid;grid-template-columns:minmax(270px,350px) minmax(0,1fr);gap:20px;align-items:start}
+.ra-score-card,.ra-score-breakdown,.ra-recommendations,.ra-keywords{background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:20px}
+.ra-score-card h2{font-family:Georgia,serif;color:#12365d;font-size:21px;margin:5px 0 24px}
+.ra-score-line{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.ra-gauge{--score:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#078d83 calc(var(--score)*1%),#dcefeb 0);position:relative;flex-shrink:0}
+.ra-gauge:before{content:"";position:absolute;inset:9px;border-radius:50%;background:white}
+.ra-gauge strong{position:relative;font-size:27px;color:#15375c}
+.ra-score-line>div:last-child{display:grid;gap:8px}.ra-score-line>div:last-child b{font-size:20px;color:#15375c}.ra-score-line>div:last-child span{font-size:12px;font-weight:800;color:#078d83;background:#e5f5f1;border-radius:20px;padding:7px 10px}
+.ra-fix-button{width:100%;border:0;border-radius:24px;padding:13px;background:#078d91;color:white;font-weight:700;font-size:15px}
+.ra-rescan{display:block;margin:10px auto 22px;border:0;background:transparent;color:#12365d;text-decoration:underline;font-weight:700;padding:6px}
+.ra-issue-heading{border-top:1px solid #e5e8ee;padding-top:22px;font-weight:700;color:#15375c;margin-bottom:12px}
+.ra-issue{padding:12px 10px;border-radius:8px;margin:7px 0}.ra-issue>div{display:flex;align-items:center;justify-content:space-between;gap:8px}.ra-issue b{display:flex;align-items:center;gap:8px}.ra-issue span{font-size:12px;font-weight:700}.ra-issue small{display:block;margin:6px 0 0 24px;color:#68778b}
+.ra-issue-warning{background:#fff0ef;color:#9e312c}.ra-issue-ok{background:#edf8f3;color:#147a58}
+.ra-suggestions{display:grid;gap:16px;min-width:0}.ra-suggestion-banner{background:#fff3d9;border:1px solid #f0cf7c;border-radius:10px;padding:18px;color:#17375d}.ra-suggestion-banner b{display:flex;align-items:center;gap:8px}.ra-suggestion-banner p{margin:8px 0 0}
+.ra-score-breakdown h2,.ra-recommendations h2,.ra-keywords h2{font-size:18px;color:#17375d;margin:0 0 15px}
+.ra-recommendations ul{padding:0;list-style:none;display:grid;gap:12px}.ra-recommendations li{display:flex;gap:9px;line-height:1.5}.ra-recommendations li svg{flex-shrink:0;color:#18845e}
+.ra-download{display:flex;align-items:center;gap:8px;justify-self:start;background:#315de8;color:white;border:0;border-radius:9px;padding:11px 16px}
+@media(max-width:760px){.ra-review-card{grid-template-columns:1fr}.ra-score-card{max-width:none}.ra-score-breakdown,.ra-recommendations,.ra-keywords{padding:15px}}
