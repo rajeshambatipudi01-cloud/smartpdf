@@ -30,7 +30,7 @@ export default function VideoEditor({ onBack }: { onBack: () => void }) {
   async function exportClip() {
     const video = videoRef.current;
     if (!video || !file || !Number.isFinite(end) || end <= start) { setMessage("Choose a valid start and end time."); return; }
-    const capture = video.captureStream?.();
+    const capture = (video as HTMLVideoElement & { captureStream?: () => MediaStream }).captureStream?.();
     if (!capture || typeof MediaRecorder === "undefined") {
       setMessage("This browser does not support in-browser video capture. Use a current Chrome or Edge browser.");
       return;
