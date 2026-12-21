@@ -149,7 +149,9 @@ export default function OfficeEditorWorkspace({
   const [versionPanelOpen, setVersionPanelOpen] = useState(false);
   const [versions, setVersions] = useState<OfficeVersion[]>([]);
   const [loadingVersions, setLoadingVersions] = useState(false);
-  const [restoringVersion, setRestoringVersion] = useState<string | null>(null);\n  const [selectedTemplate, setSelectedTemplate] = useState<OfficeTemplate | null>(null);\n  const [templateFileName, setTemplateFileName] = useState("");
+  const [restoringVersion, setRestoringVersion] = useState<string | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<OfficeTemplate | null>(null);
+  const [templateFileName, setTemplateFileName] = useState("");
 
 
   const loadDocuments = useCallback(async () => {
