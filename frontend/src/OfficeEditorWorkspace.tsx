@@ -383,7 +383,10 @@ export default function OfficeEditorWorkspace({
     try {
       const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/force-save`, { method: "POST" });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Save request failed.");
+      if (!response.ok) {
+        const code = data.errorCode !== undefined && data.errorCode !== null ? ` (error code ${data.errorCode})` : "";
+        throw new Error((data.error || "Save request failed.") + code);
+      }
       if (data.errorCode && data.errorCode !== 0) throw new Error(`ONLYOFFICE save error: ${data.errorCode}`);
       setSaveStatus("Save requested · waiting for confirmation");
       const before = lastSavedAt;
