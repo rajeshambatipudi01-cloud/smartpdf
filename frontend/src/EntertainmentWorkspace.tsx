@@ -33,7 +33,7 @@ export default function EntertainmentWorkspace({ onBack }: { onBack: () => void 
   );
 
   return (
-    <main className="entertainment-page">
+    <section className="entertainment-page">
       <header className="entertainment-header">
         <button className="entertainment-back" type="button" onClick={onBack}>
           <ArrowLeft size={17} /> Back to SmartPDF
@@ -121,6 +121,6 @@ export default function EntertainmentWorkspace({ onBack }: { onBack: () => void 
         </div>
       </section>
       <footer className="entertainment-footer">FilmIn and Cricfy are separate reference applications. Their APKs are not executed by this web workspace.</footer>
-    </main>
+    </section>
   );
 }
