@@ -58,7 +58,7 @@ function CricfyWorkspace() {
     const video = videoRef.current;
     if (!video || !activeStream) return;
     let hls: Hls | null = null;
-    let dash: ReturnType<typeof MediaPlayer> | null = null;
+    let dash: ReturnType<ReturnType<typeof MediaPlayer>["create"]> | null = null;
     let disposed = false;
     const url = activeStream.split("?")[0].toLowerCase();
 
