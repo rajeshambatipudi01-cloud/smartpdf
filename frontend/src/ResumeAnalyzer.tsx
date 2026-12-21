@@ -5,7 +5,7 @@ import mammoth from "mammoth";
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from "docx";
 
 type BulletSuggestion = { original:string; issue:string; prompt:string };
-type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[] };
+type Report = { score:number; text:string; categories:{name:string;score:number;max:number;reason:string}[]; recommendations:string[]; keywords:string[]; missing:string[]; bulletSuggestions:BulletSuggestion[]; jobMatch:number|null; formattingWarnings:string[] };
 const terms=["aws","azure","gcp","kubernetes","docker","terraform","ansible","jenkins","github actions","ci/cd","linux","python","javascript","typescript","react","node.js","sql","api","microservices","devops","devsecops","monitoring","prometheus","grafana","security","automation","agile","communication","leadership"];
 const has=(s:string, re:RegExp)=>re.test(s);
 function analyse(text:string, jd:string):Report {
@@ -14,6 +14,13 @@ function analyse(text:string, jd:string):Report {
  const sections=["experience","work history","employment","education","skills","technical skills","projects","certifications"].filter(x=>t.includes(x)).length;
  const skills=terms.filter(k=>t.includes(k)); const jdTerms=Array.from(new Set((jd.toLowerCase().match(/[a-z][a-z0-9+#./-]{2,}/g)||[]).filter(x=>!["the","and","for","with","you","will","our","are","this","that","from","have","your","years","experience","work","role","required","skills"].includes(x))));
  const missing=jdTerms.filter(k=>!t.includes(k)).slice(0,18);
+ const jobMatch=jd.trim()?Math.round(((jdTerms.length-missing.length)/Math.max(jdTerms.length,1))*100):null;
+ const formattingWarnings:string[]=[];
+ if(/\t{2,}|\s{4,}\S/.test(text)) formattingWarnings.push("Possible multi-column or manually spaced text detected. Confirm the document reads correctly from top to bottom.");
+ if((text.match(/\|/g)||[]).length>8) formattingWarnings.push("Many pipe separators detected. Avoid using text tables to align resume content.");
+ if(/page\s*\d+\s*(of|\/)\s*\d+/i.test(text)) formattingWarnings.push("Page numbering or repeated page furniture detected. Keep essential contact details in the document body.");
+ if((text.match(/\n/g)||[])/Math.max(wordCount,1)>0.12) formattingWarnings.push("High line-break density detected. Check for fragmented text extraction and unusual layout.");
+ if(!formattingWarnings.length) formattingWarnings.push("No obvious text-layout warning was detected. This text-only check cannot reliably inspect columns, tables, fonts or headers in the original file.");
  const keywordScore=Math.min(30,Math.round((skills.length/12)*30));
  const experienceScore=Math.min(25,(has(t,/\b(19|20)\d{2}\b/) ? 12:4)+(has(t,/experience|employment|project/i)?8:0)+(has(t,/led|managed|built|implemented|delivered|improved/i)?5:0));
  const formattingScore=Math.min(20,(wordCount>=180&&wordCount<=1200?10:wordCount>=80?6:2)+(sections>=6?10:sections*1.5));
@@ -39,7 +46,7 @@ function analyse(text:string, jd:string):Report {
  if(!has(t,/experience|employment|work history/i)) recommendations.push("Add a reverse-chronological work experience section with role, employer and dates.");
  if(jd.trim() && missing.length) recommendations.push("Review the job description keywords below and add only the skills you genuinely have, with evidence in experience or projects.");
  if(!recommendations.length) recommendations.push("Keep the resume tailored to each role and verify dates, titles and contact details before applying.");
- return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing,bulletSuggestions};
+ return {score:categories.reduce((n,c)=>n+c.score,0),text, categories,recommendations,keywords:skills,missing,bulletSuggestions,jobMatch,formattingWarnings};
 }
 
 type ResumeSections = { name:string; contact:string; summary:string; skills:string; experience:string; education:string; projects:string };
@@ -74,7 +81,7 @@ function extractResumeSections(text:string):ResumeSections {
 }
 
 export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
- const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""});
+ const [resume,setResume]=useState<File|null>(null),[jd,setJd]=useState(""),[busy,setBusy]=useState(false),[report,setReport]=useState<Report|null>(null),[error,setError]=useState(""),[editing,setEditing]=useState(false),[draft,setDraft]=useState(""),[structured,setStructured]=useState<ResumeSections>({name:"",contact:"",summary:"",skills:"",experience:"",education:"",projects:""}),[versions,setVersions]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("smartpdf.resume.versions")||"[]") as string[];}catch{return [];}}),[template,setTemplate]=useState("classic");
  async function run(file?:File) {
   const f=file||resume;if(!f)return;setResume(f);setBusy(true);setError("");setReport(null);
   try {let text="";
@@ -94,13 +101,15 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
   const lines = draft.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const headingNames = /^(summary|professional summary|profile|objective|skills|technical skills|experience|work history|employment|education|projects|certifications|certificates)$/i;
   const children = lines.map(line => new Paragraph({ heading: headingNames.test(line) ? HeadingLevel.HEADING_2 : undefined, spacing: { after: 100 }, children: [new TextRun({ text: line, bold: headingNames.test(line) })] }));
-  const doc = new Document({ sections: [{ properties: {}, children }] });
+  const doc = new Document({ styles: { default: { document: { run: { font: "Arial", size: 21, color: "26364A" }, paragraph: { spacing: { after: 120 } } }, heading2: { run: { font: "Arial", size: 25, bold: true, color: "17375D" }, paragraph: { spacing: { before: 220, after: 100 } } } }, sections: [{ properties: { page: { margin: { top: 720, right: 900, bottom: 720, left: 900 } } }, children }] });
   const blob = await Packer.toBlob(doc);
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a"); anchor.href = url;
   anchor.download = (resume?.name.replace(/\.[^.]+$/, "") || "resume") + "-improved.docx";
   anchor.click(); URL.revokeObjectURL(url);
  };
+ const saveVersion=()=>{const next=[...versions.slice(-9),draft];setVersions(next);localStorage.setItem("smartpdf.resume.versions",JSON.stringify(next));};
+ const applyTemplate=()=>{setStructured(v=>({...v,summary:v.summary||"Add a concise, role-specific professional summary.",skills:v.skills||"Add relevant skills separated by commas.",experience:v.experience||"Job Title | Company | Dates\\nDescribe responsibilities and verified outcomes.",education:v.education||"Degree | Institution | Year",projects:v.projects||"Project or certification | Dates\\nDescribe your contribution and verified outcome."}));setEditing(true);};
  const grade = report ? report.score >= 80 ? "STRONG" : report.score >= 60 ? "MODERATE" : "WEAK" : "";
  const issueGroups = report ? [
   { name:"Contact", count:report.categories.find(c=>c.name==="Contact information")?.score === 5 ? 0 : 1, detail:"Contact details and profile links" },
@@ -143,6 +152,9 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
       </div></div>
       <div className="ra-edit-actions"><button onClick={()=>{const next=[structured.name,structured.contact,"SUMMARY",structured.summary,"SKILLS",structured.skills,"EXPERIENCE",structured.experience,"EDUCATION",structured.education,"PROJECTS & CERTIFICATIONS",structured.projects].filter(Boolean).join("\n");setDraft(next);setReport(analyse(next,jd));setEditing(false);setError("");}}>Save sections &amp; rescore</button><button onClick={()=>setEditing(false)}>Cancel</button></div>
      </section>}
+     <div className="ra-metrics-grid"><article><span>Job description match</span><strong>{report.jobMatch===null?"Add a job description":report.jobMatch+"%"}</strong><small>Keyword overlap estimate, not a hiring probability</small></article><article><span>Resume quality score</span><strong>{report.score}/100</strong><small>Rule-based document checks</small></article></div>
+     <div className="ra-format-check"><h2>ATS formatting validation</h2>{report.formattingWarnings.map(w=><p key={w}><AlertCircle size={16}/>{w}</p>)}<small>Original DOCX/PDF layout cannot be fully validated from extracted text alone.</small></div>
+     <div className="ra-template-tools"><h2>ATS-friendly resume templates</h2><p>Choose a content structure. Your existing resume content is preserved; placeholders are added only to empty sections.</p><select value={template} onChange={e=>setTemplate(e.target.value)}><option value="classic">Classic professional</option><option value="technical">Technical / engineering</option><option value="graduate">Graduate / early career</option></select><button type="button" onClick={applyTemplate}>Apply structure in resume builder</button></div>
      <div className="ra-suggestion-banner"><b><Target size={18}/> Resume suggestions</b><p>We reviewed your resume and identified areas to improve. Use these recommendations as a checklist.</p></div>
      <div className="ra-score-breakdown"><h2>Score breakdown</h2>{report.categories.map(c=><div className="ra-category" key={c.name}><div><b>{c.name}</b><strong>{c.score}/{c.max}</strong></div><div className="ra-track"><i style={{width:`${c.score/c.max*100}%`}}/></div><small>{c.reason}</small></div>)}</div>
      <div className="ra-bullet-coach"><h2>Experience bullet-point coach</h2><p>These are diagnostic prompts, not fabricated rewrites. Add only details you can verify.</p>{report.bulletSuggestions.length?report.bulletSuggestions.map((item,index)=><article className="ra-bullet-item" key={index}><b>{item.issue}</b><p>{item.original}</p><small>{item.prompt}</small><button type="button" onClick={()=>{setStructured(v=>({...v,experience:v.experience.includes(item.original)?v.experience:v.experience+(v.experience?"\n":"")+item.original}));setEditing(true);document.getElementById("ra-editor")?.scrollIntoView({behavior:"smooth"});}}>Edit in resume builder</button></article>):<p>No obvious weak experience bullets detected by the basic checks. Manually verify clarity and impact.</p>}</div>
@@ -157,6 +169,7 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
      <div className="ra-keywords"><h2>Recognized skills</h2><p>{report.keywords.length?report.keywords.join(" · "):"No recognized keywords found yet."}</p>
       {jd.trim()&&<><h2>Job-description keywords to review</h2><p>{report.missing.length?report.missing.join(" · "):"No major keyword gaps detected by this basic comparison."}</p></>}
      </div>
+     <div className="ra-version-tools"><h2>Resume versions</h2><p>{versions.length} locally saved revision(s) in this browser.</p><button type="button" onClick={saveVersion} disabled={!draft.trim()}>Save current version</button>{versions.length>0&&<button type="button" onClick={()=>{const previous=versions[versions.length-1];setDraft(previous);setStructured(extractResumeSections(previous));setReport(analyse(previous,jd));setEditing(true);}}>Restore latest saved version</button>}</div>
      <div className="ra-download-row"><button className="ra-download" onClick={download}><Download size={17}/> Download analysis</button><button className="ra-download" onClick={downloadImproved}><Download size={17}/> Export improved DOCX</button></div>
     </div>
    </div>
