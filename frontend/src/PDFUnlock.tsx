@@ -15,6 +15,7 @@ export default function PDFUnlock({ onBack }: Props) {
   const [message, setMessage] = useState("");
 
   function chooseFile(next?: File) {
+    if (busy) return;
     setError("");
     setMessage("");
     if (!next) return;
@@ -22,6 +23,8 @@ export default function PDFUnlock({ onBack }: Props) {
       setError("Choose a valid PDF file.");
       return;
     }
+    if (next.size === 0) { setError("The selected PDF is empty."); return; }
+    if (next.size > 50 * 1024 * 1024) { setError("PDF security tools are limited to 50 MB per file."); return; }
     setFile(next);
   }
 
@@ -56,6 +59,9 @@ export default function PDFUnlock({ onBack }: Props) {
       }
 
       const output = qpdf.FS.readFile(outputPath);
+      if (output.length < 8 || new TextDecoder().decode(output.subarray(0, 5)) !== "%PDF-") {
+        throw new Error("The PDF security operation did not produce a valid PDF file.");
+      }
       const safeBytes = output.slice().buffer as ArrayBuffer;
       const blob = new Blob([safeBytes], { type: "application/pdf" });
       const downloadUrl = URL.createObjectURL(blob);
@@ -95,10 +101,10 @@ export default function PDFUnlock({ onBack }: Props) {
 
       <section style={{ padding: 24, border: "1px solid var(--border, #dce2ec)", borderRadius: 16, background: "var(--card, #fff)", display: "grid", gap: 18 }}>
         <input ref={inputRef} hidden type="file" accept="application/pdf,.pdf" onChange={event => { chooseFile(event.target.files?.[0]); event.target.value = ""; }} />
-        <button type="button" onClick={() => inputRef.current?.click()} style={{ width: "100%", minHeight: 115, border: "2px dashed #b9c4d8", borderRadius: 14, background: "#f8faff", color: "#334155", cursor: "pointer", display: "grid", placeContent: "center", gap: 8 }}>
+        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} style={{ width: "100%", minHeight: 115, border: "2px dashed #b9c4d8", borderRadius: 14, background: "#f8faff", color: "#334155", cursor: "pointer", display: "grid", placeContent: "center", gap: 8 }}>
           <UploadCloud size={29} />
           <strong>{file ? file.name : "Choose a password-protected PDF"}</strong>
-          <span style={{ color: "#78849a" }}>Select the PDF you want to unlock</span>
+          <span style={{ color: "#78849a" }}>Select the PDF you want to unlock · Maximum 50 MB</span>
         </button>
 
         <label style={{ display: "grid", gap: 7, fontWeight: 600, fontSize: 14 }}>
