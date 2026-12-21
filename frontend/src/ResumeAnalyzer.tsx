@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { ArrowLeft, FileSearch, Upload, Download, Target, AlertCircle, CheckCircle2 } from "lucide-react";
 import * as pdfjs from "pdfjs-dist";
 import mammoth from "mammoth";
