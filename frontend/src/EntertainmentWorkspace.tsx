@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Hls from "hls.js";
+import { MediaPlayer } from "dashjs";
 import {
   ArrowLeft, CalendarDays, Clapperboard, Languages, Play, Radio,
   Search, ShieldCheck, Trophy, Tv, CircleAlert,
@@ -25,6 +27,7 @@ function CricfyWorkspace() {
   const [matches, setMatches] = useState<CricketMatch[]>([]);
   const [feedState, setFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [feedUpdatedAt, setFeedUpdatedAt] = useState("");
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const sections: CricketSection[] = ["Live", "Upcoming", "Results", "Series"];
 
   useEffect(() => {
@@ -50,6 +53,57 @@ function CricfyWorkspace() {
     const timer = window.setInterval(loadMatches, 60_000);
     return () => { mounted = false; window.clearInterval(timer); };
   }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !activeStream) return;
+    let hls: Hls | null = null;
+    let dash: ReturnType<typeof MediaPlayer> | null = null;
+    let disposed = false;
+    const url = activeStream.split("?")[0].toLowerCase();
+
+    const startPlayback = () => {
+      if (disposed) return;
+      void video.play().catch(() => {
+        setPlayerError("Stream loaded. Press Play in the player to begin playback.");
+      });
+    };
+
+    if (url.endsWith(".m3u8")) {
+      if (Hls.isSupported()) {
+        hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal && !disposed) setPlayerError("HLS playback failed. Check the provider URL, stream availability and CORS permissions.");
+        });
+        hls.loadSource(activeStream);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, startPlayback);
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = activeStream;
+        video.addEventListener("loadedmetadata", startPlayback, { once: true });
+      } else {
+        setPlayerError("This browser does not support HLS playback.");
+      }
+    } else if (url.endsWith(".mpd")) {
+      dash = MediaPlayer().create();
+      dash.on("error", () => {
+        if (!disposed) setPlayerError("DASH playback failed. Check the provider URL, stream availability and browser support.");
+      });
+      dash.initialize(video, activeStream, true);
+    } else {
+      video.src = activeStream;
+      video.addEventListener("loadedmetadata", startPlayback, { once: true });
+    }
+
+    return () => {
+      disposed = true;
+      hls?.destroy();
+      dash?.reset();
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [activeStream]);
 
   const playStream = () => {
     try {
@@ -93,7 +147,7 @@ function CricfyWorkspace() {
         </div>}
         {section !== "Live" && <div className="entertainment-feature"><div className="entertainment-feature-icon"><Trophy size={30} /></div><div><span className="entertainment-kicker">MATCH DATA</span><h2>{section} feed</h2><p>The current-matches endpoint is connected first. Upcoming fixtures, historical results and series require their respective provider endpoints and will be added next.</p></div></div>}
         <div className="entertainment-player">
-          <div className="entertainment-player-screen">{activeStream ? <video key={activeStream} controls autoPlay playsInline onError={() => setPlayerError("This browser could not play the stream. The format may require an HLS/DASH adapter or provider-supported embed.")} src={activeStream} /> : <><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live cricket player</strong><span>Connect an authorized stream to start playback</span></>}</div>
+          <div className="entertainment-player-screen"><video ref={videoRef} controls playsInline preload="metadata" aria-label="Live cricket stream" className={activeStream ? "is-active" : "is-idle"} onError={() => setPlayerError("The stream could not be loaded. Verify the URL, provider permissions, CORS and stream availability.")} />{!activeStream && <div className="entertainment-player-placeholder"><span className="entertainment-player-symbol"><Play size={27} fill="currentColor" /></span><strong>Live cricket player</strong><span>Connect an authorized HLS, DASH or direct video stream</span></div>}</div>
           <div className="entertainment-stream-form"><label htmlFor="cricfy-stream-url">Authorized stream URL</label><div className="entertainment-stream-controls"><input id="cricfy-stream-url" type="url" value={streamUrl} onChange={(event) => setStreamUrl(event.target.value)} placeholder="https://provider.example/live/stream.m3u8" /><button type="button" onClick={playStream}><Play size={15} /> Play stream</button>{activeStream && <button type="button" className="entertainment-stop" onClick={() => { setActiveStream(""); setPlayerError(""); }}>Stop</button>}</div>
             {playerError && <p className="entertainment-player-error"><CircleAlert size={15} />{playerError}</p>}
             <p className="entertainment-stream-hint"><ShieldCheck size={14} /> Only use streams authorized for playback in this app. DRM and subscription controls are not bypassed.</p></div>
