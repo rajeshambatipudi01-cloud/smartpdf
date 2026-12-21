@@ -25,6 +25,8 @@ type OfficeConfig = Record<string, unknown> & {
   documentType?: string;
 };
 
+type OfficeVersion = { id: string; createdAt: string; reason: string; size: number; name: string };
+
 type OfficeDocument = {
   id: string;
   name: string;
@@ -120,6 +122,10 @@ export default function OfficeEditorWorkspace({
   const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState("Waiting for save confirmation");
+  const [versionPanelOpen, setVersionPanelOpen] = useState(false);
+  const [versions, setVersions] = useState<OfficeVersion[]>([]);
+  const [loadingVersions, setLoadingVersions] = useState(false);
+  const [restoringVersion, setRestoringVersion] = useState<string | null>(null);
 
 
   const loadDocuments = useCallback(async () => {
@@ -402,6 +408,45 @@ export default function OfficeEditorWorkspace({
     }
   };
 
+  const loadVersions = async () => {
+    if (!activeDocumentId) return;
+    setLoadingVersions(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/versions`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load version history.");
+      setVersions(Array.isArray(data.versions) ? data.versions : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load version history.");
+    } finally {
+      setLoadingVersions(false);
+    }
+  };
+
+  const restoreVersion = async (version: OfficeVersion) => {
+    if (!activeDocumentId || !window.confirm(`Restore the version saved ${new Date(version.createdAt).toLocaleString()}? The current document will first be preserved as a recovery version.`)) return;
+    setRestoringVersion(version.id);
+    setError("");
+    try {
+      const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/versions/${encodeURIComponent(version.id)}/restore`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Restore failed.");
+      const configResponse = await fetch(`${API_URL}/api/documents/${encodeURIComponent(activeDocumentId)}/config`);
+      const nextConfig = await configResponse.json();
+      if (!configResponse.ok) throw new Error(nextConfig.error || "Restored, but the editor could not reload.");
+      setConfig(nextConfig);
+      setLastSavedAt(data.updatedAt || null);
+      setSaveStatus("Previous version restored");
+      await loadVersions();
+      await loadDocuments();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not restore version.");
+    } finally {
+      setRestoringVersion(null);
+    }
+  };
+
   const renameActiveDocument = async () => {
     if (!activeDocumentId) return;
     const current = documents.find((doc) => doc.id === activeDocumentId);
@@ -563,6 +608,7 @@ export default function OfficeEditorWorkspace({
           <div className="office-editor-actions">
             <button type="button" onClick={() => void requestSave()} disabled={busy || !activeDocumentId}>Save</button>
             <button type="button" onClick={() => void saveAs()} disabled={busy || !activeDocumentId}>Save As</button>
+            <button type="button" onClick={() => { setVersionPanelOpen((open) => !open); if (!versionPanelOpen) void loadVersions(); }} disabled={!activeDocumentId}>Version history</button>
             <button type="button" onClick={() => void renameActiveDocument()} disabled={busy || !activeDocumentId}>Rename</button>
             <button type="button" onClick={() => activeDocumentId && void downloadDocument(activeDocumentId)} disabled={busy || !activeDocumentId}>Download {mode === "excel" ? "XLSX" : "DOCX"}</button>
           </div>
@@ -599,6 +645,26 @@ export default function OfficeEditorWorkspace({
           />
         </div>
 
+        {versionPanelOpen && (
+          <aside className="office-version-panel" aria-label="Document version history">
+            <div className="office-version-heading">
+              <div><strong>Version history</strong><p>Saved document snapshots</p></div>
+              <button type="button" onClick={() => setVersionPanelOpen(false)} aria-label="Close version history">×</button>
+            </div>
+            {loadingVersions ? <p>Loading versions…</p> : versions.length === 0 ? (
+              <p className="office-version-empty">No saved snapshots yet. A snapshot is created when ONLYOFFICE saves a document.</p>
+            ) : (
+              <div className="office-version-list">
+                {versions.map((version) => (
+                  <article className="office-version-item" key={version.id}>
+                    <div><strong>{new Date(version.createdAt).toLocaleString()}</strong><span>{version.reason} · {(version.size / 1024).toFixed(1)} KB</span></div>
+                    <button type="button" disabled={restoringVersion !== null} onClick={() => void restoreVersion(version)}>{restoringVersion === version.id ? "Restoring…" : "Restore"}</button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </aside>
+        )}
         {error && (
           <div className="office-error" role="alert">
             {error}
