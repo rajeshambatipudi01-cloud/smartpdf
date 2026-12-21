@@ -152,6 +152,9 @@ export default function OfficeEditorWorkspace({
   const [restoringVersion, setRestoringVersion] = useState<string | null>(null);
   const [selectedTemplate, setSelectedTemplate] = useState<OfficeTemplate | null>(null);
   const [templateFileName, setTemplateFileName] = useState("");
+  const [templateCategory, setTemplateCategory] = useState<"all" | "word" | "excel">("all");
+  const [templateSearch, setTemplateSearch] = useState("");
+  const [favoriteTemplateIds, setFavoriteTemplateIds] = useState<string[]>([]);
 
 
   const loadDocuments = useCallback(async () => {
@@ -797,16 +800,21 @@ export default function OfficeEditorWorkspace({
 
       <section className="office-templates" aria-labelledby="office-templates-title">
         <div className="office-templates-heading"><div><span>START FASTER</span><h2 id="office-templates-title">Template gallery</h2><p>Choose a ready-made Word document or Excel workbook to customize.</p></div></div>
-        <div className="office-template-groups">
-          {(["word","excel"] as const).map((kind) => <div className="office-template-group" key={kind}>
-            <h3>{kind==="word"?"Word templates":"Excel templates"}</h3>
-            <div className="office-template-grid">
-              {OFFICE_TEMPLATES.filter((template)=>template.kind===kind).map((template)=><button className="office-template-card" type="button" key={template.id} disabled={busy} onClick={()=>createFromTemplate(template)}>
-                <span className={`office-template-icon ${kind}`}>{kind==="word"?<FileText size={22}/>:<Sheet size={22}/>}</span>
-                <strong>{template.title}</strong><small>{template.description}</small><span className="office-template-use">Use template →</span>
-              </button>)}
-            </div>
-          </div>)}
+        <div className="office-template-toolbar">
+          <div className="office-template-tabs" role="group" aria-label="Template category">
+            {(["all","word","excel"] as const).map((category)=><button type="button" key={category} className={templateCategory===category?"active":""} onClick={()=>setTemplateCategory(category)}>{category==="all"?"All templates":category==="word"?"Word":"Excel"}</button>)}
+          </div>
+          <input type="search" value={templateSearch} onChange={(event)=>setTemplateSearch(event.target.value)} placeholder="Search templates…" aria-label="Search templates"/>
+        </div>
+        <div className="office-template-grid">
+          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).map((template)=><article className="office-template-card" key={template.id}>
+            <button className="office-template-favorite" type="button" aria-label={favoriteTemplateIds.includes(template.id)?"Remove from favorites":"Add to favorites"} aria-pressed={favoriteTemplateIds.includes(template.id)} onClick={()=>setFavoriteTemplateIds((current)=>current.includes(template.id)?current.filter((id)=>id!==template.id):[...current,template.id])}>{favoriteTemplateIds.includes(template.id)?"★":"☆"}</button>
+            <span className={`office-template-icon ${template.kind}`}>{template.kind==="word"?<FileText size={22}/>:<Sheet size={22}/>}</span>
+            <strong>{template.title}</strong><small>{template.description}</small>
+            <span className="office-template-kind">{template.kind==="word"?"Word document":"Excel workbook"}</span>
+            <button className="office-template-use" type="button" disabled={busy} onClick={()=>createFromTemplate(template)}>Preview template →</button>
+          </article>)}
+          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).length===0&&<p className="office-template-no-results">No templates match this search.</p>}
         </div>
       </section>
 
