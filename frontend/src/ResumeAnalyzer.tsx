@@ -89,7 +89,21 @@ export default function ResumeAnalyzer({onBack}:{onBack:()=>void}) {
      {issueGroups.map(g=><div className={g.count?"ra-issue ra-issue-warning":"ra-issue ra-issue-ok"} key={g.name}><div><b>{g.count?<AlertCircle size={16}/>:<CheckCircle2 size={16}/>} {g.name}</b><span>{g.count?g.count+" issue":"No issues"}</span></div><small>{g.detail}</small></div>)}
     </div>
     <div className="ra-suggestions">
-     {editing&&<section className="ra-edit-panel" id="ra-editor"><div><h2>Edit your resume</h2><p>Make corrections below. Keep claims accurate; do not add skills or experience you cannot substantiate.</p></div><textarea value={draft} onChange={e=>setDraft(e.target.value)} spellCheck/><div className="ra-edit-actions"><button onClick={applyEdits}>Save edits &amp; rescore</button><button onClick={()=>setEditing(false)}>Cancel</button></div></section>}
+     {editing&&<section className="ra-edit-panel" id="ra-editor">
+      <div><h2>Resume builder</h2><p>Edit each section and preview the resume structure. Keep all claims accurate and verifiable.</p></div>
+      <div className="ra-builder-grid"><div className="ra-builder-fields">
+       <label>Full name<input value={structured.name} onChange={e=>setStructured(v=>({...v,name:e.target.value}))}/></label>
+       <label>Contact details<input value={structured.contact} onChange={e=>setStructured(v=>({...v,contact:e.target.value}))}/></label>
+       <label>Professional summary<textarea value={structured.summary} onChange={e=>setStructured(v=>({...v,summary:e.target.value}))}/></label>
+       <label>Skills<textarea value={structured.skills} onChange={e=>setStructured(v=>({...v,skills:e.target.value}))} placeholder="AWS, Terraform, Kubernetes…"/></label>
+       <label>Work experience<textarea value={structured.experience} onChange={e=>setStructured(v=>({...v,experience:e.target.value}))}/></label>
+       <label>Education<textarea value={structured.education} onChange={e=>setStructured(v=>({...v,education:e.target.value}))}/></label>
+       <label>Projects & certifications<textarea value={structured.projects} onChange={e=>setStructured(v=>({...v,projects:e.target.value}))}/></label>
+      </div><div className="ra-live-preview"><span>LIVE PREVIEW</span><h2>{structured.name||"Your Name"}</h2><p>{structured.contact||"Email · Phone · LinkedIn"}</p>
+       {[["PROFESSIONAL SUMMARY",structured.summary],["SKILLS",structured.skills],["EXPERIENCE",structured.experience],["EDUCATION",structured.education],["PROJECTS & CERTIFICATIONS",structured.projects]].map(([heading,value])=><section key={heading}><h3>{heading}</h3><p>{value||"Add details in the editor to preview this section."}</p></section>)}
+      </div></div>
+      <div className="ra-edit-actions"><button onClick={()=>{const next=[structured.name,structured.contact,"SUMMARY",structured.summary,"SKILLS",structured.skills,"EXPERIENCE",structured.experience,"EDUCATION",structured.education,"PROJECTS & CERTIFICATIONS",structured.projects].filter(Boolean).join("\\n");setDraft(next);setReport(analyse(next,jd));setEditing(false);setError("");}}>Save sections &amp; rescore</button><button onClick={()=>setEditing(false)}>Cancel</button></div>
+     </section>}
      <div className="ra-suggestion-banner"><b><Target size={18}/> Resume suggestions</b><p>We reviewed your resume and identified areas to improve. Use these recommendations as a checklist.</p></div>
      <div className="ra-score-breakdown"><h2>Score breakdown</h2>{report.categories.map(c=><div className="ra-category" key={c.name}><div><b>{c.name}</b><strong>{c.score}/{c.max}</strong></div><div className="ra-track"><i style={{width:`${c.score/c.max*100}%`}}/></div><small>{c.reason}</small></div>)}</div>
      <div className="ra-recommendations" id="ra-recommendations"><h2>Recommended improvements</h2><ul>{report.recommendations.map(x=><li key={x}><CheckCircle2 size={17}/>{x}</li>)}</ul></div>
