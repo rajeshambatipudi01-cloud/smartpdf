@@ -154,7 +154,16 @@ export default function OfficeEditorWorkspace({
   const [templateFileName, setTemplateFileName] = useState("");
   const [templateCategory, setTemplateCategory] = useState<"all" | "word" | "excel">("all");
   const [templateSearch, setTemplateSearch] = useState("");
-  const [favoriteTemplateIds, setFavoriteTemplateIds] = useState<string[]>([]);
+  const [favoriteTemplateIds, setFavoriteTemplateIds] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem("smartpdf.office.templateFavorites");
+      const parsed: unknown = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string" && OFFICE_TEMPLATES.some((template) => template.id === id)) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showFavoriteTemplatesOnly, setShowFavoriteTemplatesOnly] = useState(false);
 
 
   const loadDocuments = useCallback(async () => {
@@ -193,6 +202,14 @@ export default function OfficeEditorWorkspace({
   useEffect(() => {
     void loadDocuments();
   }, [loadDocuments]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("smartpdf.office.templateFavorites", JSON.stringify(favoriteTemplateIds));
+    } catch {
+      // Favorites remain available for the current session when storage is blocked.
+    }
+  }, [favoriteTemplateIds]);
 
 
   useEffect(() => {
@@ -804,17 +821,18 @@ export default function OfficeEditorWorkspace({
           <div className="office-template-tabs" role="group" aria-label="Template category">
             {(["all","word","excel"] as const).map((category)=><button type="button" key={category} className={templateCategory===category?"active":""} onClick={()=>setTemplateCategory(category)}>{category==="all"?"All templates":category==="word"?"Word":"Excel"}</button>)}
           </div>
+          <button type="button" className="office-template-favorites-filter" aria-pressed={showFavoriteTemplatesOnly} onClick={()=>setShowFavoriteTemplatesOnly((value)=>!value)}>★ Favorites {showFavoriteTemplatesOnly?"✓":""}</button>
           <input type="search" value={templateSearch} onChange={(event)=>setTemplateSearch(event.target.value)} placeholder="Search templates…" aria-label="Search templates"/>
         </div>
         <div className="office-template-grid">
-          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).map((template)=><article className="office-template-card" key={template.id}>
+          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(!showFavoriteTemplatesOnly||favoriteTemplateIds.includes(template.id))&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).map((template)=><article className="office-template-card" key={template.id}>
             <button className="office-template-favorite" type="button" aria-label={favoriteTemplateIds.includes(template.id)?"Remove from favorites":"Add to favorites"} aria-pressed={favoriteTemplateIds.includes(template.id)} onClick={()=>setFavoriteTemplateIds((current)=>current.includes(template.id)?current.filter((id)=>id!==template.id):[...current,template.id])}>{favoriteTemplateIds.includes(template.id)?"★":"☆"}</button>
             <span className={`office-template-icon ${template.kind}`}>{template.kind==="word"?<FileText size={22}/>:<Sheet size={22}/>}</span>
             <strong>{template.title}</strong><small>{template.description}</small>
             <span className="office-template-kind">{template.kind==="word"?"Word document":"Excel workbook"}</span>
             <button className="office-template-use" type="button" disabled={busy} onClick={()=>createFromTemplate(template)}>Preview template →</button>
           </article>)}
-          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).length===0&&<p className="office-template-no-results">No templates match this search.</p>}
+          {OFFICE_TEMPLATES.filter((template)=>(templateCategory==="all"||template.kind===templateCategory)&&(!showFavoriteTemplatesOnly||favoriteTemplateIds.includes(template.id))&&(`${template.title} ${template.description}`.toLowerCase().includes(templateSearch.toLowerCase()))).length===0&&<p className="office-template-no-results">No templates match this search.</p>}
         </div>
       </section>
 
