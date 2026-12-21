@@ -28,7 +28,9 @@ function CricfyWorkspace() {
   const [matches, setMatches] = useState<CricketMatch[]>([]);
   const [feedState, setFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [feedUpdatedAt, setFeedUpdatedAt] = useState("");
-  const [streams, setStreams] = useState<EntertainmentStream[]>([]);\n  const [selectedSport, setSelectedSport] = useState("All sports");\n  const [selectedLanguage, setSelectedLanguage] = useState("All languages");
+  const [streams, setStreams] = useState<EntertainmentStream[]>([]);
+  const [selectedSport, setSelectedSport] = useState("All sports");
+  const [selectedLanguage, setSelectedLanguage] = useState("All languages");
   const [streamFeedState, setStreamFeedState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const sections: CricketSection[] = ["Live", "Upcoming", "Results", "Series"];
@@ -143,7 +145,10 @@ function CricfyWorkspace() {
     }
   };
 
-  const visibleMatches = matches.filter((match) => !query || [match.name, ...(match.teams || [])].join(" ").toLowerCase().includes(query.toLowerCase()));\n  const visibleStreams = streams.filter((stream) => (selectedSport === "All sports" || stream.sport.toLowerCase() === selectedSport.toLowerCase()) && (selectedLanguage === "All languages" || stream.language.toLowerCase() === selectedLanguage.toLowerCase()) && (!query || `${stream.name} ${stream.provider} ${stream.sport} ${stream.language}`.toLowerCase().includes(query.toLowerCase())));\n  const sports = ["All sports", "Cricket", "Football", "Basketball", "Hockey"];\n  const streamLanguages = ["All languages", ...Array.from(new Set(streams.map((stream) => stream.language).filter(Boolean))).sort()];
+  const visibleMatches = matches.filter((match) => !query || [match.name, ...(match.teams || [])].join(" ").toLowerCase().includes(query.toLowerCase()));
+  const visibleStreams = streams.filter((stream) => (selectedSport === "All sports" || stream.sport.toLowerCase() === selectedSport.toLowerCase()) && (selectedLanguage === "All languages" || stream.language.toLowerCase() === selectedLanguage.toLowerCase()) && (!query || `${stream.name} ${stream.provider} ${stream.sport} ${stream.language}`.toLowerCase().includes(query.toLowerCase())));
+  const sports = ["All sports", "Cricket", "Football", "Basketball", "Hockey"];
+  const streamLanguages = ["All languages", ...Array.from(new Set(streams.map((stream) => stream.language).filter(Boolean))).sort()];
 
   return (
     <>
@@ -151,6 +156,7 @@ function CricfyWorkspace() {
         <div><span className="entertainment-kicker">CRICFY SPORTS CENTRE</span><h1>Live sports, in one place.</h1><p>Browse cricket, football, basketball and hockey streams, with language filters, match data and live video playback.</p></div>
         <div className="entertainment-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search teams or matches..." aria-label="Search cricket" /></div>
       </section>
+      <section className="entertainment-sport-filter" aria-label="Filter sports">{sports.map((sport) => <button type="button" key={sport} className={selectedSport === sport ? "active" : ""} onClick={() => setSelectedSport(sport)}>{sport}</button>)}</section>
       <section className="entertainment-controls">
         <nav aria-label="Cricfy sections">{sections.map((item) => <button type="button" key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>{item}</button>)}</nav>
         <span className="entertainment-date"><CalendarDays size={15} /> Cricket centre</span>
@@ -174,11 +180,13 @@ function CricfyWorkspace() {
         </div>}
         {section !== "Live" && <div className="entertainment-feature"><div className="entertainment-feature-icon"><Trophy size={30} /></div><div><span className="entertainment-kicker">MATCH DATA</span><h2>{section} feed</h2><p>The current-matches endpoint is connected first. Upcoming fixtures, historical results and series require their respective provider endpoints and will be added next.</p></div></div>}
         <section className="entertainment-stream-catalog" aria-label="Authorized live streams">
-          <div><h2>Available live streams</h2><p>{streamFeedState === "loading" ? "Loading authorized streams..." : streamFeedState === "missing" ? "No streaming provider configured yet. Add CRICKET_STREAMS_JSON on the backend." : streamFeedState === "error" ? "Stream catalog unavailable. Retrying automatically." : streams.length ? "Select a provider-authorized stream to play." : "No authorized streams are currently configured."}</p></div>
+          <div><h2>Live sports channels</h2><p>{streamFeedState === "loading" ? "Loading provider catalogue..." : streamFeedState === "missing" ? "Connect a licensed or otherwise authorized streaming provider using ENTERTAINMENT_STREAMS_JSON." : streamFeedState === "error" ? "Stream catalogue unavailable. Retrying automatically." : streams.length ? `${visibleStreams.length} streams match your filters. Select a stream to play.` : "No authorized streams are currently configured."}</p></div>
+          {streamFeedState === "ready" && streams.length > 0 && <div className="entertainment-stream-filters"><label>Language <select value={selectedLanguage} onChange={(event) => setSelectedLanguage(event.target.value)}>{streamLanguages.map((language) => <option key={language}>{language}</option>)}</select></label></div>}
           {streamFeedState === "ready" && streams.length > 0 && <div className="entertainment-stream-list">
-            {streams.map((stream) => <button type="button" key={stream.id} onClick={() => { setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveStream(stream.streamUrl); }}>
-              <span><strong>{stream.name}</strong><small>{stream.provider} · {stream.format || "Auto"}</small></span><Play size={16} />
+            {visibleStreams.map((stream) => <button type="button" key={stream.id} onClick={() => { setStreamUrl(stream.streamUrl); setPlayerError(""); setActiveStream(stream.streamUrl); }}>
+              <span><strong>{stream.name}</strong><small>{stream.sport} · {stream.language} · {stream.provider} · {stream.format || "Auto"}</small></span><Play size={16} />
             </button>)}
+            {visibleStreams.length === 0 && <p className="entertainment-empty">No streams match these filters.</p>}
           </div>}
         </section>
         <div className="entertainment-player">
