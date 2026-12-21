@@ -405,7 +405,7 @@ export default function OfficeEditorWorkspace({
   const renameActiveDocument = async () => {
     if (!activeDocumentId) return;
     const current = documents.find((doc) => doc.id === activeDocumentId);
-    const extension = current?.name.match(/\\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
+    const extension = current?.name.match(/\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
     const proposed = window.prompt("Rename document", current?.name || `Untitled${extension}`);
     if (!proposed || proposed.trim() === current?.name) return;
     try {
@@ -425,7 +425,7 @@ export default function OfficeEditorWorkspace({
   const saveAs = async () => {
     if (!activeDocumentId) return;
     const current = documents.find((doc) => doc.id === activeDocumentId);
-    const extension = current?.name.match(/\\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
+    const extension = current?.name.match(/\.[^.]+$/)?.[0] || (mode === "excel" ? ".xlsx" : ".docx");
     const proposed = window.prompt("Save a copy as", `Copy of ${current?.name || `Untitled${extension}`}`);
     if (!proposed?.trim()) return;
     try {
