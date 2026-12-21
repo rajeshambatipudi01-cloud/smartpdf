@@ -55,3 +55,19 @@
 
 .ra-builder-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:18px;align-items:start}.ra-builder-fields{display:grid;gap:12px}.ra-builder-fields label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#34445a}.ra-builder-fields input,.ra-builder-fields textarea{width:100%;border:1px solid #ccd5e1;border-radius:8px;padding:10px 11px;font:14px/1.45 inherit;color:#26364a;background:#fff}.ra-builder-fields textarea{min-height:95px;resize:vertical}.ra-live-preview{background:#fff;border:1px solid #d7dee8;box-shadow:0 4px 18px #10233b12;padding:22px;min-height:520px;color:#26364a;overflow-wrap:anywhere}.ra-live-preview>span{font-size:10px;letter-spacing:1.2px;color:#78869a;font-weight:800}.ra-live-preview>h2{font-size:24px;margin:14px 0 4px;color:#15375c}.ra-live-preview>p{font-size:12px;color:#64748b;border-bottom:2px solid #15375c;padding-bottom:12px}.ra-live-preview section{margin:18px 0}.ra-live-preview section h3{font-size:12px;letter-spacing:.7px;color:#15375c;border-bottom:1px solid #15375c;padding-bottom:5px}.ra-live-preview section p{white-space:pre-wrap;font-size:12px;line-height:1.55}.ra-edit-panel{scroll-margin-top:20px}
 @media(max-width:850px){.ra-builder-grid{grid-template-columns:1fr}.ra-live-preview{min-height:360px}}
+
+/* ATS resume improvement coach */
+.ra-bullet-coach,.ra-section-checklist{background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:20px}
+.ra-bullet-coach h2,.ra-section-checklist h2{font-size:18px;color:#17375d;margin:0 0 8px}
+.ra-bullet-coach>p{font-size:13px;color:#68778b;margin:0 0 14px}
+.ra-bullet-item{border:1px solid #e3e8f0;border-left:4px solid #d69a32;border-radius:9px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+.ra-bullet-item>b{font-size:13px;color:#9a5b13}
+.ra-bullet-item>p{font-size:14px;line-height:1.5;color:#27364a;margin:8px 0}
+.ra-bullet-item>small{display:block;color:#617188;line-height:1.5}
+.ra-bullet-item>button{margin-top:10px;border:0;border-radius:7px;padding:8px 11px;background:#e7f4f2;color:#087d78;font-weight:700;cursor:pointer}
+.ra-section-checklist>div{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid #edf0f4}
+.ra-section-checklist>div:last-child{border-bottom:0}
+.ra-section-checklist>div>b{color:#26364a;font-size:14px}
+.ra-section-checklist>div>span{font-size:12px;font-weight:700;color:#087d78}
+.ra-section-checklist>div>small{grid-column:1/-1;color:#68778b;line-height:1.45}
+@media(max-width:640px){.ra-bullet-coach,.ra-section-checklist{padding:15px}.ra-bullet-item{padding:11px}}
