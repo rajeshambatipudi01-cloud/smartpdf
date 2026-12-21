@@ -77,7 +77,7 @@ function CricfyWorkspace() {
       <section className="entertainment-content">
         <div className="entertainment-section-heading">
           <div><h2>{section === "Live" ? "Current matches" : section === "Upcoming" ? "Upcoming matches" : section === "Results" ? "Recent results" : "Cricket series"}</h2>
-            <p>{feedState === "loading" ? "Loading match data..." : feedState === "missing" ? "Configure CRICKET_API_KEY in the server environment." : feedState === "error" ? "Cricket feed unavailable. Retrying automatically." : `${matches.length} current matches · auto-refresh every 60 seconds`}</p></div>
+            <p>{feedState === "loading" ? "Loading match data..." : feedState === "missing" ? "Configure CRICKET_API_KEY in the server environment." : feedState === "error" ? "Cricket feed unavailable. Retrying automatically." : `${matches.length} current matches · provider refresh about every 15 minutes`}</p></div>
           <span className="entertainment-date"><Radio size={15} /> {feedState === "ready" ? "Feed connected" : "Feed status"}</span>
         </div>
         {feedState === "missing" && <div className="entertainment-feature"><div className="entertainment-feature-icon"><Trophy size={30} /></div><div><span className="entertainment-kicker">SETUP REQUIRED</span><h2>Connect CricketData.org</h2><p>Add CRICKET_API_KEY to the office-server environment. The API key stays on the server and is never sent to the browser.</p></div></div>}
