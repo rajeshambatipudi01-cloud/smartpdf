@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Hls from "hls.js";
 import { MediaPlayer } from "dashjs";
 import {
-  ArrowLeft, CalendarDays, Clapperboard, Languages, Play, Radio,
+  ArrowLeft, Clapperboard, Languages, Play, Radio,
   Search, ShieldCheck, Trophy, Tv, CircleAlert,
 } from "lucide-react";
 import "./EntertainmentWorkspace.css";
