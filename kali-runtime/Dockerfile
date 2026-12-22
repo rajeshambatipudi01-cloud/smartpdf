@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        ca-certificates curl dbus-x11 firefox-esr \
-       kali-desktop-xfce xfce4-terminal novnc websockify x11vnc \
+       kali-desktop-xfce xfce4-terminal novnc websockify x11vnc xvfb xauth \
        jadx apktool file unzip zip \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
