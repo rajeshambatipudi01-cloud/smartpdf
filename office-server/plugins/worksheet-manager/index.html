@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartPDF Worksheet Manager</title>
+  <script src="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.js"></script>
+  <style>
+    :root { color-scheme: light dark; font-family: Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; color: var(--text, #222); background: var(--background, #fff); }
+    h2 { margin: 0 0 6px; font-size: 17px; }
+    p { margin: 0 0 14px; color: #777; font-size: 12px; line-height: 1.45; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    button { min-height: 34px; border: 1px solid #c9cdd3; border-radius: 6px; padding: 7px 9px; background: #f7f8fa; color: #20242a; cursor: pointer; font-size: 12px; }
+    button:hover { background: #e9edf3; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .primary { background: #2563eb; border-color: #2563eb; color: white; }
+    .primary:hover { background: #1d4ed8; }
+    #sheet-list { display: grid; gap: 6px; }
+    .sheet { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; }
+    .sheet.active { border-color: #2563eb; background: rgba(37,99,235,.1); font-weight: 700; }
+    .sheet-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    #status { min-height: 30px; margin-top: 12px; font-size: 12px; color: #64748b; }
+    #status.error { color: #dc2626; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #e5e7eb; background: #202124; }
+      button { color: #e5e7eb; background: #30343b; border-color: #555b65; }
+      button:hover { background: #3c424b; }
+      .sheet.active { background: rgba(59,130,246,.2); border-color: #60a5fa; }
+    }
+  </style>
+</head>
+<body>
+  <h2>Worksheet Manager</h2>
+  <p>Add, rename, duplicate, switch, or remove worksheets in this workbook.</p>
+  <div class="actions">
+    <button id="add" class="primary" type="button">＋ Add sheet</button>
+    <button id="refresh" type="button">↻ Refresh</button>
+    <button id="rename" type="button">Rename active</button>
+    <button id="duplicate" type="button">Duplicate active</button>
+    <button id="delete" type="button">Delete active</button>
+  </div>
+  <div id="sheet-list" aria-live="polite"></div>
+  <div id="status" role="status">Connecting to spreadsheet…</div>
+  <script src="plugin.js"></script>
+</body>
+</html>
