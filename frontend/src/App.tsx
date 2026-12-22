@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./MediaTools.css";
-import {
+import { Tv,
   ImageUp,
   LayoutDashboard,
   FileText,
@@ -40,6 +40,7 @@ import {
   Crop,
   Menu,
   Clapperboard,
+  Terminal,
 } from "lucide-react";
 
 import type * as pdfjsLibTypes from "pdfjs-dist";
@@ -87,6 +88,7 @@ const AudioCutter = React.lazy(
 );
 const VideoEditor = React.lazy(() => import("./VideoEditor"));
 const ResumeAnalyzer = React.lazy(() => import("./ResumeAnalyzer"));
+const KaliTerminal = React.lazy(() => import("./KaliTerminal"));
 const PDFProtect = React.lazy(
   () => import("./PDFProtect")
 );
@@ -105,7 +107,8 @@ const ReleaseCompletionWorkspace = React.lazy(
 const OfficeEditorWorkspace = React.lazy(() => import("./OfficeEditorWorkspace"));
 const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
 const EntertainmentWorkspace = React.lazy(() => import("./EntertainmentWorkspace"));
-const KaliWorkspace = React.lazy(() => import("./KaliWorkspace"));
+const CricfyWorkspace = React.lazy(() => import("./cricfy/CricfyWorkspace"));
+
 
 
 
@@ -190,10 +193,76 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library" | "entertainment" | "kali-workspace"
-  >("dashboard");
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library" | "entertainment" | "kali-terminal"
+    | "cricfy"
+  >(() =>
+    typeof window !== "undefined" &&
+    /(?:^|\/)cricfy(?:\/|$)/.test(window.location.pathname)
+      ? "cricfy"
+      : "dashboard"
+  );
 
-  const [storageUsage, setStorageUsage] = useState<{
+  
+  const preCricfyViewRef = useRef<typeof activeView | null>(null);
+  const preCricfyUrlRef = useRef<string | null>(null);
+
+  const isCricfyPath = (pathname: string) =>
+    /(?:^|\/)cricfy(?:\/|$)/.test(pathname);
+
+  const getCricfyBasePath = () => {
+    const pathname = window.location.pathname;
+    const base = pathname.replace(/\/cricfy(?:\/.*)?$/, "");
+    return base || "/";
+  };
+
+  const openCricfy = () => {
+    if (isCricfyPath(window.location.pathname)) return;
+    preCricfyViewRef.current = activeView;
+    preCricfyUrlRef.current =
+      window.location.pathname + window.location.search + window.location.hash;
+
+    const base = getCricfyBasePath().replace(/\/$/, "");
+    window.history.pushState(
+      { ...(window.history.state || {}), view: "cricfy" },
+      "",
+      `${base}/cricfy`
+    );
+    setActiveView("cricfy");
+  };
+
+  const restorePreviousCricfyView = () => {
+    const previousView = preCricfyViewRef.current || "dashboard";
+    setActiveView(previousView);
+    preCricfyViewRef.current = null;
+    preCricfyUrlRef.current = null;
+  };
+
+  const closeCricfy = () => {
+    if (!isCricfyPath(window.location.pathname)) {
+      restorePreviousCricfyView();
+      return;
+    }
+    const targetUrl = preCricfyUrlRef.current || getCricfyBasePath();
+    window.history.pushState(
+      { ...(window.history.state || {}), view: "previous" },
+      "",
+      targetUrl
+    );
+    restorePreviousCricfyView();
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (isCricfyPath(window.location.pathname)) {
+        setActiveView("cricfy");
+      } else if (activeView === "cricfy") {
+        restorePreviousCricfyView();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [activeView]);
+const [storageUsage, setStorageUsage] = useState<{
     usage: number;
     quota: number;
   } | null>(null);
@@ -312,6 +381,14 @@ useEffect(() => {
     onNewWorkspace();
   }
 
+  if (activeView === "cricfy") {
+    return (
+      <React.Suspense fallback={<div className="loading-screen">Loading Cricfy...</div>}>
+        <CricfyWorkspace onBack={closeCricfy} />
+      </React.Suspense>
+    );
+  }
+
   return (
     <><div className="app-shell">
       {mobileNavOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
@@ -347,8 +424,14 @@ useEffect(() => {
         <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
         <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
         <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
-        <button className={`nav-item nav-category ${activeView === "entertainment" ? "active" : ""}`} onClick={() => setActiveView("entertainment")}><Clapperboard size={18} /> FilmIn & Cricfy</button>
-        <button className={`nav-item nav-category ${activeView === "kali-workspace" ? "active" : ""}`} onClick={() => setActiveView("kali-workspace")}><ShieldCheck size={18} /> Kali Workspace</button>
+        <button className={`nav-item nav-category ${activeView === "entertainment" ? "active" : ""}`} onClick={() => setActiveView("entertainment")}><Clapperboard size={18} /> FilmIn</button>
+            <button
+              className="nav-item nav-category"
+              onClick={openCricfy}
+            >
+              <Tv size={18} /> Cricfy Sports
+            </button>
+        <button className={`nav-item nav-category ${activeView === "kali-terminal" ? "active" : ""}`} onClick={() => setActiveView("kali-terminal")}><Terminal size={18} /> Kali Terminal</button>
 
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
@@ -556,9 +639,9 @@ useEffect(() => {
           <React.Suspense fallback={<div className="loading-screen">Loading FilmIn and Cricfy...</div>}>
             <EntertainmentWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-        ) : activeView === "kali-workspace" ? (
-          <React.Suspense fallback={<div className="loading-screen">Loading Kali workspace...</div>}>
-            <KaliWorkspace onBack={() => setActiveView("dashboard")} />
+        ) : activeView === "kali-terminal" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Kali Terminal...</div>}>
+            <KaliTerminal onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
@@ -2191,6 +2274,8 @@ async function rotateCurrentPage() {
       icon: <Type size={17} />
     }
   ];
+
+
     return (
     <div className="workspace">
       <style>{`

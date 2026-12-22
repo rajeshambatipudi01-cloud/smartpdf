@@ -1,0 +1,204 @@
+.cricfy-theme {
+  --cricfy-bg: #0b1120;
+  --cricfy-panel: #111827;
+  --cricfy-panel-soft: #172033;
+  --cricfy-border: rgba(148, 163, 184, .16);
+  --cricfy-text: #f1f5f9;
+  --cricfy-muted: #94a3b8;
+  --cricfy-cyan: #22d3ee;
+  --cricfy-green: #34d399;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  overflow: hidden;
+  color: var(--cricfy-text);
+  background: var(--cricfy-bg);
+  font-family: Roboto, Arial, sans-serif;
+}
+
+.cricfy-theme * { box-sizing: border-box; }
+.cricfy-theme button, .cricfy-theme input, .cricfy-theme select { font: inherit; }
+.cricfy-theme button { cursor: pointer; }
+.cricfy-theme button:disabled { cursor: not-allowed; opacity: .5; }
+
+.cricfy-sidebar {
+  width: 245px;
+  flex: 0 0 245px;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 16px;
+  border-right: 1px solid var(--cricfy-border);
+  background: #0d1526;
+}
+
+.cricfy-brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 35px; }
+.cricfy-brand-mark {
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 13px; color: #06111d; background: var(--cricfy-cyan);
+  font-size: 24px; font-weight: 900;
+}
+.cricfy-brand strong { display: block; letter-spacing: 2px; font-size: 17px; }
+.cricfy-brand small { display: block; margin-top: 4px; color: var(--cricfy-muted); font-size: 9px; letter-spacing: 1.5px; }
+
+.cricfy-sidebar nav { display: grid; gap: 8px; }
+.cricfy-nav-item {
+  display: flex; align-items: center; gap: 13px; width: 100%;
+  padding: 13px 14px; border: 1px solid transparent; border-radius: 11px;
+  color: var(--cricfy-muted); background: transparent; text-align: left;
+}
+.cricfy-nav-item:hover, .cricfy-nav-item.active {
+  color: var(--cricfy-cyan); border-color: rgba(34,211,238,.15);
+  background: rgba(34,211,238,.09);
+}
+.cricfy-back-button {
+  display: flex; align-items: center; gap: 10px; margin-top: auto;
+  padding: 13px 10px; border: 0; color: var(--cricfy-muted); background: transparent;
+}
+
+.cricfy-main { flex: 1; min-width: 0; overflow-y: auto; padding: 30px 34px 50px; }
+.cricfy-topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 38px; }
+.cricfy-topbar h1 { margin: 5px 0 0; font-size: clamp(25px, 3vw, 34px); }
+.cricfy-eyebrow, .cricfy-category { color: var(--cricfy-cyan); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.cricfy-top-actions { display: flex; align-items: center; gap: 12px; }
+.cricfy-search {
+  display: flex; align-items: center; gap: 9px; width: min(320px, 35vw);
+  padding: 11px 13px; border: 1px solid var(--cricfy-border); border-radius: 10px;
+  color: var(--cricfy-muted); background: var(--cricfy-panel);
+}
+.cricfy-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--cricfy-text); background: transparent; }
+.cricfy-search input::placeholder { color: #64748b; }
+
+.cricfy-content-section { margin-bottom: 38px; }
+.cricfy-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+.cricfy-section-heading h2 { margin: 5px 0 0; font-size: 22px; }
+.cricfy-count, .cricfy-muted { color: var(--cricfy-muted); font-size: 13px; }
+.cricfy-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 16px; }
+.cricfy-channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 13px; }
+
+.cricfy-card {
+  min-width: 0; padding: 18px; border: 1px solid var(--cricfy-border);
+  border-radius: 15px; background: linear-gradient(145deg, #141f32, #101827);
+}
+.cricfy-card-top { display: flex; justify-content: space-between; gap: 10px; }
+.cricfy-status { color: var(--cricfy-green); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.cricfy-card h3 { margin: 13px 0 7px; font-size: 17px; }
+.cricfy-card p { margin: 6px 0; }
+.cricfy-teams { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+.cricfy-teams span { padding: 7px 10px; border-radius: 8px; background: var(--cricfy-panel-soft); font-size: 12px; }
+.cricfy-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 39px; padding: 9px 13px; border: 1px solid var(--cricfy-border);
+  border-radius: 9px; color: var(--cricfy-text); background: var(--cricfy-panel-soft);
+}
+.cricfy-button-primary { border-color: transparent; color: #06111d; background: var(--cricfy-cyan); font-weight: 800; }
+.cricfy-match-card > .cricfy-button { width: 100%; margin-top: 12px; }
+
+.cricfy-channel-card { display: flex; align-items: center; gap: 13px; }
+.cricfy-channel-logo { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 12px; color: var(--cricfy-cyan); background: var(--cricfy-panel-soft); }
+.cricfy-channel-logo img { width: 100%; height: 100%; object-fit: contain; }
+.cricfy-channel-info { flex: 1; min-width: 0; }
+.cricfy-channel-info h3 { overflow: hidden; margin: 5px 0; text-overflow: ellipsis; white-space: nowrap; }
+.cricfy-channel-actions { display: flex; align-items: center; gap: 8px; }
+.cricfy-icon-button { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--cricfy-border); border-radius: 10px; color: var(--cricfy-text); background: var(--cricfy-panel-soft); }
+.cricfy-icon-button[aria-pressed="true"] { color: #fb7185; }
+.cricfy-sample-label { color: #fbbf24; font-size: 10px; font-weight: 800; }
+
+.cricfy-empty { padding: 25px; border: 1px dashed var(--cricfy-border); border-radius: 12px; color: var(--cricfy-muted); text-align: center; }
+.cricfy-playlist-list { display: grid; gap: 10px; }
+.cricfy-playlist-item { display: flex; align-items: center; gap: 14px; }
+.cricfy-playlist-item > div { min-width: 0; }
+.cricfy-playlist-item p { color: var(--cricfy-muted); font-size: 12px; }
+
+.cricfy-modal-backdrop, .cricfy-player-overlay {
+  position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center;
+  padding: 20px; background: rgba(2, 6, 23, .82); backdrop-filter: blur(8px);
+}
+.cricfy-modal { width: min(520px, 100%); max-height: 85vh; overflow: auto; padding: 23px; border: 1px solid var(--cricfy-border); border-radius: 17px; background: #111c2e; }
+.cricfy-modal-header, .cricfy-player-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+.cricfy-modal-header h2, .cricfy-player-header h2 { margin: 6px 0 0; font-size: 20px; }
+.cricfy-source-list { display: grid; gap: 9px; }
+.cricfy-source-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 13px; border: 1px solid var(--cricfy-border); border-radius: 10px; color: var(--cricfy-text); background: var(--cricfy-panel); text-align: left; }
+.cricfy-source-option small, .cricfy-source-option strong { display: block; }
+.cricfy-source-option small { margin-top: 5px; color: var(--cricfy-muted); }
+.cricfy-field { display: grid; gap: 8px; margin-bottom: 16px; color: var(--cricfy-muted); font-size: 13px; }
+.cricfy-field input { padding: 11px; border: 1px solid var(--cricfy-border); border-radius: 9px; outline: 0; color: var(--cricfy-text); background: var(--cricfy-bg); }
+.cricfy-upload { display: grid; justify-items: center; gap: 9px; padding: 27px 15px; border: 1px dashed rgba(34,211,238,.4); border-radius: 12px; color: var(--cricfy-cyan); background: rgba(34,211,238,.05); text-align: center; cursor: pointer; }
+.cricfy-upload span { color: var(--cricfy-muted); font-size: 12px; }
+.cricfy-upload input { max-width: 100%; color: var(--cricfy-muted); }
+.cricfy-error { padding: 11px; border: 1px solid rgba(248,113,113,.25); border-radius: 9px; color: #fca5a5; background: rgba(127,29,29,.15); font-size: 13px; }
+
+.cricfy-player-overlay { z-index: 1200; }
+.cricfy-player { width: min(1000px, 100%); max-height: 95vh; overflow: auto; padding: 20px; border: 1px solid var(--cricfy-border); border-radius: 17px; background: #111c2e; }
+.cricfy-video-frame { overflow: hidden; border-radius: 12px; background: #000; }
+.cricfy-video-frame video { display: block; width: 100%; max-height: 65vh; aspect-ratio: 16 / 9; background: #000; }
+.cricfy-video-fit { object-fit: contain; }
+.cricfy-video-fill { object-fit: cover; }
+.cricfy-player-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 15px 0; }
+.cricfy-player-toolbar label { display: grid; gap: 6px; color: var(--cricfy-muted); font-size: 12px; }
+.cricfy-player-toolbar select { min-height: 38px; padding: 8px; border: 1px solid var(--cricfy-border); border-radius: 8px; color: var(--cricfy-text); background: var(--cricfy-panel); }
+
+.cricfy-mobile-nav { display: none; }
+
+@media (max-width: 767px) {
+  .cricfy-sidebar { display: none; }
+  .cricfy-main { padding: 20px 15px 95px; }
+  .cricfy-topbar { align-items: flex-start; flex-direction: column; gap: 15px; margin-bottom: 27px; }
+  .cricfy-top-actions { width: 100%; }
+  .cricfy-search { flex: 1; width: auto; min-width: 0; }
+  .cricfy-top-actions > .cricfy-button { padding: 9px; font-size: 12px; white-space: nowrap; }
+  .cricfy-card-grid, .cricfy-channel-grid { grid-template-columns: 1fr; }
+  .cricfy-mobile-nav {
+    position: fixed; right: 0; bottom: 0; left: 0; z-index: 1050;
+    display: flex; justify-content: space-around; gap: 2px; padding: 9px 3px max(9px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--cricfy-border); background: rgba(10, 17, 32, .97);
+    backdrop-filter: blur(14px);
+  }
+  .cricfy-mobile-nav button { display: grid; justify-items: center; gap: 4px; flex: 1; min-width: 0; padding: 5px 1px; border: 0; color: var(--cricfy-muted); background: transparent; }
+  .cricfy-mobile-nav button.active { color: var(--cricfy-cyan); }
+  .cricfy-mobile-nav small { font-size: 9px; }
+  .cricfy-channel-card { padding: 13px; }
+  .cricfy-channel-actions { flex-direction: column; }
+  .cricfy-player-overlay { padding: 8px; }
+  .cricfy-player { padding: 13px; }
+  .cricfy-player-toolbar { gap: 8px; }
+}
+
+@media (min-width: 768px) and (max-width: 1000px) {
+  .cricfy-sidebar { width: 205px; flex-basis: 205px; }
+  .cricfy-main { padding: 24px 20px; }
+}
+
+
+/* --- SmartPDF Global Bleed Overrides --- */
+html:has(.cricfy-theme),
+body:has(.cricfy-theme),
+#root:has(.cricfy-theme) {
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #06111d !important;
+}
+
+.cricfy-theme h1,
+.cricfy-theme h2,
+.cricfy-theme h3,
+.cricfy-theme h4,
+.cricfy-theme strong {
+  color: var(--cricfy-text, #f1f5f9) !important;
+}
+
+.cricfy-theme .cricfy-search input,
+.cricfy-theme .cricfy-field input,
+.cricfy-theme .cricfy-field textarea,
+.cricfy-theme select {
+  background-color: transparent !important;
+  color: var(--cricfy-text, #f1f5f9) !important;
+  box-shadow: none !important;
+}
+
+.cricfy-theme .cricfy-field input,
+.cricfy-theme .cricfy-field textarea {
+  background-color: var(--cricfy-bg, #06111d) !important;
+}

@@ -15,3 +15,6 @@ Thumbs.db
 frontend/src/App - Copy*.tsx
 frontend/src/App.backup.*
 frontend/src/App.phase1-backup.*
+apk-analysis/
+_apk_unpacked/
+outputs/
