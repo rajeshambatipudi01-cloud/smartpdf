@@ -105,6 +105,7 @@ const ReleaseCompletionWorkspace = React.lazy(
 const OfficeEditorWorkspace = React.lazy(() => import("./OfficeEditorWorkspace"));
 const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
 const EntertainmentWorkspace = React.lazy(() => import("./EntertainmentWorkspace"));
+const KaliWorkspace = React.lazy(() => import("./KaliWorkspace"));
 
 
 
@@ -190,7 +191,7 @@ useEffect(() => {
 
   const [activeView, setActiveView] = useState<
     "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "document-library"
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library" | "entertainment"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "audio-library" | "document-library" | "entertainment" | "kali-workspace"
   >("dashboard");
 
   const [storageUsage, setStorageUsage] = useState<{
@@ -348,6 +349,7 @@ useEffect(() => {
         <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
         <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
         <button className={`nav-item nav-category ${activeView === "entertainment" ? "active" : ""}`} onClick={() => setActiveView("entertainment")}><Clapperboard size={18} /> FilmIn & Cricfy</button>
+        <button className={`nav-item nav-category ${activeView === "kali-workspace" ? "active" : ""}`} onClick={() => setActiveView("kali-workspace")}><ShieldCheck size={18} /> Kali Workspace</button>
 
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
@@ -554,6 +556,10 @@ useEffect(() => {
         ) : activeView === "entertainment" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading FilmIn and Cricfy...</div>}>
             <EntertainmentWorkspace onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+        ) : activeView === "kali-workspace" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading Kali workspace...</div>}>
+            <KaliWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
