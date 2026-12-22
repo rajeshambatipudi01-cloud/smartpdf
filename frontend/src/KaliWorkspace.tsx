@@ -1,4 +1,3 @@
-import React from "react";
 import { ArrowLeft, ExternalLink, LockKeyhole, Monitor, ShieldAlert, Terminal } from "lucide-react";
 import "./KaliWorkspace.css";
 
