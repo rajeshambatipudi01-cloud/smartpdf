@@ -18,6 +18,8 @@
     setStatus("Working…", false);
 
     var operation = function (requestedAction, requestedPayload) {
+      requestedAction = requestedAction || Asc.scope.sheetAction;
+      requestedPayload = requestedPayload || Asc.scope.sheetPayload || {};
       var sheets = Api.GetSheets();
       var active = Api.GetActiveSheet();
       var activeName = active ? active.GetName() : "";
