@@ -1,0 +1,16 @@
+{
+  "name": "SmartPDF Worksheet Manager",
+  "guid": "asc.{A67C9E21-2E53-4C91-9B1A-8D6F7E4C2B10}",
+  "version": "1.0.0",
+  "minVersion": "7.4.0",
+  "variations": [
+    {
+      "description": "Manage Excel worksheets from a dedicated side panel.",
+      "url": "index.html",
+      "type": "panelRight",
+      "EditorsSupport": ["cell"],
+      "isViewer": false,
+      "buttons": []
+    }
+  ]
+}
