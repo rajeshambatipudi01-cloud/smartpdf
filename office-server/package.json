@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "test:entertainment": "node --test src/entertainment/*.test.js"
+    "start": "node src/server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

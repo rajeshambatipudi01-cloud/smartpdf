@@ -144,10 +144,14 @@ export default function OfficeEditorWorkspace({
     "Create a Word or Excel file, or open a saved document.",
   );
   const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
+  const [activeDocumentName, setActiveDocumentName] = useState("");
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState("Waiting for save confirmation");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [versionPanelOpen, setVersionPanelOpen] = useState(false);
+  const [formulaPanelOpen, setFormulaPanelOpen] = useState(false);
+  const [formulaSearch, setFormulaSearch] = useState("");
+
   const [versions, setVersions] = useState<OfficeVersion[]>([]);
   const [loadingVersions, setLoadingVersions] = useState(false);
   const [restoringVersion, setRestoringVersion] = useState<string | null>(null);
@@ -165,7 +169,31 @@ export default function OfficeEditorWorkspace({
     }
   });
   const [showFavoriteTemplatesOnly, setShowFavoriteTemplatesOnly] = useState(false);
+  const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
+  const [pendingDownloadFormat, setPendingDownloadFormat] = useState("");
 
+
+
+  const startEditorDownload = (format: string) => {
+    const editor = (
+      window as typeof window & {
+        DocEditor?: {
+          instances?: Record<string, {
+            downloadAs: (format?: string) => void;
+          }>;
+        };
+      }
+    ).DocEditor?.instances?.["smartpdf-office-editor"];
+
+    if (!editor) {
+      setError("ONLYOFFICE editor is not ready. Please try again.");
+      return;
+    }
+
+    setPendingDownloadFormat(format);
+    setError("");
+    editor.downloadAs(format);
+  };
 
   const loadDocuments = useCallback(async () => {
     setLoadingLibrary(true);
@@ -278,10 +306,11 @@ export default function OfficeEditorWorkspace({
       );
       if (!statusResponse.ok) throw new Error("Could not read initial save status.");
       const initialSave = await statusResponse.json() as { updatedAt: string };
+      const selected = documents.find((doc) => doc.id === id);
       setActiveDocumentId(id);
+      setActiveDocumentName(selected?.name || (typeof (next as { document?: { title?: unknown } }).document?.title === "string" ? (next as { document: { title: string } }).document.title : ""));
       setLastSavedAt(initialSave.updatedAt);
       setSaveStatus("Saved");
-      const selected = documents.find((doc) => doc.id === id);
 
       setMode(selected?.editorType === "cell" ? "excel" : "word");
       setConfig(next);
@@ -335,6 +364,7 @@ export default function OfficeEditorWorkspace({
       if (!statusResponse.ok) throw new Error("Could not read initial save status.");
       const initialSave = await statusResponse.json() as { updatedAt: string };
       setActiveDocumentId(saved.id);
+      setActiveDocumentName(saved.name);
       setLastSavedAt(initialSave.updatedAt);
       setSaveStatus("Saved");
 
@@ -541,7 +571,8 @@ export default function OfficeEditorWorkspace({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Rename failed.");
-      setStatus(`Renamed to ${data.name}. The editor may continue showing its original title until reopened.`);
+      setActiveDocumentName(data.name);
+      setStatus(`Renamed to ${data.name}.`);
       await loadDocuments();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Rename failed.");
@@ -680,20 +711,61 @@ export default function OfficeEditorWorkspace({
             Office files
           </button>
 
-          <strong>
-            {mode === "excel" ? "SmartPDF Excel" : "SmartPDF Word"}
-          </strong>
+          <div className="office-document-heading">
+            <strong>{mode === "excel" ? "SmartPDF Excel" : "SmartPDF Word"}</strong>
+            <span className="office-document-name" title={activeDocumentName}>
+              {activeDocumentName || (mode === "excel" ? "Untitled workbook.xlsx" : "Untitled document.docx")}
+            </span>
+          </div>
 
           <span className="office-save-status">
             {saveStatus}
             {lastSavedAt ? ` · ${new Date(lastSavedAt).toLocaleTimeString()}` : ""}
           </span>
           <div className="office-editor-actions">
+            {mode === "excel" && (
+              <button
+                type="button"
+                aria-expanded={formulaPanelOpen}
+                onClick={() => setFormulaPanelOpen((open) => !open)}
+              >
+                {formulaPanelOpen ? "Close formula help" : "Formula assistant"}
+              </button>
+            )}
             <button type="button" onClick={() => void requestSave()} disabled={busy || !activeDocumentId}>Save</button>
             <button type="button" onClick={() => void saveAs()} disabled={busy || !activeDocumentId}>Save As</button>
             <button type="button" onClick={() => { setVersionPanelOpen((open) => !open); if (!versionPanelOpen) void loadVersions(); }} disabled={!activeDocumentId}>Version history</button>
             <button type="button" onClick={() => void renameActiveDocument()} disabled={busy || !activeDocumentId}>Rename</button>
-            <button type="button" onClick={() => activeDocumentId && void downloadDocument(activeDocumentId)} disabled={busy || !activeDocumentId}>Download {mode === "excel" ? "XLSX" : "DOCX"}</button>
+            <div className="office-download-wrapper">
+              <button
+                type="button"
+                onClick={() => setDownloadMenuOpen(open => !open)}
+                disabled={busy || !activeDocumentId}
+                aria-expanded={downloadMenuOpen}
+              >
+                <Download size={16} /> Download ▼
+              </button>
+
+              {downloadMenuOpen && (
+                <div className="office-download-menu">
+                  {(mode === "excel"
+                    ? ["xlsx", "xls", "csv", "ods", "pdf"]
+                    : ["docx", "pdf", "odt", "txt"]
+                  ).map(format => (
+                    <button
+                      type="button"
+                      key={format}
+                      onClick={() => startEditorDownload(format)}
+                      disabled={pendingDownloadFormat !== ""}
+                    >
+                      {pendingDownloadFormat === format
+                        ? "Preparing..."
+                        : format.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
           <span>Powered by ONLYOFFICE Docs</span>
         </header>
@@ -706,6 +778,28 @@ export default function OfficeEditorWorkspace({
             events_onDocumentReady={() => {
               setError("");
               setSaveStatus("Editor ready");
+            }}
+            // @ts-expect-error supported at runtime by ONLYOFFICE DocumentEditor
+          events_onDownloadAs={(event: {
+              data: { fileType?: string; url?: string };
+            }) => {
+              const url = event.data.url;
+              if (!url) {
+                setError("ONLYOFFICE could not generate the download.");
+                return;
+              }
+
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = `SmartPDF.${event.data.fileType || "file"}`;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+
+              setDownloadMenuOpen(false);
+              setPendingDownloadFormat("");
             }}
             events_onDocumentStateChange={(event: object) => {
               const state = event as { data?: boolean };
@@ -729,6 +823,55 @@ export default function OfficeEditorWorkspace({
             }
           />
         </div>
+
+        {formulaPanelOpen && mode === "excel" && (
+          <aside className="office-formula-panel" aria-label="Excel formula assistant">
+            <div className="office-formula-heading">
+              <div>
+                <strong>Excel Formula Assistant</strong>
+                <p>Search functions, syntax and examples.</p>
+              </div>
+              <button type="button" onClick={() => setFormulaPanelOpen(false)} aria-label="Close formula assistant">×</button>
+            </div>
+            <input
+              type="search"
+              value={formulaSearch}
+              onChange={(event) => setFormulaSearch(event.target.value)}
+              placeholder="Search SUM, IF, XLOOKUP..."
+              aria-label="Search Excel functions"
+            />
+            <div className="office-formula-list">
+              {[
+                { name: "SUM", category: "Math", syntax: "=SUM(A1:A10)", example: "Adds all numbers in the selected range." },
+                { name: "AVERAGE", category: "Statistics", syntax: "=AVERAGE(B2:B10)", example: "Calculates the arithmetic mean." },
+                { name: "COUNT", category: "Statistics", syntax: "=COUNT(A1:A20)", example: "Counts cells containing numbers." },
+                { name: "COUNTA", category: "Statistics", syntax: "=COUNTA(A1:A20)", example: "Counts non-empty cells." },
+                { name: "IF", category: "Logical", syntax: '=IF(A1>=50,"Pass","Fail")', example: "Returns one value when a condition is true and another when false." },
+                { name: "IFERROR", category: "Logical", syntax: '=IFERROR(A1/B1,0)', example: "Returns a fallback value when a formula produces an error." },
+                { name: "SUMIF", category: "Math", syntax: '=SUMIF(A2:A10,"Food",B2:B10)', example: "Adds values that match one condition." },
+                { name: "COUNTIF", category: "Statistics", syntax: '=COUNTIF(A2:A20,"Completed")', example: "Counts cells matching a condition." },
+                { name: "XLOOKUP", category: "Lookup", syntax: '=XLOOKUP(E2,A2:A20,B2:B20,"Not found")', example: "Finds a value and returns a corresponding result." },
+                { name: "VLOOKUP", category: "Lookup", syntax: "=VLOOKUP(E2,A2:C20,3,FALSE)", example: "Looks up a value in the first column of a range." },
+                { name: "INDEX", category: "Lookup", syntax: "=INDEX(B2:B20,3)", example: "Returns a value at a specified position." },
+                { name: "MATCH", category: "Lookup", syntax: "=MATCH(E2,A2:A20,0)", example: "Returns the relative position of a matching value." },
+                { name: "LEFT", category: "Text", syntax: "=LEFT(A2,5)", example: "Extracts characters from the beginning of text." },
+                { name: "CONCAT", category: "Text", syntax: '=CONCAT(A2," ",B2)', example: "Combines text from multiple values." },
+                { name: "TODAY", category: "Date", syntax: "=TODAY()", example: "Returns the current date." },
+                { name: "ROUND", category: "Math", syntax: "=ROUND(A2,2)", example: "Rounds a number to a specified number of digits." }
+              ].filter((item) =>
+                `${item.name} ${item.category} ${item.syntax} ${item.example}`
+                  .toLowerCase()
+                  .includes(formulaSearch.trim().toLowerCase())
+              ).map((item) => (
+                <article className="office-formula-item" key={item.name}>
+                  <div><strong>{item.name}</strong><span>{item.category}</span></div>
+                  <code>{item.syntax}</code>
+                  <p>{item.example}</p>
+                </article>
+              ))}
+            </div>
+          </aside>
+        )}
 
         {versionPanelOpen && (
           <aside className="office-version-panel" aria-label="Document version history">

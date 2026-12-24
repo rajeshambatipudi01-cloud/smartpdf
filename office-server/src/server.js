@@ -28,6 +28,12 @@ if (documentServerSecret.length < 32) {
 
 await mkdir(storageDir, { recursive: true });
 app.use(cors({ origin: allowedOrigin }));
+app.use("/plugins", express.static(path.resolve(root, "../plugins"), {
+  setHeaders: (res) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  }
+}));
 app.use(express.json({ limit: "2mb" }));
 
 const upload = multer({
@@ -229,6 +235,11 @@ app.get("/api/documents/:id/config", async (req, res) => {
       customization: { autosave: true, forcesave: true }
     }
   };
+  if (config.documentType === "cell") {
+    config.editorConfig.plugins = {
+      pluginsData: [publicUrl("plugins/worksheet-manager/config.json")]
+    };
+  }
   config.token = sign(config);
   res.json(config);
 });

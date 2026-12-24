@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, FileLock2, ShieldCheck, UploadCloud } from "lucide-react";
-import createQpdf from "@soulehshaikh99/qpdf-wasm";
+
 import wasmUrl from "@soulehshaikh99/qpdf-wasm/dist/qpdf.wasm?url";
 
 type Props = { onBack: () => void };
@@ -46,8 +46,9 @@ export default function PDFProtect({ onBack }: Props) {
     setBusy(true);
     setError("");
     setMessage("");
-    let qpdf: Awaited<ReturnType<typeof createQpdf>> | undefined;
+    let qpdf: Awaited<ReturnType<(typeof import("@soulehshaikh99/qpdf-wasm"))["default"]>> | undefined;
     try {
+      const { default: createQpdf } = await import("@soulehshaikh99/qpdf-wasm");
       qpdf = await createQpdf({ locateFile: () => wasmUrl });
       const inputPath = "/smartpdf-input.pdf";
       const outputPath = "/smartpdf-protected.pdf";

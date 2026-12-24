@@ -1161,3 +1161,226 @@
     font-size: 11px;
   }
 }
+
+
+/* Document identity in the live editor header */
+.office-document-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+.office-document-heading strong {
+  line-height: 1.25;
+}
+.office-document-name {
+  max-width: min(48vw, 520px);
+  overflow: hidden;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .office-document-heading {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .office-document-name {
+    max-width: 100%;
+  }
+}
+
+
+/* Excel formula assistant */
+.office-formula-panel {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 760px);
+  max-height: 440px;
+  margin: 12px 0 16px auto;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  background: #fff;
+  color: #172033;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+.office-formula-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.office-formula-heading p,
+.office-formula-item p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.office-formula-heading button {
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+}
+.office-formula-panel > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+.office-formula-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.office-formula-item {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.office-formula-item > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.office-formula-item > div span {
+  color: #64748b;
+  font-size: 11px;
+}
+.office-formula-item code {
+  display: block;
+  margin-top: 8px;
+  padding: 7px;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #1d4ed8;
+  font-size: 12px;
+}
+@media (max-width: 650px) {
+  .office-formula-panel {
+    width: 100%;
+    box-sizing: border-box;
+    max-height: 55vh;
+  }
+  .office-formula-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* SmartPDF separate Office download menu */
+.office-download-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.office-download-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 2000;
+  display: grid;
+  gap: 5px;
+  width: 180px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(15 23 42 / 18%);
+}
+
+.office-download-menu button {
+  width: 100%;
+  min-height: 40px;
+  justify-content: flex-start;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #fff;
+  color: #172033;
+  text-align: left;
+  cursor: pointer;
+}
+
+.office-download-menu button:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.office-download-menu button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 650px) {
+  .office-download-menu {
+    right: 0;
+    width: 165px;
+    max-height: 45vh;
+  }
+}
+
+/* SmartPDF separate Office download menu */
+.office-download-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.office-download-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 2000;
+  display: grid;
+  gap: 5px;
+  width: 180px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(15 23 42 / 18%);
+}
+
+.office-download-menu button {
+  width: 100%;
+  min-height: 40px;
+  justify-content: flex-start;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #fff;
+  color: #172033;
+  text-align: left;
+  cursor: pointer;
+}
+
+.office-download-menu button:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.office-download-menu button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 650px) {
+  .office-download-menu {
+    right: 0;
+    width: 165px;
+    max-height: 45vh;
+  }
+}
