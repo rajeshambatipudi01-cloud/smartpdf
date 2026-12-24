@@ -1,0 +1,22 @@
+{
+  "name": "SmartPDF Codespaces",
+  "postStartCommand": "bash .devcontainer/start-smartpdf.sh",
+  "forwardPorts": [5173, 3001, 8080],
+  "portsAttributes": {
+    "5173": {
+      "label": "SmartPDF Frontend",
+      "onAutoForward": "openBrowser",
+      "visibility": "public"
+    },
+    "3001": {
+      "label": "SmartPDF Office API",
+      "onAutoForward": "silent",
+      "visibility": "private"
+    },
+    "8080": {
+      "label": "ONLYOFFICE Document Server",
+      "onAutoForward": "silent",
+      "visibility": "public"
+    }
+  }
+}

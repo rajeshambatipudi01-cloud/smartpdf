@@ -36,9 +36,7 @@ type OfficeDocument = {
   updatedAt: string;
 };
 
-const API_URL = (
-  import.meta.env.VITE_OFFICE_API_URL || "http://localhost:3001"
-).replace(/\/$/, "");
+const API_URL = "";
 
 const DOCUMENT_SERVER_URL = import.meta.env
   .VITE_DOCUMENT_SERVER_URL as string | undefined;
