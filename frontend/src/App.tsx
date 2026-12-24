@@ -38,7 +38,6 @@ import {   ImageUp,
   Trash2,
   Crop,
   Menu,
-  Terminal,
 } from "lucide-react";
 
 import type * as pdfjsLibTypes from "pdfjs-dist";
@@ -86,7 +85,6 @@ const AudioCutter = React.lazy(
 );
 const VideoEditor = React.lazy(() => import("./VideoEditor"));
 const ResumeAnalyzer = React.lazy(() => import("./ResumeAnalyzer"));
-const KaliTerminal = React.lazy(() => import("./KaliTerminal"));
 const PDFProtect = React.lazy(
   () => import("./PDFProtect")
 );
@@ -189,7 +187,7 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library" | "kali-terminal"
+    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
   >("dashboard");
 
   
@@ -347,9 +345,6 @@ return (
         <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
         <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
         <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
-
-        <button className={`nav-item nav-category ${activeView === "kali-terminal" ? "active" : ""}`} onClick={() => setActiveView("kali-terminal")}><Terminal size={18} /> Kali Terminal</button>
-
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
             <Settings size={18} /> Settings
@@ -552,11 +547,7 @@ return (
           <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
             <ImageConverter onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-) : activeView === "kali-terminal" ? (
-          <React.Suspense fallback={<div className="loading-screen">Loading Kali Terminal...</div>}>
-            <KaliTerminal onBack={() => setActiveView("dashboard")} />
-          </React.Suspense>
-        ) : activeView === "settings" ? (
+      ) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
             <div className="section-heading">
               <div>
