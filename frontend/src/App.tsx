@@ -39,7 +39,6 @@ import {
   Trash2,
   Crop,
   Menu,
-  Clapperboard,
 } from "lucide-react";
 
 import type * as pdfjsLibTypes from "pdfjs-dist";
@@ -104,7 +103,7 @@ const ReleaseCompletionWorkspace = React.lazy(
 );
 const OfficeEditorWorkspace = React.lazy(() => import("./OfficeEditorWorkspace"));
 const BulkProcessingWorkspace = React.lazy(() => import("./BulkProcessingWorkspace"));
-const EntertainmentWorkspace = React.lazy(() => import("./EntertainmentWorkspace"));
+
 
 
 
@@ -347,7 +346,7 @@ useEffect(() => {
         <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
         <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
         <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
-        <button className={`nav-item nav-category ${activeView === "entertainment" ? "active" : ""}`} onClick={() => setActiveView("entertainment")}><Clapperboard size={18} /> FilmIn & Cricfy</button>
+
 
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
@@ -550,10 +549,6 @@ useEffect(() => {
         ) : activeView === "privacy" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
             <ImageConverter onBack={() => setActiveView("dashboard")} />
-          </React.Suspense>
-        ) : activeView === "entertainment" ? (
-          <React.Suspense fallback={<div className="loading-screen">Loading FilmIn and Cricfy...</div>}>
-            <EntertainmentWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
