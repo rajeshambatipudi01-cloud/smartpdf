@@ -1,0 +1,218 @@
+/* SmartPDF CloudConvert-inspired visual system.
+   Visual-only overrides: preserve existing component behaviour and data flows. */
+:root {
+  color-scheme: dark;
+  --sa-bg: #171819;
+  --sa-card: #202123;
+  --sa-text: #f1f1f1;
+  --sa-muted: #a5a5a5;
+  --sa-border: #303235;
+  --sa-accent: #b83d40;
+  --sa-accent-soft: rgba(184,61,64,.14);
+  --sa-sidebar: #171819;
+}
+html[data-statement-theme] { color-scheme: dark; }
+html[data-statement-theme] body,
+html[data-statement-theme] .app-shell,
+html[data-statement-theme] .dashboard-main,
+html[data-statement-theme] .workspace,
+html[data-statement-theme] .converter-page {
+  background: #171819 !important;
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] .sidebar,
+html[data-statement-theme] .topbar,
+html[data-statement-theme] .workspace-topbar,
+html[data-statement-theme] .editor-toolbar,
+html[data-statement-theme] .document-controls,
+html[data-statement-theme] .properties-panel,
+html[data-statement-theme] .page-thumbnails-panel,
+html[data-statement-theme] .converter-header,
+html[data-statement-theme] .converter-work-area,
+html[data-statement-theme] .converter-file,
+html[data-statement-theme] .converter-card,
+html[data-statement-theme] .tool-library-page,
+html[data-statement-theme] .dashboard-stat-card,
+html[data-statement-theme] .office-shortcut-card,
+html[data-statement-theme] .dashboard-tool-card,
+html[data-statement-theme] .recent-document-row,
+html[data-statement-theme] .empty-state,
+html[data-statement-theme] .upload-panel {
+  background: #202123 !important;
+  color: #f1f1f1 !important;
+  border-color: #303235 !important;
+  box-shadow: none;
+}
+html[data-statement-theme] .dashboard-main { padding-left: 28px; padding-right: 28px; }
+html[data-statement-theme] .sidebar {
+  border-right: 1px solid #303235 !important;
+  color: #d8d8d8 !important;
+}
+html[data-statement-theme] .brand-icon,
+html[data-statement-theme] .primary-button,
+html[data-statement-theme] .converter-run,
+html[data-statement-theme] .converter-browse,
+html[data-statement-theme] .dashboard-browse {
+  background: #b83d40 !important;
+  border-color: #b83d40 !important;
+  color: #fff !important;
+}
+html[data-statement-theme] .nav-item,
+html[data-statement-theme] .tool-button,
+html[data-statement-theme] .secondary-button,
+html[data-statement-theme] .icon-button,
+html[data-statement-theme] .topbar,
+html[data-statement-theme] .document-title,
+html[data-statement-theme] .side-label,
+html[data-statement-theme] .muted {
+  color: #b7b7b7 !important;
+}
+html[data-statement-theme] .nav-item:hover,
+html[data-statement-theme] .nav-item.active,
+html[data-statement-theme] .tool-button:hover,
+html[data-statement-theme] .tool-button.selected,
+html[data-statement-theme] .dashboard-view-all,
+html[data-statement-theme] .theme-choice.selected {
+  color: #ef7779 !important;
+  background: rgba(184,61,64,.14) !important;
+  border-color: rgba(184,61,64,.45) !important;
+}
+html[data-statement-theme] h1,
+html[data-statement-theme] h2,
+html[data-statement-theme] h3,
+html[data-statement-theme] h4,
+html[data-statement-theme] strong,
+html[data-statement-theme] .converter-heading h1,
+html[data-statement-theme] .converter-intro h2,
+html[data-statement-theme] .dashboard-main .dashboard-hero h1,
+html[data-statement-theme] .dashboard-main .welcome h1,
+html[data-statement-theme] .dashboard-main .section-heading h2,
+html[data-statement-theme] .dashboard-main .dashboard-main strong {
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] p,
+html[data-statement-theme] small,
+html[data-statement-theme] label,
+html[data-statement-theme] .welcome p,
+html[data-statement-theme] .section-heading p,
+html[data-statement-theme] .converter-intro p,
+html[data-statement-theme] .converter-work-heading p,
+html[data-statement-theme] .dashboard-main .dashboard-hero p,
+html[data-statement-theme] .dashboard-main .section-heading p {
+  color: #a5a5a5 !important;
+}
+html[data-statement-theme] input,
+html[data-statement-theme] textarea,
+html[data-statement-theme] select,
+html[data-statement-theme] .topbar-search {
+  background: #171819 !important;
+  color: #f1f1f1 !important;
+  border-color: #3a3b3e !important;
+}
+html[data-statement-theme] input::placeholder,
+html[data-statement-theme] textarea::placeholder { color: #777 !important; }
+html[data-statement-theme] .upload-panel { border: 1px dashed #555 !important; }
+html[data-statement-theme] .upload-icon,
+html[data-statement-theme] .quick-icon,
+html[data-statement-theme] .dashboard-stat-icon {
+  background: rgba(184,61,64,.14) !important;
+  color: #e56b6e !important;
+}
+html[data-statement-theme] .privacy-card {
+  background: #202123 !important;
+  border-color: #303235 !important;
+  color: #e56b6e !important;
+}
+html[data-statement-theme] .privacy-card strong { color: #f1f1f1 !important; }
+html[data-statement-theme] .privacy-card span { color: #a5a5a5 !important; }
+html[data-statement-theme] .dashboard-main {
+  background: #171819 !important;
+  background-image: none !important;
+}
+html[data-statement-theme] .dashboard-main .topbar {
+  background: #202123 !important;
+  border-color: #303235 !important;
+  backdrop-filter: none;
+}
+html[data-statement-theme] .dashboard-main .dashboard-upload,
+html[data-statement-theme] .dashboard-main .quick-card,
+html[data-statement-theme] .dashboard-main .empty-state {
+  background: #202123 !important;
+  border-color: #303235 !important;
+  box-shadow: none !important;
+}
+html[data-statement-theme] .dashboard-main .dashboard-hero-tags span {
+  background: rgba(184,61,64,.12) !important;
+  border-color: rgba(184,61,64,.3) !important;
+  color: #e58b8d !important;
+}
+html[data-statement-theme] .pdf-page,
+html[data-statement-theme] .thumbnail-preview { background: #fff !important; }
+html[data-statement-theme] .converter-page,
+html[data-statement-theme] .converter-main,
+html[data-statement-theme] .converter-grid { color: #f1f1f1 !important; }
+html[data-statement-theme] .converter-card[class*="tone-"] {
+  background: #242527 !important;
+  border-color: #3a3b3e !important;
+  box-shadow: none !important;
+}
+html[data-statement-theme] .converter-card[class*="tone-"] strong { color: #f1f1f1 !important; }
+html[data-statement-theme] .converter-card[class*="tone-"] > span:not(.converter-card-icon) { color: #aaa !important; }
+html[data-statement-theme] .secondary-button,
+html[data-statement-theme] .converter-reset {
+  background: #292a2c !important;
+  color: #ddd !important;
+  border-color: #3a3b3e !important;
+}
+html[data-statement-theme] .mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  border: 0;
+  background: rgba(0,0,0,.66);
+}
+.mobile-menu-button { display: none; }
+@media (max-width: 600px) {
+  html[data-statement-theme] .sidebar {
+    display: flex !important;
+    position: fixed;
+    z-index: 20;
+    inset: 0 auto 0 0;
+    width: min(84vw, 310px) !important;
+    max-width: 310px;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 18px 14px !important;
+    transform: translateX(-105%);
+    transition: transform .22s ease;
+    box-shadow: 12px 0 36px rgba(0,0,0,.4);
+  }
+  html[data-statement-theme] .sidebar.mobile-open { transform: translateX(0); }
+  html[data-statement-theme] .sidebar .brand > div:last-child,
+  html[data-statement-theme] .sidebar .side-label,
+  html[data-statement-theme] .sidebar .nav-item { display: flex !important; }
+  html[data-statement-theme] .sidebar .side-label { display: block !important; }
+  html[data-statement-theme] .sidebar .nav-item {
+    justify-content: flex-start;
+    font-size: 13px;
+    padding: 11px 12px;
+  }
+  html[data-statement-theme] .sidebar .privacy-card { display: block !important; }
+  html[data-statement-theme] .dashboard-main { padding: 0 14px 28px !important; }
+  html[data-statement-theme] .topbar { gap: 10px; }
+  .mobile-menu-button {
+    display: inline-grid !important;
+    place-items: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #38393c;
+    border-radius: 8px;
+    background: #252628;
+    color: #eee;
+  }
+  html[data-statement-theme] .topbar-search { min-width: 0; flex: 1; }
+  html[data-statement-theme] .top-actions { gap: 7px; }
+  html[data-statement-theme] .top-actions .secondary-button { display: none; }
+  html[data-statement-theme] .dashboard-overview-stats { grid-template-columns: 1fr !important; }
+}

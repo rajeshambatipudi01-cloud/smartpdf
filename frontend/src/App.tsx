@@ -61,6 +61,7 @@ import {
 } from "./sessionStorage";
 
 import "./App.css";
+import "./CloudConvertTheme.css";
 
 const ConverterWorkspace = React.lazy(
   () => import("./ConverterWorkspace")
