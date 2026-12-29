@@ -2142,8 +2142,26 @@ async function rotateCurrentPage() {
       }
 
       const result = await output.save();
+      let verifiedRedactionRegions = 0;
       if (redactionCount > 0) {
-        await verifyFlattenedRedactionPdf(result, pdf.numPages, pdfWorker);
+        const redactionRegions = annotations
+          .filter(item => item.type === "redaction")
+          .map(({ page, x, y, w, h, pageWidth, pageHeight }) => ({
+            page,
+            x,
+            y,
+            w,
+            h,
+            pageWidth,
+            pageHeight
+          }));
+        const verification = await verifyFlattenedRedactionPdf(
+          result,
+          pdf.numPages,
+          pdfWorker,
+          redactionRegions
+        );
+        verifiedRedactionRegions = verification.regionsChecked;
       }
       const blob = new Blob(
         [new Uint8Array(result)],
@@ -2166,7 +2184,7 @@ async function rotateCurrentPage() {
 
       setExportMessage(
         redactionCount > 0
-          ? "Redacted PDF exported and checked: page count preserved and no selectable text layer found. Inspect every page visually to confirm the black areas cover all sensitive content. Original PDF unchanged."
+          ? `Redacted PDF exported and checked: ${verifiedRedactionRegions} marked area(s) passed black-pixel checks; page count preserved and no selectable text layer found. Inspect every page visually to confirm all sensitive content is covered. Original PDF unchanged.`
           : "Annotated PDF exported as a flattened copy. The original PDF was not changed. Text in the exported copy is not searchable."
       );
     } catch (error) {
