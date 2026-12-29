@@ -63,6 +63,7 @@ import {
 import "./App.css";
 import "./CloudConvertTheme.css";
 
+const FormatConversionWorkspace = React.lazy(() => import("./FormatConversionWorkspace"));
 const ConverterWorkspace = React.lazy(
   () => import("./ConverterWorkspace")
 );
@@ -191,7 +192,7 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "history" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
+    "dashboard" | "format-converter" | "settings" | "history" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
   >("dashboard");
 
   
@@ -338,6 +339,10 @@ return (
           Dashboard
         </button>
 
+        <button className={`nav-item ${activeView === "format-converter" ? "active" : ""}`} onClick={() => setActiveView("format-converter")}>
+          <RefreshCw size={18} />
+          Convert files
+        </button>
         <button className="nav-item" onClick={() => inputRef.current?.click()}>
           <FolderOpen size={18} />
           My documents
@@ -527,7 +532,11 @@ return (
           <React.Suspense fallback={<div className="loading-screen">Loading ATS Resume Analyzer...</div>}>
             <ResumeAnalyzer onBack={() => setActiveView("document-library")} />
           </React.Suspense>
-        ) : activeView === "converter" ? (
+        ) : activeView === "format-converter" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading format converter...</div>}>
+            <FormatConversionWorkspace onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+      ) : activeView === "converter" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading converter...</div>}>
             <ConverterWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
