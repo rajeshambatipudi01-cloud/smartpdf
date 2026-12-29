@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import { Activity, CheckCircle2, XCircle, Clock3, RefreshCw, ShieldCheck, HardDrive, LockKeyhole, Code2, Plug, ExternalLink, ArrowLeft } from "lucide-react";
 import { listConversionJobs, type ConversionJob } from "./converter/jobHistory";
 import { formatFileSize } from "./converter/fileUtils";
@@ -27,9 +28,9 @@ export default function PlatformPagesWorkspace({ mode, onBack, onOpenHistory }: 
     outputBytes: jobs.reduce((sum, job) => sum + job.outputs.reduce((n, output) => n + output.size, 0), 0),
   }), [jobs]);
 
-  const shell: React.CSSProperties = { maxWidth: 1120, margin: "0 auto", padding: "clamp(16px,3vw,30px)", color: "#f1f1f1" };
-  const panel: React.CSSProperties = { background: "#202123", border: "1px solid #383a3d", borderRadius: 13, padding: 18 };
-  const button: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, border: "1px solid #45474a", borderRadius: 8, background: "#292a2c", color: "#eee", padding: "9px 12px", cursor: "pointer" };
+  const shell: CSSProperties = { maxWidth: 1120, margin: "0 auto", padding: "clamp(16px,3vw,30px)", color: "#f1f1f1" };
+  const panel: CSSProperties = { background: "#202123", border: "1px solid #383a3d", borderRadius: 13, padding: 18 };
+  const button: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 8, border: "1px solid #45474a", borderRadius: 8, background: "#292a2c", color: "#eee", padding: "9px 12px", cursor: "pointer" };
 
   return <section style={shell}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:24}}>
