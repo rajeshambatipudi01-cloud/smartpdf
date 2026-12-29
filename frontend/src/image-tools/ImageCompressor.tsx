@@ -77,7 +77,7 @@ async function compressToTarget(image: HTMLImageElement, target: number) {
   return { blob: best, width: bestWidth, height: bestHeight, metTarget: best.size <= target };
 }
 
-export default function ImageCompressor({ onBack }: { onBack: () => void }) {
+export default function ImageCompressor({ onBack, embedded = false }: { onBack: () => void; embedded?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [target, setTarget] = useState("500");
