@@ -14,6 +14,8 @@ import {
   validateFiles
 } from "./converter/fileUtils";
 
+import { createConversionJob, updateConversionJob } from "./converter/jobHistory";
+
 import type {
   ConversionId,
   ConversionProgress,
@@ -355,8 +357,19 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
     setBusy(true);
     const completed: ConvertedFile[] = [];
     let failures = 0;
+    let historyJobId: string | null = null;
 
     try {
+      try {
+        historyJobId = await createConversionJob({
+          toolId: operation,
+          toolName: selectedOption?.name ?? operation,
+          inputNames: targets.map(item => item.file.name)
+        });
+        await updateConversionJob(historyJobId, { status: "processing" });
+      } catch (historyError) {
+        console.error("Could not start conversion history record:", historyError);
+      }
       if (isMultiple && !retryIds) {
         setItems(old => old.map(item => ({ ...item, status: "processing", progress: 0 })));
         const { runPdfConversion } = await import("./converter/pdfEngine");
@@ -416,6 +429,19 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
       }
 
       setResults(old => [...old, ...completed]);
+      if (historyJobId) {
+        await updateConversionJob(historyJobId, {
+          status: failures ? (completed.length ? "completed" : "failed") : "completed",
+          outputs: completed.map(file => ({
+            fileName: file.fileName,
+            mimeType: file.mimeType,
+            size: file.size,
+            blob: file.blob
+          })),
+          error: failures ? `${failures} input file(s) failed.` : undefined,
+          completedAt: Date.now()
+        }).catch(historyError => console.error("Could not save conversion outputs to history:", historyError));
+      }
 
       if (failures) {
         setMessage(`${completed.length} output(s) created. ${failures} file(s) failed. Retry is available.`);
@@ -423,6 +449,13 @@ export default function ConverterWorkspace({ onBack, initialOperation }: Props) 
         setMessage(`Conversion completed. ${completed.length} output file(s) created.`);
       }
     } catch (err) {
+      if (historyJobId) {
+        await updateConversionJob(historyJobId, {
+          status: "failed",
+          error: err instanceof Error ? err.message : "Conversion failed.",
+          completedAt: Date.now()
+        }).catch(historyError => console.error("Could not update failed conversion history:", historyError));
+      }
       setError(err instanceof Error ? err.message : "Conversion failed.");
       setItems(old => old.map(item =>
         item.status === "processing"
