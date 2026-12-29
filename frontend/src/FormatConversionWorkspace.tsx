@@ -30,7 +30,8 @@ export default function FormatConversionWorkspace({ onBack }: Props) {
     ...imageSources.flatMap(from => imageTargets.filter(to => from !== to).map(to => ({ source: from, target: to, image: true }))),
     ...documentPairs,
   ], []);
-  const visibleSources = [...new Set(pairs.map(pair => pair.source))].filter(value => value.toLowerCase().includes(search.toLowerCase()));
+  const categoryPairs = pairs.filter(pair => category === "Image" ? pair.image : !pair.image);
+  const visibleSources = [...new Set(categoryPairs.map(pair => pair.source))].filter(value => value.toLowerCase().includes(search.toLowerCase()));
   const visibleTargets = [...new Set(pairs.filter(pair => pair.source === source).map(pair => pair.target))];
   const selectedPair = pairs.find(pair => pair.source === source && pair.target === target);
   const selectSource = (value: string) => {
@@ -95,7 +96,7 @@ export default function FormatConversionWorkspace({ onBack }: Props) {
         <span className="dashboard-section-kicker">SUPPORTED CONVERSION TYPES</span>
         <h2 style={{ color: "#eee", fontSize: 18 }}>Available conversions</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(130px,1fr))", gap: 8 }}>
-          {pairs.filter(pair => category === "Image" ? pair.image : !pair.image).map(pair => <button key={pair.source + pair.target} className="secondary-button" style={{ fontSize: 12 }} onClick={() => { setSource(pair.source); setTarget(pair.target); }}>{pair.source} TO {pair.target}</button>)}
+          {categoryPairs.map(pair => <button key={pair.source + pair.target} className="secondary-button" style={{ fontSize: 12 }} onClick={() => { setSource(pair.source); setTarget(pair.target); }}>{pair.source} TO {pair.target}</button>)}
         </div>
       </div>
     </section>
