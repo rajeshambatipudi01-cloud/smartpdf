@@ -216,3 +216,137 @@ html[data-statement-theme] .mobile-nav-backdrop {
   html[data-statement-theme] .top-actions .secondary-button { display: none; }
   html[data-statement-theme] .dashboard-overview-stats { grid-template-columns: 1fr !important; }
 }
+
+
+/* Dashboard-specific overrides: higher specificity than legacy #root rules in App.css. */
+html[data-statement-theme] #root .app-shell,
+html[data-statement-theme] #root .app-shell > main.dashboard-main {
+  background: #171819 !important;
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] #root .dashboard-main .topbar {
+  background: #202123 !important;
+  color: #d6d6d6 !important;
+  border-color: #303235 !important;
+  box-shadow: none !important;
+}
+html[data-statement-theme] #root .dashboard-main .topbar-search {
+  background: #171819 !important;
+  border: 1px solid #3a3b3e !important;
+  color: #e8e8e8 !important;
+}
+html[data-statement-theme] #root .dashboard-main .topbar-search input {
+  background: transparent !important;
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-hero {
+  background: #202123 !important;
+  background-image: none !important;
+  border: 1px solid #383235 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-hero h1,
+html[data-statement-theme] #root .dashboard-main .dashboard-hero strong {
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-hero p {
+  color: #b2b2b2 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-hero .eyebrow,
+html[data-statement-theme] #root .dashboard-main .dashboard-section-kicker {
+  color: #e16b70 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-hero-tags span {
+  background: rgba(184,61,64,.13) !important;
+  border: 1px solid rgba(184,61,64,.38) !important;
+  color: #ed9699 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-overview-stats > article,
+html[data-statement-theme] #root .dashboard-main .dashboard-stat-card,
+html[data-statement-theme] #root .dashboard-main .office-shortcut-card,
+html[data-statement-theme] #root .dashboard-main .dashboard-tool-card,
+html[data-statement-theme] #root .dashboard-main .quick-card,
+html[data-statement-theme] #root .dashboard-main .recent-document-row {
+  background: #202123 !important;
+  background-image: none !important;
+  border: 1px solid #343638 !important;
+  color: #f1f1f1 !important;
+  box-shadow: none !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-stat-card strong,
+html[data-statement-theme] #root .dashboard-main .office-shortcut-card strong,
+html[data-statement-theme] #root .dashboard-main .dashboard-tool-card strong,
+html[data-statement-theme] #root .dashboard-main .quick-card strong {
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-stat-card span,
+html[data-statement-theme] #root .dashboard-main .office-shortcut-card span,
+html[data-statement-theme] #root .dashboard-main .dashboard-tool-card span,
+html[data-statement-theme] #root .dashboard-main .quick-card span {
+  color: #aaa !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-stat-icon,
+html[data-statement-theme] #root .dashboard-main .office-shortcut-icon,
+html[data-statement-theme] #root .dashboard-main .dashboard-tool-symbol,
+html[data-statement-theme] #root .dashboard-main .quick-icon {
+  background: rgba(184,61,64,.14) !important;
+  color: #e8797d !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-upload,
+html[data-statement-theme] #root .dashboard-main .upload-panel {
+  background: #1d1e20 !important;
+  background-image: none !important;
+  border: 1px dashed #555 !important;
+  color: #f1f1f1 !important;
+  box-shadow: none !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-upload h2,
+html[data-statement-theme] #root .dashboard-main .upload-panel h2 {
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-upload p,
+html[data-statement-theme] #root .dashboard-main .dashboard-upload .upload-hint {
+  color: #aaa !important;
+}
+html[data-statement-theme] #root .dashboard-main .primary-button,
+html[data-statement-theme] #root .dashboard-main .dashboard-browse,
+html[data-statement-theme] #root .dashboard-main .dashboard-hero .primary-button {
+  background: #b83d40 !important;
+  border-color: #b83d40 !important;
+  color: #fff !important;
+}
+html[data-statement-theme] #root .dashboard-main .section-heading h2,
+html[data-statement-theme] #root .dashboard-main .office-shortcuts-heading h2 {
+  color: #f1f1f1 !important;
+}
+html[data-statement-theme] #root .dashboard-main .section-heading p,
+html[data-statement-theme] #root .dashboard-main .office-shortcuts-heading p {
+  color: #aaa !important;
+}
+html[data-statement-theme] #root .dashboard-main .office-online-badge {
+  color: #e8797d !important;
+  background: rgba(184,61,64,.13) !important;
+  border-color: rgba(184,61,64,.35) !important;
+}
+html[data-statement-theme] #root .dashboard-main .dashboard-view-all,
+html[data-statement-theme] #root .dashboard-main a {
+  color: #ed8589 !important;
+}
+html[data-statement-theme] #root .dashboard-main .empty-state {
+  background: #202123 !important;
+  border-color: #343638 !important;
+  color: #aaa !important;
+}
+@media (max-width: 760px) {
+  html[data-statement-theme] #root .dashboard-main .topbar {
+    background: #202123 !important;
+    border-bottom: 1px solid #343638 !important;
+  }
+  html[data-statement-theme] #root .dashboard-main .mobile-menu-button {
+    background: #292a2c !important;
+    border-color: #454648 !important;
+    color: #f1f1f1 !important;
+  }
+}
