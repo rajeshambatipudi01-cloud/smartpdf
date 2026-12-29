@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Download, RefreshCw, Trash2, FileText, CheckCircle2, XCircle, Clock3, LoaderCircle } from "lucide-react";
 import { listConversionJobs, removeConversionJob, type ConversionJob } from "./converter/jobHistory";
 import { formatFileSize } from "./converter/fileUtils";
