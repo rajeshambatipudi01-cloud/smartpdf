@@ -340,7 +340,7 @@ return (
         </button>
 
         <button className={`nav-item ${activeView === "format-converter" ? "active" : ""}`} onClick={() => setActiveView("format-converter")}>
-          <RefreshCw size={18} />
+          <RotateCw size={18} />
           Convert files
         </button>
         <button className="nav-item" onClick={() => inputRef.current?.click()}>
