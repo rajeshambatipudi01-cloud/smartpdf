@@ -246,7 +246,7 @@ useEffect(() => {
   );
 
   const toolLibraryItems = activeView === "image-library" ? [
-    ["Image Converter", "Convert images between supported formats.", "privacy", "🖼️", "blue"],
+    ["Image Converter", "Choose source and output formats, then convert images.", "format-converter", "🖼️", "blue"],
     ["Image Compressor", "Reduce image file size.", "compressor", "📦", "green"],
   ] : activeView === "pdf-library" ? [
     ["PDF to Text", "Extract selectable text from PDF files.", "pdf-to-text", "📄", "purple"],
