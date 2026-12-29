@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Download, File, LoaderCircle, RefreshCw, Search, Trash2, UploadCloud, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, File, LoaderCircle, RefreshCw, Search, Trash2, UploadCloud, X } from "lucide-react";
 import JSZip from "jszip";
 import type { ConversionId, ConvertedFile } from "./converter/types";
 import { createConvertedFile, formatFileSize, getFileExtension } from "./converter/fileUtils";
