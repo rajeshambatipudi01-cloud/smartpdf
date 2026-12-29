@@ -6,8 +6,10 @@ import { createConvertedFile, formatFileSize, getFileExtension } from "./convert
 import { createConversionJob, updateConversionJob } from "./converter/jobHistory";
 import "./FormatConversionWorkspace.css";
 
+import type { SpreadsheetConversion } from "./converter/spreadsheetEngine";
+
 type Props = { onBack: () => void };
-type Pair = { source: string; target: string; operation?: ConversionId; image?: boolean };
+type Pair = { source: string; target: string; operation?: ConversionId; image?: boolean; spreadsheet?: SpreadsheetConversion };
 type Picker = "source" | "target" | null;
 type QueueItem = { id: string; file: File; status: "queued" | "processing" | "completed" | "failed"; error?: string; output?: ConvertedFile };
 
@@ -25,7 +27,7 @@ const documentPairs: Pair[] = [
 ];
 const categories = [
   { name: "Image", formats: ["HEIC","HEIF","BMP","JPG","PNG","WEBP"] },
-  { name: "Document", formats: ["PDF","DOCX","XLSX","TXT"] }
+  { name: "Document", formats: ["PDF","DOCX","TXT"] },\n  { name: "Spreadsheet", formats: ["XLSX","CSV","ODS"] }
 ];
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -77,7 +79,7 @@ export default function FormatConversionWorkspace({ onBack }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const pairs = useMemo(() => [...imagePairs, ...documentPairs], []);
+  const pairs = useMemo(() => [...imagePairs, ...documentPairs, ...spreadsheetPairs], []);
   const selectedPair = pairs.find(pair => pair.source === source && pair.target === target);
   const availableTargets = [...new Set(pairs.filter(pair => pair.source === source).map(pair => pair.target))];
   const formats = categories.find(item => item.name === category)?.formats ?? [];
@@ -232,7 +234,7 @@ export default function FormatConversionWorkspace({ onBack }: Props) {
             {picker === "source" && <nav className="format-category-list" aria-label="Format categories">{categories.map(item => <button key={item.name} className={category === item.name ? "selected" : ""} onClick={() => setCategory(item.name)}>{item.name}<span>›</span></button>)}</nav>}
             <div className="format-options-grid">{visibleFormats.length ? visibleFormats.map(format => <button key={format} className={(picker === "source" ? source : target) === format ? "selected" : ""} onClick={() => chooseFormat(format)}>{format}</button>) : <p className="format-empty">No supported formats match your search.</p>}</div>
           </div>
-          <p className="format-picker-note">Only conversion pairs with an implemented SmartPDF engine are listed.</p>
+          <p className="format-picker-note">Spreadsheet exports preserve worksheet data where the format supports it. CSV export uses the first worksheet only.</p>
         </section>
       </div>}
       <div className="format-upload-panel" onDragOver={event => { event.preventDefault(); }} onDrop={event => { event.preventDefault(); addFiles(event.dataTransfer.files); }}>
@@ -261,8 +263,8 @@ export default function FormatConversionWorkspace({ onBack }: Props) {
       <label className="format-quality">Quality: {quality}% <input type="range" min="10" max="100" value={quality} onChange={event => setQuality(Number(event.target.value))}/></label>
     </section>
     <section className="format-directory">
-      <span className="format-eyebrow">CONVERSION TYPES</span><h2>Supported conversions</h2><p>Choose a conversion to update the format selector.</p>
-      <div className="format-directory-grid">{pairs.map(pair => <button key={pair.source + pair.target} onClick={() => { setSource(pair.source); setTarget(pair.target); setCategory(pair.image ? "Image" : "Document"); setItems([]); }}>{pair.source}<span>TO</span>{pair.target}</button>)}</div>
+      <span className="format-eyebrow">CONVERSION TYPES</span><h2>Supported conversions</h2><p>Choose an implemented image, document or spreadsheet conversion.</p>
+      <div className="format-directory-grid">{pairs.map(pair => <button key={pair.source + pair.target} onClick={() => { setSource(pair.source); setTarget(pair.target); setCategory(pair.image ? "Image" : pair.spreadsheet ? "Spreadsheet" : "Document"); setItems([]); }}>{pair.source}<span>TO</span>{pair.target}</button>)}</div>
     </section>
   </section>;
 }
