@@ -66,6 +66,9 @@ import "./CloudConvertTheme.css";
 const ConverterWorkspace = React.lazy(
   () => import("./ConverterWorkspace")
 );
+const ConversionHistoryWorkspace = React.lazy(
+  () => import("./ConversionHistoryWorkspace")
+);
 const ImageConverter = React.lazy(
   () => import("./ImageConverter")
 );
@@ -188,7 +191,7 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
+    "dashboard" | "settings" | "history" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
   >("dashboard");
 
   
@@ -338,6 +341,10 @@ return (
         <button className="nav-item" onClick={() => inputRef.current?.click()}>
           <FolderOpen size={18} />
           My documents
+        </button>
+        <button className={`nav-item ${activeView === "history" ? "active" : ""}`} onClick={() => setActiveView("history")}>
+          <Clock3 size={18} />
+          Conversion History
         </button>
 
         <div className="side-label">TOOL LIBRARY</div>
