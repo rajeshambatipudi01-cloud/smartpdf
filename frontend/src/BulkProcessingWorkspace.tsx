@@ -5,6 +5,7 @@ import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import JSZip from "jszip";
 import { createWorker } from "tesseract.js";
 import "./BulkProcessingWorkspace.css";
+import { createConversionJob, updateConversionJob, type ConversionJobOutput } from "./converter/jobHistory";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -58,7 +59,20 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
     setRunning(true); setProgress(ocrMode ? "Starting batch OCR…" : "Starting batch extraction…");
     setBatchProgress({ fileIndex: 0, fileCount: snapshot.length, pageIndex: 0, pageCount: 0 });
     let worker: Awaited<ReturnType<typeof createWorker>> | undefined;
+    let historyJobId: string | null = null;
+    const historyOutputs: ConversionJobOutput[] = [];
+    let failedCount = 0;
     try {
+      try {
+        historyJobId = await createConversionJob({
+          toolId: ocrMode ? "bulk-pdf-ocr" : "bulk-pdf-text-extraction",
+          toolName: ocrMode ? "Bulk PDF OCR" : "Bulk PDF Text Extraction",
+          inputNames: snapshot.map(item => item.file.name)
+        });
+        await updateConversionJob(historyJobId, { status: "processing" });
+      } catch (historyError) {
+        console.error("Could not start bulk conversion history record:", historyError);
+      }
       if (ocrMode) worker = await createWorker(ocrLanguage);
       for (let index = 0; index < snapshot.length; index += 1) {
         if (cancelRequested.current) break;
@@ -107,11 +121,22 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
             break;
           }
           const text = pages.join("\n\n");
+          const outputBlob = new Blob([text], { type: "text/plain;charset=utf-8" });
+          historyOutputs.push({ fileName: item.file.name.replace(/\.pdf$/i, "") + ".txt", mimeType: "text/plain", size: outputBlob.size, blob: outputBlob });
           setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "done", pages: pageCount, text, pageResults } : entry));
         } catch (error) {
+          failedCount += 1;
           const message = error instanceof Error ? error.message : "Could not process this PDF.";
           setItems(current => current.map(entry => entry.id === item.id ? { ...entry, status: "error", error: message } : entry));
         }
+      }
+      if (historyJobId) {
+        await updateConversionJob(historyJobId, {
+          status: cancelRequested.current ? "cancelled" : failedCount && historyOutputs.length === 0 ? "failed" : "completed",
+          outputs: historyOutputs,
+          error: failedCount ? `${failedCount} PDF file(s) failed.` : undefined,
+          completedAt: Date.now()
+        }).catch(historyError => console.error("Could not save bulk conversion history:", historyError));
       }
       if (cancelRequested.current) {
         setProgress("Batch cancelled. Completed files are preserved; the current and remaining files can be processed again.");
@@ -120,6 +145,9 @@ export default function BulkProcessingWorkspace({ onBack }: { onBack: () => void
         setProgress(ocrMode ? "Batch OCR finished. Verify extracted content against every source PDF." : "Batch finished. Review failed files and verify extracted reading order against each PDF.");
       }
     } catch (error) {
+      if (historyJobId) {
+        await updateConversionJob(historyJobId, { status: "failed", outputs: historyOutputs, error: error instanceof Error ? error.message : "Could not start batch processing.", completedAt: Date.now() }).catch(historyError => console.error("Could not update failed bulk history:", historyError));
+      }
       setProgress(error instanceof Error ? error.message : "Could not start batch processing.");
     } finally {
       if (worker) await worker.terminate();
