@@ -64,6 +64,7 @@ import "./App.css";
 import "./CloudConvertTheme.css";
 
 const FormatConversionWorkspace = React.lazy(() => import("./FormatConversionWorkspace"));
+const PlatformPagesWorkspace = React.lazy(() => import("./PlatformPagesWorkspace"));
 const ConverterWorkspace = React.lazy(
   () => import("./ConverterWorkspace")
 );
@@ -190,9 +191,11 @@ useEffect(() => {
 }, [theme]);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [toolsExpanded, setToolsExpanded] = useState(true);
+  const [resourcesExpanded, setResourcesExpanded] = useState(true);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "format-converter" | "settings" | "history" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
+    "dashboard" | "format-converter" | "activity" | "security" | "integrations" | "settings" | "history" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
   >("dashboard");
 
   
@@ -353,11 +356,19 @@ return (
         </button>
 
         <div className="side-label">TOOL LIBRARY</div>
-
-        <button className={`nav-item nav-category ${activeView === "image-library" ? "active" : ""}`} onClick={() => openToolLibrary("image-library")}><ImageUp size={18} /> Image tools</button>
-        <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
-        <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
-        <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
+        <button className="nav-item nav-category" aria-expanded={toolsExpanded} onClick={() => setToolsExpanded(value => !value)}><Files size={18} /> Tools <span style={{marginLeft:"auto"}}>{toolsExpanded ? "⌄" : "›"}</span></button>
+        {toolsExpanded && <div style={{paddingLeft:10}}>
+          <button className={`nav-item nav-category ${activeView === "image-library" ? "active" : ""}`} onClick={() => openToolLibrary("image-library")}><ImageUp size={18} /> Image tools</button>
+          <button className={`nav-item nav-category ${activeView === "pdf-library" ? "active" : ""}`} onClick={() => openToolLibrary("pdf-library")}><FileText size={18} /> PDF & conversion tools</button>
+          <button className={`nav-item nav-category ${activeView === "media-library" ? "active" : ""}`} onClick={() => openToolLibrary("media-library")}><Scissors size={18} /> Media tools</button>
+          <button className={`nav-item nav-category ${activeView === "document-library" ? "active" : ""}`} onClick={() => openToolLibrary("document-library")}><Files size={18} /> Document tools</button>
+        </div>}
+        <button className="nav-item nav-category" aria-expanded={resourcesExpanded} onClick={() => setResourcesExpanded(value => !value)}><ShieldCheck size={18} /> Resources <span style={{marginLeft:"auto"}}>{resourcesExpanded ? "⌄" : "›"}</span></button>
+        {resourcesExpanded && <div style={{paddingLeft:10}}>
+          <button className={`nav-item ${activeView === "activity" ? "active" : ""}`} onClick={() => setActiveView("activity")}><Clock3 size={18}/> Activity dashboard</button>
+          <button className={`nav-item ${activeView === "security" ? "active" : ""}`} onClick={() => setActiveView("security")}><ShieldCheck size={18}/> Data security</button>
+          <button className={`nav-item ${activeView === "integrations" ? "active" : ""}`} onClick={() => setActiveView("integrations")}><Plug size={18}/> API & integrations</button>
+        </div>}
         <div className="sidebar-bottom">
           <button className={`nav-item ${activeView === "settings" ? "active" : ""}`} onClick={() => setActiveView("settings")}>
             <Settings size={18} /> Settings
@@ -366,7 +377,7 @@ return (
           <div className="privacy-card">
             <ShieldCheck size={20} />
             <strong>Local workspace</strong>
-            <span>Your PDFs are stored in this browser on this device. They are not uploaded to a server.</span>
+            <span>PDF workspace and conversion history use browser storage. Processing location depends on the tool and deployment.</span>
           </div>
         </div>
       </aside>
@@ -563,6 +574,10 @@ return (
         ) : activeView === "privacy" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
             <ImageConverter onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
+      ) : activeView === "activity" || activeView === "security" || activeView === "integrations" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading workspace overview...</div>}>
+            <PlatformPagesWorkspace mode={activeView} onBack={() => setActiveView("dashboard")} onOpenHistory={() => setActiveView("history")} />
           </React.Suspense>
       ) : activeView === "history" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading conversion history...</div>}>
