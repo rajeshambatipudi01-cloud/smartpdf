@@ -11,12 +11,16 @@ type ConvertedImage = {
 
 export default function ImageConverter({
   onBack,
+  initialFormat,
+  sourceFormat,
 }: {
   onBack: () => void;
+  initialFormat?: OutputFormat;
+  sourceFormat?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
-  const [format, setFormat] = useState<OutputFormat>("image/jpeg");
+  const [format, setFormat] = useState<OutputFormat>(initialFormat ?? "image/jpeg");
   const [quality, setQuality] = useState(90);
   const [width, setWidth] = useState("");
   const [height, setHeight] = useState("");
@@ -254,7 +258,7 @@ export default function ImageConverter({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*,.heic,.heif,.bmp"
+          accept={sourceFormat ? `.${sourceFormat.toLowerCase()}` : "image/*,.heic,.heif,.bmp"}
           multiple
           hidden
           onChange={event => {
