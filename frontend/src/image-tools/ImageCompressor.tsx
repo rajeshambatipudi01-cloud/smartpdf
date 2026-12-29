@@ -135,7 +135,7 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
   const compress = async () => {
     const amount = Number(target);
     if (!files.length) { setError("Choose at least one image."); return; }
-    if (!Number.isFinite(amount) || amount <= 0) { setError("Enter a target size greater than zero."); return; }
+    if (!Number.isFinite(amount) || amount <= 0 || bytesFor(amount, unit) < 10 * 1024) { setError("Minimum target size is 10 KB."); return; }
     cancelRequested.current = false;
     setBusy(true); setError("");
     setProgress({ done: 0, total: files.length, current: files[0]?.name || "" });
@@ -239,7 +239,7 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
         </div>
         <div className="image-converter-options" style={{ marginTop: 20 }}>
           <label className="image-converter-field">Target file size
-            <input type="number" min="0.01" step="any" value={target} onChange={event => setTarget(event.target.value)}
+            <input type="number" min={unit === "KB" ? "10" : "0.01"} step="any" value={target} onChange={event => setTarget(event.target.value)}
               style={{ display: "block", padding: 10, marginTop: 6, width: 150 }} />
           </label>
           <label className="image-converter-field">Unit
@@ -249,7 +249,7 @@ export default function ImageCompressor({ onBack }: { onBack: () => void }) {
             </select>
           </label>
         </div>
-        <p style={{ fontSize: 13, opacity: .75 }}>Example: 250 KB, 1.5 MB. The compressor adjusts JPEG quality first, then dimensions if required. Exact targets cannot be guaranteed for every image.</p>
+        <p style={{ fontSize: 13, opacity: .75 }}>Minimum target: 10 KB. No fixed maximum is imposed by this tool. The compressor adjusts JPEG quality first, then dimensions if required. Exact targets cannot be guaranteed for every image.</p>
         <button className="primary-button" disabled={busy || !files.length} onClick={compress} style={{ marginTop: 18 }}>
           {busy ? "Compressing…" : "Compress images"}
         </button>
