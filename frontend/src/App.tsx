@@ -38,6 +38,7 @@ import {   ImageUp,
   Trash2,
   Crop,
   Menu,
+  Plug,
 } from "lucide-react";
 
 import type * as pdfjsLibTypes from "pdfjs-dist";
