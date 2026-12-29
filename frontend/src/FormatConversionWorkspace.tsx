@@ -27,7 +27,8 @@ const documentPairs: Pair[] = [
 ];
 const categories = [
   { name: "Image", formats: ["HEIC","HEIF","BMP","JPG","PNG","WEBP"] },
-  { name: "Document", formats: ["PDF","DOCX","TXT"] },\n  { name: "Spreadsheet", formats: ["XLSX","CSV","ODS"] }
+  { name: "Document", formats: ["PDF","DOCX","TXT"] },
+  { name: "Spreadsheet", formats: ["XLSX","CSV","ODS"] }
 ];
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
