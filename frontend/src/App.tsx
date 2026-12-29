@@ -68,9 +68,7 @@ const ConverterWorkspace = React.lazy(
 const ImageConverter = React.lazy(
   () => import("./ImageConverter")
 );
-const ImageCompressor = React.lazy(
-  () => import("./image-tools/ImageCompressor")
-);
+const MediaCompressorWorkspace = React.lazy(() => import("./MediaCompressorWorkspace"));
 const PDFToImages = React.lazy(
   () => import("./PDFToImages")
 );
@@ -187,7 +185,7 @@ useEffect(() => {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [activeView, setActiveView] = useState<
-    "dashboard" | "settings" | "privacy" | "converter" | "compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
+    "dashboard" | "settings" | "privacy" | "converter" | "media-compressor" | "pdf-images" | "pdf-merge" | "pdf-split" | "pdf-watermark" | "pdf-organizer" | "pdf-page-numbers" | "pdf-metadata" | "pdf-to-word" | "pdf-to-excel" | "pdf-to-text" | "word-to-pdf" | "excel-to-pdf" | "images-to-pdf" | "pdf-rotate" | "audio-cutter" | "video-editor" | "resume-analyzer" | "pdf-protect" | "pdf-unlock" | "pdf-ocr" | "document-analysis" | "release-tools" | "office-editor" | "bulk-processing" | "image-library" | "pdf-library" | "media-library" | "audio-library" | "document-library"
   >("dashboard");
 
   
@@ -238,7 +236,7 @@ useEffect(() => {
 
   const toolLibraryItems = activeView === "image-library" ? [
     ["Image Converter", "Convert images between supported formats.", "privacy", "🖼️", "blue"],
-    ["Image Compressor", "Reduce image file size.", "compressor", "📦", "green"],
+    ["Image & Video Compressor", "Compress images and videos.", "media-compressor", "📦", "green"],
   ] : activeView === "pdf-library" ? [
     ["PDF to Text", "Extract selectable text from PDF files.", "pdf-to-text", "📄", "purple"],
     ["PDF to Word", "Extract PDF text into an editable Word document.", "pdf-to-word", "📝", "blue"],
@@ -539,9 +537,9 @@ return (
           <React.Suspense fallback={<div className="loading-screen">Loading Pro bulk processing...</div>}>
             <BulkProcessingWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
-        ) : activeView === "compressor" ? (
-          <React.Suspense fallback={<div className="loading-screen">Loading image compressor...</div>}>
-            <ImageCompressor onBack={() => setActiveView("dashboard")} />
+        ) : activeView === "media-compressor" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading media compressor...</div>}>
+            <MediaCompressorWorkspace onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
         ) : activeView === "privacy" ? (
           <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
@@ -749,7 +747,7 @@ return (
                 {([
                   ["Merge PDF", "Combine multiple PDFs", "pdf-merge", "↗", "violet"],
                   ["Split PDF", "Separate pages with control", "pdf-split", "✂", "blue"],
-                  ["Compress image", "Reduce image file size", "compressor", "▧", "mint"],
+                  ["Image & Video Compressor", "Compress images and videos", "media-compressor", "▧", "mint"],
                   ["PDF to Word", "Create an editable document", "pdf-to-word", "W", "amber"],
                   ["PDF OCR", "Recognize scanned text", "pdf-ocr", "⌕", "pink"],
                   ["Document Analysis", "Inspect text and page details", "document-analysis", "⌗", "cyan"],
