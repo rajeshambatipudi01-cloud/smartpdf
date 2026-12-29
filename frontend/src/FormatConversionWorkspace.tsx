@@ -6,7 +6,7 @@ import { createConvertedFile, formatFileSize, getFileExtension } from "./convert
 import { createConversionJob, updateConversionJob } from "./converter/jobHistory";
 import "./FormatConversionWorkspace.css";
 
-import type { SpreadsheetConversion } from "./converter/spreadsheetEngine";
+import { convertSpreadsheet, type SpreadsheetConversion } from "./converter/spreadsheetEngine";
 
 type Props = { onBack: () => void };
 type Pair = { source: string; target: string; operation?: ConversionId; image?: boolean; spreadsheet?: SpreadsheetConversion };
@@ -24,6 +24,11 @@ const documentPairs: Pair[] = [
   { source: "XLSX", target: "PDF", operation: "xlsx-to-pdf" },
   { source: "JPG", target: "PDF", operation: "images-to-pdf" },
   { source: "PNG", target: "PDF", operation: "images-to-pdf" }
+];
+const spreadsheetPairs: Pair[] = [
+  { source: "XLSX", target: "CSV", spreadsheet: "xlsx-to-csv" },
+  { source: "CSV", target: "XLSX", spreadsheet: "csv-to-xlsx" },
+  { source: "XLSX", target: "ODS", spreadsheet: "xlsx-to-ods" }
 ];
 const categories = [
   { name: "Image", formats: ["HEIC","HEIF","BMP","JPG","PNG","WEBP"] },
@@ -160,6 +165,8 @@ export default function FormatConversionWorkspace({ onBack }: Props) {
             let output: ConvertedFile;
             if (selectedPair.image) {
               output = await convertImage(item.file, target, quality);
+            } else if (selectedPair.spreadsheet) {
+              output = await convertSpreadsheet(item.file, selectedPair.spreadsheet);
             } else if (selectedPair.operation) {
               const { runPdfConversion } = await import("./converter/pdfEngine");
               const result = await runPdfConversion({ operation: selectedPair.operation, files: [item.file] });
