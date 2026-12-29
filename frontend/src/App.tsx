@@ -555,6 +555,10 @@ return (
           <React.Suspense fallback={<div className="loading-screen">Loading image tools...</div>}>
             <ImageConverter onBack={() => setActiveView("dashboard")} />
           </React.Suspense>
+      ) : activeView === "history" ? (
+          <React.Suspense fallback={<div className="loading-screen">Loading conversion history...</div>}>
+            <ConversionHistoryWorkspace onBack={() => setActiveView("dashboard")} />
+          </React.Suspense>
       ) : activeView === "settings" ? (
           <section className="recent-section" style={{ maxWidth: 900 }}>
             <div className="section-heading">
