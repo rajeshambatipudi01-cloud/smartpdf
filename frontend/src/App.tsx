@@ -2143,7 +2143,23 @@ async function rotateCurrentPage() {
 
       const result = await output.save();
       if (redactionCount > 0) {
-        await verifyFlattenedRedactionPdf(result, pdf.numPages, pdfWorker);
+        const redactionRegions = annotations
+          .filter(item => item.type === "redaction")
+          .map(({ page, x, y, w, h, pageWidth, pageHeight }) => ({
+            page,
+            x,
+            y,
+            w,
+            h,
+            pageWidth,
+            pageHeight
+          }));
+        await verifyFlattenedRedactionPdf(
+          result,
+          pdf.numPages,
+          pdfWorker,
+          redactionRegions
+        );
       }
       const blob = new Blob(
         [new Uint8Array(result)],
