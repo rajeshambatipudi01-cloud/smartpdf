@@ -14,7 +14,7 @@ export default function MediaCompressorWorkspace({ onBack }: { onBack: () => voi
       <button type="button" className={tab === "video" ? "active" : ""} aria-pressed={tab === "video"} onClick={() => setTab("video")}><Film size={17}/> Video</button>
     </nav>
     <Suspense fallback={<div className="loading-screen">Loading compressor…</div>}>
-      {tab === "image" ? <ImageCompressor onBack={onBack}/> : <VideoCompressor/>}
+      {tab === "image" ? <ImageCompressor onBack={onBack} embedded/> : <VideoCompressor/>}
     </Suspense>
   </main>;
 }
